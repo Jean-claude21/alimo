@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/forms.dart';
+import 'package:alimo/ui/ocr.dart';
 import 'package:alimo/ui/product.dart';
 import 'package:alimo/ui/scan.dart';
 import 'package:alimo_capture/alimo_capture.dart';
@@ -11,6 +12,7 @@ import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 /// Planches 02, 03 et 11.2 · Ajouter des courses.
 /// Chaque mode produit des lignes à vérifier ; rien n'entre en cuisine sans
@@ -42,6 +44,93 @@ class _CaptureViewState extends State<CaptureView> {
   final markers = <_Marker>[];
   String? message;
   bool busy = false;
+  final speech = SpeechToText();
+  bool listening = false;
+
+  @override
+  void dispose() {
+    unawaited(speech.cancel());
+    text.dispose();
+    code.dispose();
+    super.dispose();
+  }
+
+  /// Dictée par la reconnaissance vocale du téléphone ou du navigateur.
+  Future<void> _dictate() async {
+    if (listening) {
+      await speech.stop();
+      return;
+    }
+    final ok = await speech.initialize(
+      onStatus: (s) {
+        if (!mounted) return;
+        if (s == 'done' || s == 'notListening') {
+          setState(() => listening = false);
+        }
+      },
+      onError: (_) {
+        if (mounted) setState(() => listening = false);
+      },
+    );
+    if (!mounted) return;
+    if (!ok) {
+      setState(
+        () => message = 'La dictée n’est pas disponible ici. Utilise la dictée de ton clavier.',
+      );
+      return;
+    }
+    final before = text.text.trim();
+    setState(() {
+      listening = true;
+      message = null;
+    });
+    await speech.listen(
+      onResult: (r) {
+        if (!mounted) return;
+        final heard = r.finalResult
+            ? speechLines(r.recognizedWords)
+            : r.recognizedWords;
+        setState(
+          () =>
+              text.text = [before, heard].where((s) => s.isNotEmpty).join('\n'),
+        );
+      },
+      listenOptions: SpeechListenOptions(
+        localeId: 'fr_FR',
+        listenFor: const Duration(seconds: 30),
+        pauseFor: const Duration(seconds: 3),
+      ),
+    );
+  }
+
+  /// Photo du ticket, lue sur le téléphone (ML Kit), lignes à relire.
+  Future<void> _scanTicket() async {
+    final file = await ImagePicker().pickImage(source: ImageSource.camera);
+    if (file == null || !mounted) return;
+    setState(() {
+      busy = true;
+      message = null;
+    });
+    try {
+      final lines = ticketLines(await recognizeText(file.path));
+      if (!mounted) return;
+      setState(() {
+        busy = false;
+        if (lines.isEmpty) {
+          message = 'Aucun article lu. Reprends la photo bien à plat, ou recopie les lignes.';
+        } else {
+          text.text = lines;
+        }
+      });
+    } on Object {
+      if (mounted) {
+        setState(() {
+          busy = false;
+          message = 'Lecture du ticket impossible. Recopie les lignes.';
+        });
+      }
+    }
+  }
 
   String get _subtitle => switch (mode) {
     CaptureMode.video =>
@@ -50,8 +139,10 @@ class _CaptureViewState extends State<CaptureView> {
     CaptureMode.barcode =>
       'Scanne le code-barres avec la caméra, ou tape ses chiffres.',
     CaptureMode.ticket =>
-      'Recopie ou colle les lignes de ton ticket. Les lignes sont à vérifier.',
-    CaptureMode.voice => 'Dicte un aliment avec la dictée de ton clavier, puis relis la transcription.',
+      ticketOcrAvailable
+          ? 'Photographie ton ticket : les articles sont lus sur ton téléphone, à relire avant d’ajouter.'
+          : 'Recopie ou colle les lignes de ton ticket. Les lignes sont à vérifier.',
+    CaptureMode.voice => 'Dis ce que tu as rapporté, par exemple « deux tomates et un litre de lait », puis relis.',
     CaptureMode.manual =>
       widget.initial.isEmpty ? 'Indique ce que tu as et où tu le ranges.' : 'Achats préremplis. Vérifie les quantités et le rangement avant de les ajouter.',
   };
@@ -297,6 +388,19 @@ class _CaptureViewState extends State<CaptureView> {
       case CaptureMode.ticket || CaptureMode.voice:
         final ticket = mode == CaptureMode.ticket;
         return [
+          if (ticket && ticketOcrAvailable)
+            PrimaryButton(
+              busy ? 'Lecture du ticket…' : 'Photographier le ticket',
+              icon: Icons.receipt_long_outlined,
+              onPressed: busy ? null : _scanTicket,
+            ),
+          if (!ticket)
+            PrimaryButton(
+              listening ? 'J’écoute… toucher pour finir' : 'Dicter',
+              icon: listening ? Icons.stop_circle_outlined : Icons.mic_none,
+              onPressed: _dictate,
+            ),
+          const SizedBox(height: 9),
           ActionPair(
             OutlineAction('Ajouter un aliment', onPressed: _addManual),
             OutlineAction(
