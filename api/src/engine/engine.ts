@@ -84,10 +84,41 @@ export function normalize(value: string): string {
     .join(" ");
 }
 
+/** Noms composés qui désignent un autre aliment que leur premier mot. Miroir de `distinctFoods` (Dart). */
+export const DISTINCT_FOODS = [
+  "pate brisee",
+  "pate feuilletee",
+  "pate sablee",
+  "pate a pizza",
+  "pate d arachide",
+  "lait de coco",
+  "creme de coco",
+  "pomme de terre",
+  "fromage blanc",
+  "sauce soja",
+  "sauce tomate",
+  "patate douce",
+  "haricot vert",
+  "pain de mie",
+];
+
+/** Deux façons de dire le même aliment. Miroir de `foodAliases` (Dart). */
+export const FOOD_ALIASES: Record<string, string> = { "steak hache": "viande hachee" };
+
+function foodKey(value: string): string {
+  let v = normalize(value);
+  for (const [from, to] of Object.entries(FOOD_ALIASES)) v = ` ${v} `.replaceAll(` ${from} `, ` ${to} `).trim();
+  return v;
+}
+
 export function sameFood(lotName: string, ingredient: string): boolean {
-  const a = normalize(lotName);
-  const b = normalize(ingredient);
+  const a = foodKey(lotName);
+  const b = foodKey(ingredient);
   if (!a || !b) return false;
+  if (a === b) return true;
+  for (const c of DISTINCT_FOODS) {
+    if (` ${a} `.includes(` ${c} `) !== ` ${b} `.includes(` ${c} `)) return false;
+  }
   const wa = new Set(a.split(" "));
   const wb = b.split(" ");
   return a === b || wb.every((w) => wa.has(w)) || wa.has(wb[0]!);

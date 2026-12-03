@@ -58,11 +58,46 @@ String normalize(String value) {
       .join(' ');
 }
 
+/// Noms composés qui désignent un autre aliment que leur premier mot
+/// (« pâte brisée » n'est pas « pâtes », « pommes de terre » pas « pommes »).
+/// Miroir de `DISTINCT_FOODS` (TS).
+const distinctFoods = [
+  'pate brisee',
+  'pate feuilletee',
+  'pate sablee',
+  'pate a pizza',
+  'pate d arachide',
+  'lait de coco',
+  'creme de coco',
+  'pomme de terre',
+  'fromage blanc',
+  'sauce soja',
+  'sauce tomate',
+  'patate douce',
+  'haricot vert',
+  'pain de mie',
+];
+
+/// Deux façons de dire le même aliment. Miroir de `FOOD_ALIASES` (TS).
+const foodAliases = {'steak hache': 'viande hachee'};
+
+String _foodKey(String value) {
+  var v = normalize(value);
+  foodAliases.forEach((from, to) {
+    v = ' $v '.replaceAll(' $from ', ' $to ').trim();
+  });
+  return v;
+}
+
 /// Un lot correspond-il à un ingrédient ? (« Tomates en grappe » ↔ « tomate »)
 bool sameFood(String lotName, String ingredient) {
-  final a = normalize(lotName);
-  final b = normalize(ingredient);
+  final a = _foodKey(lotName);
+  final b = _foodKey(ingredient);
   if (a.isEmpty || b.isEmpty) return false;
+  if (a == b) return true;
+  for (final c in distinctFoods) {
+    if (' $a '.contains(' $c ') != ' $b '.contains(' $c ')) return false;
+  }
   final wa = a.split(' ').toSet();
   final wb = b.split(' ');
   return a == b || wb.every(wa.contains) || wa.containsAll([wb.first]);

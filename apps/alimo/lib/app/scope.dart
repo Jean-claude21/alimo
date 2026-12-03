@@ -10,7 +10,11 @@ import 'package:intl/intl.dart';
 
 /// Contenu éditorial Alimo (recettes et techniques en français).
 class Content {
-  const new(this.recipes, this.techniques);
+  const new(
+    this.recipes,
+    this.techniques, {
+    this.substitutions = const SubstitutionTable([]),
+  });
 
   static Future<Content> load() async {
     final r = jsonDecode(
@@ -19,17 +23,24 @@ class Content {
     final t = jsonDecode(
       await rootBundle.loadString('assets/content/techniques.json'),
     ) as List;
+    final subs = jsonDecode(
+      await rootBundle.loadString('assets/content/substitutions.json'),
+    ) as List;
     return Content(
       [for (final e in r) Recipe.fromJson((e as Map).cast<String, Object?>())],
       [
         for (final e in t)
           Technique.fromJson((e as Map).cast<String, Object?>()),
       ],
+      substitutions: SubstitutionTable.fromJson(subs),
     );
   }
 
   final List<Recipe> recipes;
   final List<Technique> techniques;
+
+  /// Remplaçants d'ingrédients (spec 016).
+  final SubstitutionTable substitutions;
 
   Recipe? recipe(String id) => recipes.where((r) => r.id == id).firstOrNull;
   Technique? technique(String id) =>

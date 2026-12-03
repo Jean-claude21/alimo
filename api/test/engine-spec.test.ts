@@ -50,4 +50,9 @@ it("correspondance lot ↔ ingrédient", () => {
   expect(sameFood("Tomates en grappe", "tomate")).toBe(true);
   expect(sameFood("Œufs", "oeuf")).toBe(true);
   expect(sameFood("Pâtes", "tomate")).toBe(false);
+  expect(sameFood("Pâtes", "Pâte brisée")).toBe(false);
+  expect(sameFood("Pommes", "Pommes de terre")).toBe(false);
+  expect(sameFood("Lait demi-écrémé", "Lait de coco")).toBe(false);
+  expect(sameFood("Steak haché", "Viande hachée")).toBe(true);
+  expect(sameFood("Emmental", "Emmental râpé")).toBe(true);
 });

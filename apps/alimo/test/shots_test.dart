@@ -257,6 +257,18 @@ void main() {
       ('recettes-avec', const RecipesView(mode: RecipeMode.have)),
       ('recettes-achats', const RecipesView(mode: RecipeMode.few)),
       (
+        'recette-quiche',
+        RecipeView(
+          recipe: content.recipes.firstWhere((r) => r.id == 'quiche-lorraine'),
+        ),
+      ),
+      (
+        'lot-steak',
+        LotDetailView(
+          lotId: a.state.lots.firstWhere((l) => l.name == 'Steak haché').id,
+        ),
+      ),
+      (
         'recette-reste',
         RecipeView(
           recipe: content.recipes.firstWhere((r) => r.id == 'omelette-herbes'),

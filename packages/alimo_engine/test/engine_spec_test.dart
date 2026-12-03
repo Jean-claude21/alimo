@@ -46,6 +46,11 @@ void main() {
     expect(sameFood('Tomates en grappe', 'tomate'), isTrue);
     expect(sameFood('Œufs', 'oeuf'), isTrue);
     expect(sameFood('Pâtes', 'tomate'), isFalse);
+    expect(sameFood('Pâtes', 'Pâte brisée'), isFalse);
+    expect(sameFood('Pommes', 'Pommes de terre'), isFalse);
+    expect(sameFood('Lait demi-écrémé', 'Lait de coco'), isFalse);
+    expect(sameFood('Steak haché', 'Viande hachée'), isTrue);
+    expect(sameFood('Emmental', 'Emmental râpé'), isTrue);
   });
 }
 

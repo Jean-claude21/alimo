@@ -5,6 +5,7 @@ import 'package:alimo/ui/capture.dart';
 import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/forms.dart';
+import 'package:alimo/ui/meals.dart';
 import 'package:alimo/ui/search.dart';
 import 'package:alimo/ui/use.dart';
 import 'package:alimo/ui/visuals.dart';
@@ -520,6 +521,7 @@ class LotDetailView extends StatelessWidget {
         ),
         const GroupTitle('Ce que tu en fais'),
         LotGestures(l),
+        _CookWith(l),
         GroupTitle(
           'Dates du lot',
           trailing: QuietLink(
@@ -843,4 +845,39 @@ String _allergens(BuildContext context, List<String> ids) {
   final rules = AppScope.of(context).rules;
   final l = [for (final id in ids) rules?.allergen(id)?.label ?? id].join(', ');
   return l.isEmpty ? l : l[0].toUpperCase() + l.substring(1).toLowerCase();
+}
+
+/// Spec 016 · « Que faire avec ? » : les plats qui utilisent ce lot.
+class _CookWith extends StatelessWidget {
+  const new(this.lot);
+  final Lot lot;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = AppScope.of(context);
+    final fits = recipesWith(
+      lot,
+      scope.content.recipes,
+      scope.state.lots,
+      scope.now,
+    ).take(3).toList();
+    if (fits.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const GroupTitle('Que faire avec ?'),
+        RowList(
+          children: [
+            for (final f in fits)
+              AlimoRow(
+                leading: PhotoThumb(f.recipe.image),
+                title: f.recipe.title,
+                subtitle: fitCaption(f),
+                onTap: () => push<void>(context, RecipeView(recipe: f.recipe)),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
