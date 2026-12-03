@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:alimo_core/alimo_core.dart';
+import 'package:alimo_data/src/foods.dart';
 import 'package:alimo_engine/alimo_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -473,7 +474,7 @@ List<List<Lot>> duplicateGroups(Iterable<Lot> lots) {
     final d = l.expiry;
     final key = [
       l.zone.name,
-      _fold(l.name),
+      foldName(l.name),
       l.unit,
       l.dateKind.name,
       if (d != null) '${d.year}-${d.month}-${d.day}',
@@ -484,15 +485,4 @@ List<List<Lot>> duplicateGroups(Iterable<Lot> lots) {
     for (final g in groups.values)
       if (g.length > 1) g,
   ];
-}
-
-String _fold(String s) {
-  const from = 'àâäáãåçéèêëíìîïñóòôöõúùûüýÿœæ';
-  const to = 'aaaaaaceeeeiiiinooooouuuuyyoa';
-  final b = StringBuffer();
-  for (final c in s.trim().toLowerCase().split('')) {
-    final i = from.indexOf(c);
-    b.write(i < 0 ? c : to[i]);
-  }
-  return b.toString().replaceAll(RegExp(r'\s+'), ' ');
 }

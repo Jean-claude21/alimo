@@ -35,6 +35,13 @@ class Content {
       techniques.where((t) => t.id == id).firstOrNull;
 }
 
+Future<FoodTable>? _foods;
+
+/// Table Ciqual, chargée au premier besoin (environ 400 Ko).
+Future<FoodTable> loadFoods() => _foods ??= rootBundle
+    .loadString('assets/content/ciqual.json')
+    .then(FoodTable.parse);
+
 /// Accès aux services depuis n'importe quel écran.
 class AppScope extends InheritedNotifier<FoodAction> {
   const new({

@@ -519,6 +519,7 @@ class LotDetailView extends StatelessWidget {
           Note(
             'Rappel personnel : ${fmtDate(r.reminder)} · Vérifier le lot après l’opération « ${r.type.label.toLowerCase()} »',
           ),
+        _FoodFacts(l.name),
       ],
     );
   }
@@ -580,4 +581,59 @@ class LotDetailView extends StatelessWidget {
       Navigator.of(context).pop();
     }
   }
+}
+
+/// Repères nutritionnels d'un aliment brut, tirés de la table Ciqual.
+class _FoodFacts extends StatelessWidget {
+  const new(this.name);
+  final String name;
+
+  static const _keys = [
+    ('energy-kcal', 'Énergie', 'kcal'),
+    ('proteins', 'Protéines', 'g'),
+    ('carbohydrates', 'Glucides', 'g'),
+    ('fat', 'Lipides', 'g'),
+    ('fiber', 'Fibres', 'g'),
+    ('salt', 'Sel', 'g'),
+  ];
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<FoodTable>(
+    future: loadFoods(),
+    builder: (context, snap) {
+      final table = snap.data;
+      final f = table?.match(name);
+      if (table == null || f == null) return const SizedBox.shrink();
+      String fmt(double v) =>
+          v.toStringAsFixed(v < 1 ? 2 : (v < 10 ? 1 : 0)).replaceAll('.', ',');
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          GroupTitle(
+            'Repères nutritionnels',
+            trailing: Text('Pour 100 g', style: AlimoText.small),
+          ),
+          RowList(
+            children: [
+              for (final (k, label, unit) in _keys)
+                if (f.per100g[k] case final v?)
+                  AlimoRow(
+                    title: label,
+                    chevron: false,
+                    trailing: Text(
+                      '${fmt(v)} $unit',
+                      style: AlimoText.rowTitle.copyWith(fontSize: 14),
+                    ),
+                  ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Correspondance : « ${f.name} ». Source : ${table.source}. Valeurs moyennes, l’emballage fait foi.',
+            style: AlimoText.small,
+          ),
+        ],
+      );
+    },
+  );
 }

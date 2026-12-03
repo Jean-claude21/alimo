@@ -46,6 +46,27 @@ function loadRecipes(dir: string): Recipe[] {
 }
 
 /** Outils partagés par le serveur MCP et, plus tard, le compagnon de l'app. */
+const fold = (s: string) =>
+  s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/œ/g, "oe").toLowerCase().replace(/\s+/g, " ").trim();
+
+function loadFoods(dir: string) {
+  const j = JSON.parse(readFileSync(join(dir, "ciqual.json"), "utf8")) as {
+    source: string;
+    keys: string[];
+    foods: { c: number; n: string; g: string; v: (number | null)[] }[];
+  };
+  return {
+    source: j.source,
+    items: j.foods.map((f) => ({
+      code: f.c,
+      name: f.n,
+      group: f.g,
+      per100g: Object.fromEntries(j.keys.flatMap((k, i) => (f.v[i] == null ? [] : [[k, f.v[i]]]))),
+      folded: fold(f.n),
+    })),
+  };
+}
+
 export function buildMcp(recipes: Recipe[]) {
   const server = new McpServer({ name: "alimo", version: "0.1.0" });
   server.registerTool(
@@ -122,6 +143,20 @@ export function createApp(config: Config) {
   });
 
   app.get("/v1/recipes", (c) => c.json(recipes));
+
+  // Repères nutritionnels des aliments bruts (table Ciqual, Anses, Licence Ouverte 2.0).
+  const foods = loadFoods(config.contentDir);
+  app.get("/v1/foods", (c) => {
+    const q = fold(c.req.query("q") ?? "");
+    if (q.length < 2) return c.json({ error: "invalid" }, 400);
+    const words = q.split(" ");
+    const hits = foods.items
+      .filter((f) => words.every((w) => f.folded.includes(w)))
+      .sort((a, b) => Number(b.folded.startsWith(q)) - Number(a.folded.startsWith(q)) || a.name.length - b.name.length)
+      .slice(0, 10)
+      .map(({ folded: _, ...f }) => f);
+    return c.json({ source: foods.source, foods: hits });
+  });
 
   // Évaluation du moteur qui fait foi (lecture seule).
   app.post("/v1/engine/evaluate", async (c) => {
