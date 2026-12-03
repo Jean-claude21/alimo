@@ -1,0 +1,88 @@
+// Fusion à trois de l'état du foyer (décision 0010). Base = dernier état
+// synchronisé, local = ce téléphone, distant = le serveur. Par entité (`id`) :
+// ce que le téléphone a changé depuis la base l'emporte (ajout, modification,
+// suppression), le reste vient du serveur.
+const _listKeys = {'lots', 'plan', 'shopping', 'purchases', 'meals', 'members'};
+const _setKeys = {'techniquesSeen'};
+
+Map<String, Object?> mergeHousehold(
+  Map<String, Object?> base,
+  Map<String, Object?> local,
+  Map<String, Object?> remote,
+) {
+  final out = <String, Object?>{...remote};
+  final keys = {...base.keys, ...local.keys, ...remote.keys};
+  for (final k in keys) {
+    if (_listKeys.contains(k)) {
+      out[k] = _mergeList(_list(base[k]), _list(local[k]), _list(remote[k]));
+    } else if (_setKeys.contains(k)) {
+      final b = _strings(base[k]);
+      final l = _strings(local[k]);
+      final r = _strings(remote[k]);
+      out[k] = ({
+        ...r,
+        ...l.difference(b),
+      }..removeAll(b.difference(l))).toList();
+    } else {
+      out[k] = _same(local[k], base[k]) ? remote[k] : local[k];
+    }
+  }
+  return out;
+}
+
+List<Map<String, Object?>> _mergeList(
+  List<Map<String, Object?>> base,
+  List<Map<String, Object?>> local,
+  List<Map<String, Object?>> remote,
+) {
+  final b = {for (final e in base) e['id']: e};
+  final l = {for (final e in local) e['id']: e};
+  final out = <Map<String, Object?>>[];
+  final seen = <Object?>{};
+  // Ordre du serveur d'abord, puis les ajouts du téléphone.
+  for (final r in remote) {
+    final id = r['id'];
+    seen.add(id);
+    final inBase = b.containsKey(id);
+    final inLocal = l.containsKey(id);
+    if (inBase && !inLocal) continue; // supprimé sur ce téléphone
+    if (inLocal && !_same(l[id], b[id])) {
+      out.add(l[id]!); // modifié ici : le téléphone l'emporte
+    } else {
+      out.add(r);
+    }
+  }
+  for (final e in local) {
+    final id = e['id'];
+    if (seen.contains(id)) continue;
+    if (b.containsKey(id) && _same(e, b[id])) continue; // supprimé au serveur
+    out.add(e);
+  }
+  return out;
+}
+
+List<Map<String, Object?>> _list(Object? v) => [
+  for (final e in (v as List?) ?? const []) (e as Map).cast<String, Object?>(),
+];
+
+Set<String> _strings(Object? v) => {
+  for (final e in (v as List?) ?? const []) e as String,
+};
+
+bool _same(Object? a, Object? b) {
+  if (a is Map && b is Map) {
+    return a.length == b.length &&
+        a.keys.every((k) => b.containsKey(k) && _same(a[k], b[k]));
+  }
+  if (a is List && b is List) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!_same(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  return a == b;
+}
+
+/// Égalité profonde de deux états JSON.
+bool sameJson(Object? a, Object? b) => _same(a, b);

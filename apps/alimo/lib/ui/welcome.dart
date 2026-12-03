@@ -1,4 +1,5 @@
 import 'package:alimo/app/scope.dart';
+import 'package:alimo/ui/account.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:flutter/material.dart';
 
@@ -44,6 +45,17 @@ class WelcomeView extends StatelessWidget {
               ),
               const SizedBox(height: 17),
               PrimaryButton('Commencer', onPressed: action.start),
+              const SizedBox(height: 4),
+              Center(
+                child: QuietLink(
+                  'J’ai déjà un compte',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AccountView(signIn: true),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),

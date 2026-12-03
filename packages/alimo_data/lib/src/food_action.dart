@@ -72,6 +72,10 @@ class FoodAction extends ChangeNotifier {
     await _store.save(next);
   }
 
+  /// Remplace l'état par celui fusionné avec le foyer en ligne (décision
+  /// 0010). Réservé à la synchronisation : les écrans passent par les commandes.
+  Future<void> applySynced(Household merged) => _commit(merged);
+
   Lot? lot(String id) => _state.lots.where((l) => l.id == id).firstOrNull;
 
   Future<void> start() => _commit(_state.copyWith(started: true));

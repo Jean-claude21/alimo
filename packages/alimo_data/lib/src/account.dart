@@ -1,0 +1,371 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:alimo_core/alimo_core.dart';
+import 'package:alimo_data/src/food_action.dart';
+import 'package:alimo_data/src/merge.dart';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Erreur lisible renvoyée par l'API.
+class ApiError implements Exception {
+  const new(this.code, [this.status = 0]);
+  final String code;
+  final int status;
+
+  String get message => switch (code) {
+    'bad_credentials' => 'E-mail ou mot de passe incorrect.',
+    'account_exists' => 'Un compte existe déjà avec cet e-mail.',
+    'invalid' => 'Vérifie l’e-mail et un mot de passe d’au moins 8 caractères.',
+    'invalid_code' => 'Ce code n’est pas valable (déjà utilisé ou expiré).',
+    'offline' => 'Pas de connexion. Réessaie quand le réseau revient.',
+    _ => 'Le service ne répond pas pour l’instant. Réessaie dans un moment.',
+  };
+
+  @override
+  String toString() => 'ApiError($code, $status)';
+}
+
+/// Personne connectée.
+class AccountUser {
+  const new({required this.id, this.email, this.name});
+  factory fromJson(Map<String, Object?> j) => AccountUser(
+    id: j['id']! as String,
+    email: j['email'] as String?,
+    name: j['name'] as String?,
+  );
+  final String id;
+  final String? email;
+  final String? name;
+  Map<String, Object?> toJson() => {'id': id, 'email': email, 'name': name};
+}
+
+enum SyncStatus { off, syncing, synced, offline, error }
+
+/// Compte Neon Auth (relayé par l'API, décision 0003) et synchronisation du
+/// foyer (décision 0010). Food Action reste la seule voie d'écriture : la
+/// synchronisation ne fait qu'envoyer et fusionner son état.
+class AccountService extends ChangeNotifier {
+  new(this.action, {required this.apiUrl, http.Client? client})
+    : _client = client ?? http.Client();
+
+  final FoodAction action;
+  final String apiUrl;
+  final http.Client _client;
+
+  static const _kSession = 'alimo.account.session';
+  static const _kUser = 'alimo.account.user';
+  static const _kHousehold = 'alimo.sync.household';
+  static const _kVersion = 'alimo.sync.version';
+  static const _kBase = 'alimo.sync.base';
+  static const _kMembers = 'alimo.sync.members';
+
+  String? _session;
+  String? _token;
+  DateTime _tokenExp = DateTime(0);
+  AccountUser? user;
+  String? householdId;
+  int version = 0;
+  int members = 1;
+  Map<String, Object?> _base = const {};
+  SyncStatus status = SyncStatus.off;
+  DateTime? lastSync;
+  Timer? _debounce;
+  Timer? _poll;
+  bool _pushing = false;
+  bool _again = false;
+
+  bool get signedIn => _session != null && user != null;
+
+  Future<void> init() async {
+    final p = await SharedPreferences.getInstance();
+    _session = p.getString(_kSession);
+    final u = p.getString(_kUser);
+    user = u == null
+        ? null
+        : AccountUser.fromJson((jsonDecode(u) as Map).cast<String, Object?>());
+    householdId = p.getString(_kHousehold);
+    version = p.getInt(_kVersion) ?? 0;
+    members = p.getInt(_kMembers) ?? 1;
+    final b = p.getString(_kBase);
+    _base = b == null
+        ? const {}
+        : (jsonDecode(b) as Map).cast<String, Object?>();
+    action.addListener(_onLocalChange);
+    if (signedIn) unawaited(attach());
+  }
+
+  // --- Comptes -------------------------------------------------------------
+
+  Future<void> signUp(String email, String password, {String? name}) =>
+      _enter('/v1/auth/sign-up', {
+        'email': email.trim(),
+        'password': password,
+        if (name != null && name.trim().isNotEmpty) 'name': name.trim(),
+      });
+
+  Future<void> signIn(String email, String password) =>
+      _enter('/v1/auth/sign-in', {'email': email.trim(), 'password': password});
+
+  Future<void> _enter(String path, Map<String, Object?> body) async {
+    final j = await _send('POST', path, body: body, auth: false);
+    _session = j['session']! as String;
+    _setToken(j['token']! as String);
+    user = AccountUser.fromJson((j['user']! as Map).cast<String, Object?>());
+    final p = await SharedPreferences.getInstance();
+    await p.setString(_kSession, _session!);
+    await p.setString(_kUser, jsonEncode(user!.toJson()));
+    notifyListeners();
+    await attach(firstTime: true);
+  }
+
+  Future<void> signOut() async {
+    final s = _session;
+    _session = null;
+    _token = null;
+    user = null;
+    householdId = null;
+    version = 0;
+    _base = const {};
+    status = SyncStatus.off;
+    _poll?.cancel();
+    final p = await SharedPreferences.getInstance();
+    for (final k in [_kSession, _kUser, _kHousehold, _kVersion, _kBase]) {
+      await p.remove(k);
+    }
+    notifyListeners();
+    if (s != null) {
+      unawaited(
+        _client
+            .post(_uri('/v1/auth/sign-out'), headers: {'x-alimo-session': s})
+            .catchError((_) => http.Response('', 0)),
+      );
+    }
+  }
+
+  // --- Foyer -----------------------------------------------------------------
+
+  /// Rattache ce téléphone au foyer du compte et réconcilie les deux mémoires.
+  Future<void> attach({bool firstTime = false}) async {
+    if (!signedIn) return;
+    _set(SyncStatus.syncing);
+    try {
+      final j = await _send('GET', '/v1/households/me');
+      final id = j['householdId']! as String;
+      final remote = (j['state']! as Map).cast<String, Object?>();
+      final remoteVersion = j['version']! as int;
+      members = j['members'] as int? ?? 1;
+      if (householdId != id) {
+        // Nouveau foyer pour ce téléphone : on part d'une base vide, donc
+        // tout ce qui est ici s'ajoute à ce qui est au serveur.
+        householdId = id;
+        _base = const {};
+      }
+      await _adopt(remote, remoteVersion);
+      await _saveSync();
+      _poll?.cancel();
+      _poll = Timer.periodic(const Duration(seconds: 60), (_) => pull());
+      await push();
+    } on ApiError catch (e) {
+      _set(e.code == 'offline' ? SyncStatus.offline : SyncStatus.error);
+    }
+  }
+
+  /// Fusionne l'état du serveur dans celui du téléphone.
+  Future<void> _adopt(Map<String, Object?> remote, int remoteVersion) async {
+    final local = action.state.toJson();
+    final merged = remote.isEmpty
+        ? local
+        : mergeHousehold(_base, local, remote);
+    _base = remote;
+    version = remoteVersion;
+    if (!sameJson(merged, local)) {
+      await action.applySynced(Household.fromJson(merged));
+    }
+  }
+
+  /// Récupère les changements des autres membres.
+  Future<void> pull() async {
+    if (!signedIn || householdId == null || _pushing) return;
+    try {
+      final j = await _send('GET', '/v1/households/$householdId/state');
+      final v = j['version']! as int;
+      if (v != version) {
+        await _adopt((j['state']! as Map).cast<String, Object?>(), v);
+        await _saveSync();
+        await push();
+      }
+      _set(SyncStatus.synced);
+    } on ApiError catch (e) {
+      _set(e.code == 'offline' ? SyncStatus.offline : SyncStatus.error);
+    }
+  }
+
+  void _onLocalChange() {
+    if (!signedIn || householdId == null) return;
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 800), push);
+  }
+
+  /// Envoie l'état local si il diffère du dernier état synchronisé.
+  Future<void> push() async {
+    if (!signedIn || householdId == null) return;
+    if (_pushing) {
+      _again = true;
+      return;
+    }
+    _pushing = true;
+    try {
+      for (var attempt = 0; attempt < 4; attempt++) {
+        final local = action.state.toJson();
+        if (sameJson(local, _base)) {
+          _set(SyncStatus.synced);
+          return;
+        }
+        _set(SyncStatus.syncing);
+        try {
+          final j = await _send(
+            'PUT',
+            '/v1/households/$householdId/state',
+            body: {'baseVersion': version, 'state': local},
+          );
+          version = j['version']! as int;
+          _base = local;
+          await _saveSync();
+          _set(SyncStatus.synced);
+        } on ApiError catch (e) {
+          if (e.status != 409) rethrow;
+          await _adopt(
+            (e.body['state']! as Map).cast<String, Object?>(),
+            e.body['version']! as int,
+          );
+        }
+      }
+    } on ApiError catch (e) {
+      _set(e.code == 'offline' ? SyncStatus.offline : SyncStatus.error);
+    } finally {
+      _pushing = false;
+      if (_again) {
+        _again = false;
+        unawaited(push());
+      }
+    }
+  }
+
+  /// Crée un code d'invitation (8 caractères, 7 jours, usage unique).
+  Future<String> invite() async {
+    final j = await _send('POST', '/v1/households/$householdId/invitations');
+    return j['code']! as String;
+  }
+
+  /// Rejoint le foyer d'un autre membre avec son code.
+  Future<void> join(String code) async {
+    await _send('POST', '/v1/invitations/${code.trim().toUpperCase()}/accept');
+    await attach();
+  }
+
+  // --- Transport -------------------------------------------------------------
+
+  Uri _uri(String path) =>
+      Uri.parse('${apiUrl.replaceAll(RegExp(r'/$'), '')}$path');
+
+  void _setToken(String token) {
+    _token = token;
+    _tokenExp = DateTime.now().add(const Duration(minutes: 5));
+    try {
+      final part = token.split('.')[1];
+      final payload = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(part))),
+      ) as Map;
+      final exp = payload['exp'];
+      if (exp is int) {
+        _tokenExp = DateTime.fromMillisecondsSinceEpoch(exp * 1000);
+      }
+    } on Object {
+      // Jeton illisible : on garde l'expiration prudente.
+    }
+  }
+
+  Future<String> _bearer() async {
+    if (_token != null &&
+        DateTime.now().isBefore(
+          _tokenExp.subtract(const Duration(seconds: 60)),
+        )) {
+      return _token!;
+    }
+    final j = await _send('POST', '/v1/auth/token', auth: false, session: true);
+    _setToken(j['token']! as String);
+    return _token!;
+  }
+
+  Future<Map<String, Object?>> _send(
+    String method,
+    String path, {
+    Map<String, Object?>? body,
+    bool auth = true,
+    bool session = false,
+    bool retried = false,
+  }) async {
+    final headers = <String, String>{
+      'content-type': 'application/json',
+      if (auth) 'authorization': 'Bearer ${await _bearer()}',
+      if (session && _session != null) 'x-alimo-session': _session!,
+    };
+    final req = http.Request(method, _uri(path))..headers.addAll(headers);
+    if (body != null) req.body = jsonEncode(body);
+    http.Response res;
+    try {
+      res = await http.Response.fromStream(
+        await _client.send(req).timeout(const Duration(seconds: 20)),
+      );
+    } on Object {
+      throw const _HttpError('offline', 0, {});
+    }
+    final j = res.body.isEmpty
+        ? <String, Object?>{}
+        : (jsonDecode(res.body) as Map).cast<String, Object?>();
+    if (res.statusCode == 401 && auth && !retried && _session != null) {
+      // Jeton refusé : un seul renouvellement puis une seule nouvelle tentative.
+      _token = null;
+      return await _send(method, path, body: body, retried: true);
+    }
+    if (res.statusCode >= 400) {
+      if (res.statusCode == 401 && session) await signOut();
+      throw _HttpError(j['error'] as String? ?? 'error', res.statusCode, j);
+    }
+    return j;
+  }
+
+  Future<void> _saveSync() async {
+    final p = await SharedPreferences.getInstance();
+    if (householdId != null) await p.setString(_kHousehold, householdId!);
+    await p.setInt(_kVersion, version);
+    await p.setInt(_kMembers, members);
+    await p.setString(_kBase, jsonEncode(_base));
+  }
+
+  void _set(SyncStatus s) {
+    if (s == SyncStatus.synced) lastSync = DateTime.now();
+    status = s;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    action.removeListener(_onLocalChange);
+    _debounce?.cancel();
+    _poll?.cancel();
+    super.dispose();
+  }
+}
+
+class _HttpError extends ApiError {
+  const new(super.code, super.status, this.body);
+  final Map<String, Object?> body;
+}
+
+extension on ApiError {
+  Map<String, Object?> get body =>
+      this is _HttpError ? (this as _HttpError).body : const {};
+}
