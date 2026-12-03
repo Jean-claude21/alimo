@@ -10,12 +10,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final rules = ConstraintRules.fromJson(
     (jsonDecode(
-              File(
-                '../../apps/alimo/assets/content/contraintes.json',
-              ).readAsStringSync(),
-            )
-            as Map)
-        .cast<String, Object?>(),
+      File('../../apps/alimo/assets/content/contraintes.json')
+          .readAsStringSync(),
+    ) as Map).cast<String, Object?>(),
   );
 
   Future<FoodAction> action() async {
@@ -49,8 +46,7 @@ void main() {
       ),
     );
     final back = Household.fromJson(
-      (jsonDecode(jsonEncode(a.state.toJson())) as Map)
-          .cast<String, Object?>(),
+      (jsonDecode(jsonEncode(a.state.toJson())) as Map).cast<String, Object?>(),
     );
     expect(back.members.first.profile.allergies, {'lait'});
     expect(back.members.first.profile.consentAt, isNotNull);
