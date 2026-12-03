@@ -184,6 +184,80 @@ class FoodAction extends ChangeNotifier {
     );
   }
 
+  /// Magic Reset d'une zone (spec 015) : applique en une fois le relevé
+  /// confirmé. Les lots sans relevé et les autres zones restent intacts.
+  /// [merge] regroupe des doublons (voir [duplicateGroups]).
+  Future<ResetSummary> resetZone(
+    Zone zone,
+    Map<String, ResetEntry> entries, {
+    List<List<String>> merge = const [],
+  }) async {
+    final today = now;
+    var confirmed = 0;
+    var corrected = 0;
+    var removed = 0;
+    final byId = <String, Lot>{};
+    for (final l in _state.lots) {
+      final e = l.zone == zone ? entries[l.id] : null;
+      if (e == null) {
+        byId[l.id] = l;
+      } else if (!e.present || (e.quantity ?? 1) <= 0) {
+        removed++;
+      } else {
+        final change = e.quantity != null && e.quantity != l.quantity;
+        change ? corrected++ : confirmed++;
+        byId[l.id] = l.copyWith(
+          quantity: e.quantity,
+          lastSeen: today,
+          events: [
+            ...l.events,
+            LotEvent(
+              type: change
+                  ? LotEventType.correction
+                  : LotEventType.verification,
+              date: today,
+              note: 'Magic Reset',
+            ),
+          ],
+        );
+      }
+    }
+    var merged = 0;
+    for (final group in merge) {
+      final lots = [
+        for (final id in group)
+          if (byId[id] case final l? when l.zone == zone) l,
+      ]..sort((a, b) => a.added.compareTo(b.added));
+      if (lots.length < 2) continue;
+      final keep = lots.first;
+      byId[keep.id] = keep.copyWith(
+        quantity: lots.fold<double>(0, (s, l) => s + l.quantity),
+        lastSeen: today,
+        events: [
+          for (final l in lots) ...l.events,
+          LotEvent(
+            type: LotEventType.correction,
+            date: today,
+            note: 'Regroupé (${lots.length} lots)',
+          ),
+        ]..sort((a, b) => a.date.compareTo(b.date)),
+      );
+      for (final l in lots.skip(1)) {
+        byId.remove(l.id);
+      }
+      merged += lots.length - 1;
+    }
+    await _commit(
+      _state.copyWith(lots: [for (final l in _state.lots) ?byId[l.id]]),
+    );
+    return (
+      confirmed: confirmed,
+      corrected: corrected,
+      removed: removed,
+      merged: merged,
+    );
+  }
+
   Future<void> _replace(Lot lot) => _commit(
     _state.copyWith(
       lots: [
@@ -371,4 +445,54 @@ class FoodAction extends ChangeNotifier {
 
   Future<void> saveAlertSettings(AlertSettings settings) =>
       _commit(_state.copyWith(alerts: settings));
+}
+
+/// Relevé d'un lot pendant un Magic Reset : là (avec une autre quantité
+/// éventuelle) ou plus là.
+class ResetEntry {
+  const new({required this.present, this.quantity});
+  final bool present;
+  final double? quantity;
+}
+
+typedef ResetSummary = ({
+  int confirmed,
+  int corrected,
+  int removed,
+  int merged,
+});
+
+/// Doublons regroupables d'une zone : même aliment (casse et accents
+/// ignorés), même unité, même date et aucun ouvert. Deux dates différentes
+/// restent deux lots : on ne mélange jamais une date plus courte avec une
+/// plus longue (principe VI).
+List<List<Lot>> duplicateGroups(Iterable<Lot> lots) {
+  final groups = <String, List<Lot>>{};
+  for (final l in lots) {
+    if (l.opened) continue;
+    final d = l.expiry;
+    final key = [
+      l.zone.name,
+      _fold(l.name),
+      l.unit,
+      l.dateKind.name,
+      if (d != null) '${d.year}-${d.month}-${d.day}',
+    ].join('|');
+    (groups[key] ??= []).add(l);
+  }
+  return [
+    for (final g in groups.values)
+      if (g.length > 1) g,
+  ];
+}
+
+String _fold(String s) {
+  const from = 'àâäáãåçéèêëíìîïñóòôöõúùûüýÿœæ';
+  const to = 'aaaaaaceeeeiiiinooooouuuuyyoa';
+  final b = StringBuffer();
+  for (final c in s.trim().toLowerCase().split('')) {
+    final i = from.indexOf(c);
+    b.write(i < 0 ? c : to[i]);
+  }
+  return b.toString().replaceAll(RegExp(r'\s+'), ' ');
 }
