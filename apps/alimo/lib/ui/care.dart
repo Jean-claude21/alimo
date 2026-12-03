@@ -672,20 +672,29 @@ Future<void> moveLotSheet(BuildContext context, Lot lot) async {
 
 /// Conseils du registre pour ce lot, avec leurs sources.
 class CareTipsSection extends StatelessWidget {
-  const new(this.lot, {super.key});
-  final Lot lot;
+  const new(Lot this.lot, {super.key}) : category = null;
+
+  /// Les conseils d’une catégorie, sans lot (Conseils, recherche).
+  const new forCategory(CareCategory this.category, {super.key}) : lot = null;
+
+  final Lot? lot;
+  final CareCategory? category;
 
   @override
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final guide = scope.action.guide;
-    final c = guide?.byId(lot.care?.id ?? '');
+    final lot = this.lot;
+    final c = category ?? guide?.byId(lot?.care?.id ?? '');
     if (guide == null || c == null) return const SizedBox.shrink();
     final t = c.tips;
-    final thawed = lot.events.any((e) => e.type == LotEventType.decongelation);
+    final thawed =
+        lot != null &&
+        lot.events.any((e) => e.type == LotEventType.decongelation);
     // Un lot fermé rangé là où il se garde mal : on le dit, sans insister.
     // (Sans date, le panneau du haut le dit déjà.)
     final misplaced =
+        lot != null &&
         deadline(lot) != null &&
         !lot.opened &&
         lot.zone != Zone.congelateur &&

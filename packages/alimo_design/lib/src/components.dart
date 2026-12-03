@@ -83,6 +83,7 @@ class AlimoScreen extends StatelessWidget {
     this.subtitle,
     this.actions = const [],
     this.trailing,
+    this.leading,
     this.onBack,
     this.showBack = true,
     this.bottomBar,
@@ -95,6 +96,9 @@ class AlimoScreen extends StatelessWidget {
   final List<Widget> children;
   final List<Widget> actions;
   final Widget? trailing;
+
+  /// À la place du retour, sur les écrans racines (la loupe).
+  final Widget? leading;
   final VoidCallback? onBack;
   final bool showBack;
   final Widget? bottomBar;
@@ -112,7 +116,9 @@ class AlimoScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
               child: Row(
                 children: [
-                  if (showBack && (canPop || onBack != null))
+                  if (leading != null && !(showBack && canPop))
+                    leading!
+                  else if (showBack && (canPop || onBack != null))
                     RoundIconButton(
                       icon: Icons.arrow_back,
                       label: 'Retour',
@@ -447,7 +453,13 @@ class PhotoThumb extends StatelessWidget {
     borderRadius: BorderRadius.circular(AlimoRadius.control),
     child: asset == null
         ? const RowMark(Icons.restaurant_outlined)
-        : Image.asset(asset!, width: size, height: size, fit: BoxFit.cover),
+        : Image.asset(
+            asset!,
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => const RowMark(Icons.restaurant_outlined),
+          ),
   );
 }
 
@@ -650,7 +662,12 @@ class HeroPhoto extends StatelessWidget {
       borderRadius: BorderRadius.circular(AlimoRadius.hero),
     ),
     child: asset != null
-        ? Image.asset(asset!, fit: BoxFit.cover, width: double.infinity)
+        ? Image.asset(
+            asset!,
+            fit: BoxFit.cover,
+            width: double.infinity,
+            errorBuilder: (_, _, _) => const _PhotoFallback(),
+          )
         : url != null
         ? Image.network(
             url!,
@@ -709,7 +726,14 @@ class RecipeCard extends StatelessWidget {
                     color: AlimoColors.sage,
                     child: _PhotoFallback(),
                   )
-                : Image.asset(image!, fit: BoxFit.cover),
+                : Image.asset(
+                    image!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const ColoredBox(
+                      color: AlimoColors.sage,
+                      child: _PhotoFallback(),
+                    ),
+                  ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),

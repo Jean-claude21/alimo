@@ -1,20 +1,1877 @@
 [
-  {"id":"pates-tomates","title":"Pâtes aux tomates","minutes":20,"servings":2,"kcal":410,"image":"assets/images/tomato-pasta-b.jpg",
-   "ingredients":[{"name":"Pâtes","quantity":160,"unit":"g"},{"name":"Tomates","quantity":2,"unit":"pièces"},{"name":"Huile d'olive","quantity":15,"unit":"mL"},{"name":"Basilic","quantity":1,"unit":"paquets","optional":true}],
-   "steps":[{"text":"Fais cuire les pâtes dans une grande casserole d'eau salée.","timer":10},{"text":"Coupe les tomates en quartiers.","technique":"couper-tomates"},{"text":"Fais revenir les tomates avec un filet d'huile.","timer":5},{"text":"Mélange les pâtes égouttées aux tomates, ajoute le basilic."}]},
-  {"id":"chakchouka","title":"Chakchouka","minutes":20,"servings":2,"kcal":380,"image":"assets/images/dinner-alt.jpg",
-   "ingredients":[{"name":"Œufs","quantity":4,"unit":"pièces"},{"name":"Tomates","quantity":3,"unit":"pièces"},{"name":"Poivron","quantity":1,"unit":"pièces"},{"name":"Oignon","quantity":1,"unit":"pièces"},{"name":"Huile d'olive","quantity":15,"unit":"mL"}],
-   "steps":[{"text":"Émince l'oignon et le poivron.","technique":"emincer-oignon"},{"text":"Fais-les revenir 5 minutes dans l'huile.","timer":5},{"text":"Ajoute les tomates coupées et laisse compoter.","timer":8,"technique":"couper-tomates"},{"text":"Creuse quatre puits, casse les œufs et couvre jusqu'à ce que les blancs prennent.","timer":5}]},
-  {"id":"omelette-herbes","title":"Omelette aux herbes","minutes":10,"servings":2,"kcal":290,"image":"assets/images/omelette-herbes.jpg",
-   "ingredients":[{"name":"Œufs","quantity":4,"unit":"pièces"},{"name":"Beurre","quantity":10,"unit":"g"},{"name":"Ciboulette","quantity":1,"unit":"paquets","optional":true}],
-   "steps":[{"text":"Bats les œufs avec une pincée de sel.","technique":"battre-oeufs"},{"text":"Fais fondre le beurre à feu moyen."},{"text":"Verse les œufs et ramène les bords vers le centre.","timer":3},{"text":"Ajoute les herbes, plie l'omelette et sers aussitôt."}]},
-  {"id":"riz-saute","title":"Riz sauté aux légumes","minutes":20,"servings":2,"kcal":450,"image":"assets/images/riz-saute-legumes.jpg",
-   "ingredients":[{"name":"Riz","quantity":150,"unit":"g"},{"name":"Œufs","quantity":2,"unit":"pièces"},{"name":"Carotte","quantity":1,"unit":"pièces"},{"name":"Petits pois","quantity":100,"unit":"g","optional":true},{"name":"Sauce soja","quantity":15,"unit":"mL","optional":true}],
-   "steps":[{"text":"Fais cuire le riz, ou utilise un reste de riz de la veille.","timer":12},{"text":"Coupe la carotte en petits dés."},{"text":"Fais sauter les légumes à feu vif.","timer":4},{"text":"Ajoute le riz, puis les œufs battus, et remue jusqu'à ce qu'ils prennent.","technique":"battre-oeufs"}]},
-  {"id":"soupe-legumes","title":"Soupe de légumes","minutes":35,"servings":4,"kcal":160,"image":"assets/images/soupe-legumes.jpg",
-   "ingredients":[{"name":"Carotte","quantity":3,"unit":"pièces"},{"name":"Pommes de terre","quantity":2,"unit":"pièces"},{"name":"Poireau","quantity":1,"unit":"pièces"},{"name":"Oignon","quantity":1,"unit":"pièces","optional":true}],
-   "steps":[{"text":"Épluche et coupe les légumes en morceaux.","technique":"emincer-oignon"},{"text":"Couvre d'eau, sale et porte à ébullition."},{"text":"Laisse cuire à petit feu.","timer":25},{"text":"Mixe, goûte et ajuste l'assaisonnement."}]},
-  {"id":"salade-lentilles","title":"Salade de lentilles","minutes":25,"servings":2,"kcal":360,"image":"assets/images/salade-lentilles.jpg",
-   "ingredients":[{"name":"Lentilles","quantity":150,"unit":"g"},{"name":"Tomates","quantity":2,"unit":"pièces"},{"name":"Oignon rouge","quantity":1,"unit":"pièces"},{"name":"Huile d'olive","quantity":20,"unit":"mL"},{"name":"Vinaigre","quantity":10,"unit":"mL","optional":true}],
-   "steps":[{"text":"Fais cuire les lentilles dans l'eau froide non salée portée à frémissement.","timer":20},{"text":"Coupe les tomates et émince l'oignon.","technique":"couper-tomates"},{"text":"Prépare la vinaigrette."},{"text":"Mélange les lentilles tièdes avec le reste."}]}
+ {
+  "id": "pates-tomates",
+  "title": "Pâtes aux tomates",
+  "minutes": 20,
+  "servings": 2,
+  "kcal": 410,
+  "image": "assets/images/tomato-pasta-b.jpg",
+  "ingredients": [
+   {
+    "name": "Pâtes",
+    "quantity": 160,
+    "unit": "g"
+   },
+   {
+    "name": "Tomates",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Huile d'olive",
+    "quantity": 15,
+    "unit": "mL"
+   },
+   {
+    "name": "Basilic",
+    "quantity": 1,
+    "unit": "paquets",
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Fais cuire les pâtes dans une grande casserole d'eau salée.",
+    "timer": 10
+   },
+   {
+    "text": "Coupe les tomates en quartiers.",
+    "technique": "couper-tomates"
+   },
+   {
+    "text": "Fais revenir les tomates avec un filet d'huile.",
+    "timer": 5
+   },
+   {
+    "text": "Mélange les pâtes égouttées aux tomates, ajoute le basilic."
+   }
+  ]
+ },
+ {
+  "id": "chakchouka",
+  "title": "Chakchouka",
+  "minutes": 20,
+  "servings": 2,
+  "kcal": 380,
+  "image": "assets/images/dinner-alt.jpg",
+  "ingredients": [
+   {
+    "name": "Œufs",
+    "quantity": 4,
+    "unit": "pièces"
+   },
+   {
+    "name": "Tomates",
+    "quantity": 3,
+    "unit": "pièces"
+   },
+   {
+    "name": "Poivron",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Huile d'olive",
+    "quantity": 15,
+    "unit": "mL"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Émince l'oignon et le poivron.",
+    "technique": "emincer-oignon"
+   },
+   {
+    "text": "Fais-les revenir 5 minutes dans l'huile.",
+    "timer": 5
+   },
+   {
+    "text": "Ajoute les tomates coupées et laisse compoter.",
+    "timer": 8,
+    "technique": "couper-tomates"
+   },
+   {
+    "text": "Creuse quatre puits, casse les œufs et couvre jusqu'à ce que les blancs prennent.",
+    "timer": 5
+   }
+  ]
+ },
+ {
+  "id": "omelette-herbes",
+  "title": "Omelette aux herbes",
+  "minutes": 10,
+  "servings": 2,
+  "kcal": 290,
+  "image": "assets/images/omelette-herbes.jpg",
+  "ingredients": [
+   {
+    "name": "Œufs",
+    "quantity": 4,
+    "unit": "pièces"
+   },
+   {
+    "name": "Beurre",
+    "quantity": 10,
+    "unit": "g"
+   },
+   {
+    "name": "Ciboulette",
+    "quantity": 1,
+    "unit": "paquets",
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Bats les œufs avec une pincée de sel.",
+    "technique": "battre-oeufs"
+   },
+   {
+    "text": "Fais fondre le beurre à feu moyen."
+   },
+   {
+    "text": "Verse les œufs et ramène les bords vers le centre.",
+    "timer": 3
+   },
+   {
+    "text": "Ajoute les herbes, plie l'omelette et sers aussitôt."
+   }
+  ]
+ },
+ {
+  "id": "riz-saute",
+  "title": "Riz sauté aux légumes",
+  "minutes": 20,
+  "servings": 2,
+  "kcal": 450,
+  "image": "assets/images/riz-saute-legumes.jpg",
+  "ingredients": [
+   {
+    "name": "Riz",
+    "quantity": 150,
+    "unit": "g"
+   },
+   {
+    "name": "Œufs",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Carotte",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Petits pois",
+    "quantity": 100,
+    "unit": "g",
+    "optional": true
+   },
+   {
+    "name": "Sauce soja",
+    "quantity": 15,
+    "unit": "mL",
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Fais cuire le riz, ou utilise un reste de riz de la veille.",
+    "timer": 12
+   },
+   {
+    "text": "Coupe la carotte en petits dés."
+   },
+   {
+    "text": "Fais sauter les légumes à feu vif.",
+    "timer": 4
+   },
+   {
+    "text": "Ajoute le riz, puis les œufs battus, et remue jusqu'à ce qu'ils prennent.",
+    "technique": "battre-oeufs"
+   }
+  ]
+ },
+ {
+  "id": "soupe-legumes",
+  "title": "Soupe de légumes",
+  "minutes": 35,
+  "servings": 4,
+  "kcal": 160,
+  "image": "assets/images/soupe-legumes.jpg",
+  "ingredients": [
+   {
+    "name": "Carotte",
+    "quantity": 3,
+    "unit": "pièces"
+   },
+   {
+    "name": "Pommes de terre",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Poireau",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 1,
+    "unit": "pièces",
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Épluche et coupe les légumes en morceaux.",
+    "technique": "emincer-oignon"
+   },
+   {
+    "text": "Couvre d'eau, sale et porte à ébullition."
+   },
+   {
+    "text": "Laisse cuire à petit feu.",
+    "timer": 25
+   },
+   {
+    "text": "Mixe, goûte et ajuste l'assaisonnement."
+   }
+  ]
+ },
+ {
+  "id": "salade-lentilles",
+  "title": "Salade de lentilles",
+  "minutes": 25,
+  "servings": 2,
+  "kcal": 360,
+  "image": "assets/images/salade-lentilles.jpg",
+  "ingredients": [
+   {
+    "name": "Lentilles",
+    "quantity": 150,
+    "unit": "g"
+   },
+   {
+    "name": "Tomates",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Oignon rouge",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Huile d'olive",
+    "quantity": 20,
+    "unit": "mL"
+   },
+   {
+    "name": "Vinaigre",
+    "quantity": 10,
+    "unit": "mL",
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Fais cuire les lentilles dans l'eau froide non salée portée à frémissement.",
+    "timer": 20
+   },
+   {
+    "text": "Coupe les tomates et émince l'oignon.",
+    "technique": "couper-tomates"
+   },
+   {
+    "text": "Prépare la vinaigrette."
+   },
+   {
+    "text": "Mélange les lentilles tièdes avec le reste."
+   }
+  ]
+ },
+ {
+  "id": "croque-monsieur",
+  "title": "Croque-monsieur",
+  "minutes": 15,
+  "servings": 2,
+  "kcal": 420,
+  "tags": [
+   "rapide",
+   "four"
+  ],
+  "image": "assets/images/recipes/croque-monsieur.jpg",
+  "ingredients": [
+   {
+    "name": "Pain de mie",
+    "quantity": 4,
+    "unit": "tranches"
+   },
+   {
+    "name": "Jambon",
+    "quantity": 2,
+    "unit": "tranches"
+   },
+   {
+    "name": "Emmental râpé",
+    "quantity": 60,
+    "unit": "g"
+   },
+   {
+    "name": "Beurre",
+    "quantity": 15,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Beurre les tranches de pain."
+   },
+   {
+    "text": "Garnis deux tranches de jambon et de fromage, referme."
+   },
+   {
+    "text": "Dore 4 min de chaque côté à la poêle, ou 10 min au four à 200 °C.",
+    "timer": 8
+   }
+  ]
+ },
+ {
+  "id": "gratin-pates",
+  "title": "Gratin de pâtes au jambon",
+  "minutes": 35,
+  "servings": 4,
+  "kcal": 560,
+  "tags": [
+   "four",
+   "famille",
+   "restes"
+  ],
+  "image": "assets/images/recipes/gratin-pates.jpg",
+  "ingredients": [
+   {
+    "name": "Pâtes",
+    "quantity": 300,
+    "unit": "g"
+   },
+   {
+    "name": "Jambon",
+    "quantity": 4,
+    "unit": "tranches"
+   },
+   {
+    "name": "Crème fraîche",
+    "quantity": 20,
+    "unit": "cL"
+   },
+   {
+    "name": "Emmental râpé",
+    "quantity": 100,
+    "unit": "g"
+   },
+   {
+    "name": "Lait",
+    "quantity": 10,
+    "unit": "cL"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cuis les pâtes 2 min de moins que le temps indiqué.",
+    "timer": 8
+   },
+   {
+    "text": "Mélange-les avec le jambon coupé, la crème et le lait."
+   },
+   {
+    "text": "Couvre de fromage et enfourne 20 min à 200 °C.",
+    "timer": 20
+   }
+  ]
+ },
+ {
+  "id": "poulet-riz-curry",
+  "title": "Poulet au curry et riz",
+  "minutes": 30,
+  "servings": 3,
+  "kcal": 540,
+  "tags": [
+   "plat",
+   "épices"
+  ],
+  "image": "assets/images/recipes/poulet-riz-curry.jpg",
+  "ingredients": [
+   {
+    "name": "Poulet",
+    "quantity": 400,
+    "unit": "g"
+   },
+   {
+    "name": "Riz",
+    "quantity": 200,
+    "unit": "g"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Lait de coco",
+    "quantity": 20,
+    "unit": "cL"
+   },
+   {
+    "name": "Curry en poudre",
+    "quantity": 1,
+    "unit": "c. à soupe"
+   },
+   {
+    "name": "Huile",
+    "quantity": 1,
+    "unit": "c. à soupe"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Émince l’oignon et fais-le revenir dans l’huile.",
+    "technique": "emincer-oignon"
+   },
+   {
+    "text": "Ajoute le poulet en morceaux et dore-le."
+   },
+   {
+    "text": "Verse le curry et le lait de coco, laisse mijoter 15 min.",
+    "timer": 15
+   },
+   {
+    "text": "Pendant ce temps, cuis le riz.",
+    "timer": 12
+   }
+  ]
+ },
+ {
+  "id": "yassa-poulet",
+  "title": "Poulet yassa",
+  "minutes": 60,
+  "servings": 4,
+  "kcal": 520,
+  "tags": [
+   "monde",
+   "plat"
+  ],
+  "image": "assets/images/recipes/yassa-poulet.jpg",
+  "ingredients": [
+   {
+    "name": "Poulet",
+    "quantity": 800,
+    "unit": "g"
+   },
+   {
+    "name": "Oignons",
+    "quantity": 4,
+    "unit": "pièces"
+   },
+   {
+    "name": "Citrons",
+    "quantity": 3,
+    "unit": "pièces"
+   },
+   {
+    "name": "Moutarde",
+    "quantity": 2,
+    "unit": "c. à soupe"
+   },
+   {
+    "name": "Huile",
+    "quantity": 3,
+    "unit": "c. à soupe"
+   },
+   {
+    "name": "Riz",
+    "quantity": 300,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Fais mariner le poulet avec le jus de citron, la moutarde et la moitié des oignons émincés (1 h si tu peux)."
+   },
+   {
+    "text": "Dore le poulet dans l’huile, réserve."
+   },
+   {
+    "text": "Fonds le reste des oignons doucement, ajoute la marinade et le poulet, laisse mijoter 30 min.",
+    "timer": 30
+   },
+   {
+    "text": "Sers avec le riz.",
+    "timer": 12
+   }
+  ]
+ },
+ {
+  "id": "mafe",
+  "title": "Mafé de bœuf",
+  "minutes": 75,
+  "servings": 4,
+  "kcal": 620,
+  "tags": [
+   "monde",
+   "plat",
+   "mijoté"
+  ],
+  "image": "assets/images/recipes/mafe.jpg",
+  "ingredients": [
+   {
+    "name": "Bœuf",
+    "quantity": 600,
+    "unit": "g"
+   },
+   {
+    "name": "Pâte d’arachide",
+    "quantity": 150,
+    "unit": "g"
+   },
+   {
+    "name": "Tomates concassées",
+    "quantity": 1,
+    "unit": "boîtes"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Carottes",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Patate douce",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Riz",
+    "quantity": 300,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Dore la viande en morceaux avec l’oignon."
+   },
+   {
+    "text": "Ajoute les tomates, 50 cL d’eau, et la pâte d’arachide délayée."
+   },
+   {
+    "text": "Ajoute les légumes en morceaux et laisse mijoter 50 min.",
+    "timer": 50
+   },
+   {
+    "text": "Sers avec le riz.",
+    "timer": 12
+   }
+  ]
+ },
+ {
+  "id": "couscous-legumes",
+  "title": "Couscous aux légumes",
+  "minutes": 50,
+  "servings": 4,
+  "kcal": 480,
+  "tags": [
+   "monde",
+   "végétarien"
+  ],
+  "image": "assets/images/recipes/couscous-legumes.jpg",
+  "ingredients": [
+   {
+    "name": "Semoule",
+    "quantity": 300,
+    "unit": "g"
+   },
+   {
+    "name": "Pois chiches",
+    "quantity": 1,
+    "unit": "boîtes"
+   },
+   {
+    "name": "Carottes",
+    "quantity": 3,
+    "unit": "pièces"
+   },
+   {
+    "name": "Courgettes",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Navet",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Ras-el-hanout",
+    "quantity": 1,
+    "unit": "c. à soupe"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Fais revenir l’oignon avec les épices."
+   },
+   {
+    "text": "Ajoute les légumes en morceaux, couvre d’eau et laisse cuire 30 min.",
+    "timer": 30
+   },
+   {
+    "text": "Ajoute les pois chiches égouttés."
+   },
+   {
+    "text": "Gonfle la semoule avec le même volume d’eau bouillante salée, égrène-la."
+   }
+  ]
+ },
+ {
+  "id": "chili-sin-carne",
+  "title": "Chili sin carne",
+  "minutes": 40,
+  "servings": 4,
+  "kcal": 450,
+  "tags": [
+   "végétarien",
+   "batch"
+  ],
+  "image": "assets/images/recipes/chili-sin-carne.jpg",
+  "ingredients": [
+   {
+    "name": "Haricots rouges",
+    "quantity": 2,
+    "unit": "boîtes"
+   },
+   {
+    "name": "Tomates concassées",
+    "quantity": 1,
+    "unit": "boîtes"
+   },
+   {
+    "name": "Maïs",
+    "quantity": 1,
+    "unit": "boîtes"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Poivron",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Cumin",
+    "quantity": 1,
+    "unit": "c. à café"
+   },
+   {
+    "name": "Riz",
+    "quantity": 250,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Fais revenir l’oignon et le poivron.",
+    "technique": "emincer-oignon"
+   },
+   {
+    "text": "Ajoute tomates, haricots, maïs égouttés et cumin, laisse mijoter 25 min.",
+    "timer": 25
+   },
+   {
+    "text": "Sers avec du riz. Se congèle très bien en portions.",
+    "timer": 12
+   }
+  ]
+ },
+ {
+  "id": "dahl-lentilles",
+  "title": "Dahl de lentilles corail",
+  "minutes": 30,
+  "servings": 3,
+  "kcal": 430,
+  "tags": [
+   "végétarien",
+   "épices",
+   "petit budget"
+  ],
+  "image": "assets/images/recipes/dahl-lentilles.jpg",
+  "ingredients": [
+   {
+    "name": "Lentilles corail",
+    "quantity": 200,
+    "unit": "g"
+   },
+   {
+    "name": "Lait de coco",
+    "quantity": 20,
+    "unit": "cL"
+   },
+   {
+    "name": "Tomates concassées",
+    "quantity": 1,
+    "unit": "boîtes"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Curry en poudre",
+    "quantity": 1,
+    "unit": "c. à soupe"
+   },
+   {
+    "name": "Riz",
+    "quantity": 200,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Fais revenir l’oignon avec le curry."
+   },
+   {
+    "text": "Ajoute lentilles rincées, tomates, lait de coco et 40 cL d’eau ; cuis 20 min.",
+    "timer": 20
+   },
+   {
+    "text": "Sers avec du riz ou du pain."
+   }
+  ]
+ },
+ {
+  "id": "quiche-lorraine",
+  "title": "Quiche lorraine",
+  "minutes": 50,
+  "servings": 4,
+  "kcal": 560,
+  "tags": [
+   "four",
+   "famille"
+  ],
+  "image": "assets/images/recipes/quiche-lorraine.jpg",
+  "ingredients": [
+   {
+    "name": "Pâte brisée",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Lardons",
+    "quantity": 200,
+    "unit": "g"
+   },
+   {
+    "name": "Œufs",
+    "quantity": 3,
+    "unit": "pièces"
+   },
+   {
+    "name": "Crème fraîche",
+    "quantity": 20,
+    "unit": "cL"
+   },
+   {
+    "name": "Lait",
+    "quantity": 20,
+    "unit": "cL"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Étale la pâte dans un moule et pique le fond."
+   },
+   {
+    "text": "Dore les lardons à sec."
+   },
+   {
+    "text": "Bats œufs, crème et lait ; verse sur les lardons.",
+    "technique": "battre-oeufs"
+   },
+   {
+    "text": "Enfourne 35 min à 180 °C.",
+    "timer": 35
+   }
+  ]
+ },
+ {
+  "id": "tarte-legumes",
+  "title": "Tarte aux légumes du frigo",
+  "minutes": 45,
+  "servings": 4,
+  "kcal": 430,
+  "tags": [
+   "four",
+   "végétarien",
+   "anti-gaspi"
+  ],
+  "image": "assets/images/recipes/tarte-legumes.jpg",
+  "ingredients": [
+   {
+    "name": "Pâte brisée",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Courgette",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Tomates",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Œufs",
+    "quantity": 3,
+    "unit": "pièces"
+   },
+   {
+    "name": "Crème fraîche",
+    "quantity": 20,
+    "unit": "cL"
+   },
+   {
+    "name": "Fromage râpé",
+    "quantity": 60,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Étale la pâte dans le moule."
+   },
+   {
+    "text": "Coupe les légumes que tu as en fines tranches et dispose-les."
+   },
+   {
+    "text": "Bats œufs et crème, verse, ajoute le fromage.",
+    "technique": "battre-oeufs"
+   },
+   {
+    "text": "Enfourne 35 min à 180 °C.",
+    "timer": 35
+   }
+  ]
+ },
+ {
+  "id": "saumon-papillote",
+  "title": "Saumon en papillote",
+  "minutes": 25,
+  "servings": 2,
+  "kcal": 430,
+  "tags": [
+   "poisson",
+   "four",
+   "léger"
+  ],
+  "image": "assets/images/recipes/saumon-papillote.jpg",
+  "ingredients": [
+   {
+    "name": "Saumon",
+    "quantity": 2,
+    "unit": "pavés"
+   },
+   {
+    "name": "Citron",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Courgette",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Riz",
+    "quantity": 150,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Pose chaque pavé sur du papier cuisson avec des rondelles de courgette et de citron."
+   },
+   {
+    "text": "Ferme la papillote et enfourne 15 min à 200 °C.",
+    "timer": 15
+   },
+   {
+    "text": "Cuis le riz pendant ce temps.",
+    "timer": 12
+   }
+  ]
+ },
+ {
+  "id": "pates-thon",
+  "title": "Pâtes au thon et tomate",
+  "minutes": 20,
+  "servings": 2,
+  "kcal": 520,
+  "tags": [
+   "rapide",
+   "petit budget",
+   "placard"
+  ],
+  "image": "assets/images/recipes/pates-thon.jpg",
+  "ingredients": [
+   {
+    "name": "Pâtes",
+    "quantity": 200,
+    "unit": "g"
+   },
+   {
+    "name": "Thon",
+    "quantity": 1,
+    "unit": "boîtes"
+   },
+   {
+    "name": "Tomates concassées",
+    "quantity": 1,
+    "unit": "boîtes"
+   },
+   {
+    "name": "Ail",
+    "quantity": 1,
+    "unit": "gousses"
+   },
+   {
+    "name": "Huile d’olive",
+    "quantity": 1,
+    "unit": "c. à soupe"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cuis les pâtes.",
+    "timer": 10
+   },
+   {
+    "text": "Fais revenir l’ail dans l’huile, ajoute les tomates et laisse réduire 8 min."
+   },
+   {
+    "text": "Ajoute le thon émietté, mélange aux pâtes."
+   }
+  ]
+ },
+ {
+  "id": "carbonara",
+  "title": "Pâtes carbonara",
+  "minutes": 20,
+  "servings": 2,
+  "kcal": 640,
+  "tags": [
+   "rapide"
+  ],
+  "image": "assets/images/recipes/carbonara.jpg",
+  "ingredients": [
+   {
+    "name": "Spaghetti",
+    "quantity": 200,
+    "unit": "g"
+   },
+   {
+    "name": "Lardons",
+    "quantity": 150,
+    "unit": "g"
+   },
+   {
+    "name": "Œufs",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Parmesan",
+    "quantity": 40,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cuis les spaghetti.",
+    "timer": 10
+   },
+   {
+    "text": "Dore les lardons à sec."
+   },
+   {
+    "text": "Bats les œufs avec le parmesan.",
+    "technique": "battre-oeufs"
+   },
+   {
+    "text": "Hors du feu, mélange pâtes, lardons et œufs avec un peu d’eau de cuisson."
+   }
+  ]
+ },
+ {
+  "id": "pates-pesto",
+  "title": "Pâtes au pesto et courgettes",
+  "minutes": 20,
+  "servings": 2,
+  "kcal": 560,
+  "tags": [
+   "rapide",
+   "végétarien"
+  ],
+  "image": "assets/images/recipes/pates-pesto.jpg",
+  "ingredients": [
+   {
+    "name": "Pâtes",
+    "quantity": 200,
+    "unit": "g"
+   },
+   {
+    "name": "Courgette",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Pesto",
+    "quantity": 3,
+    "unit": "c. à soupe"
+   },
+   {
+    "name": "Parmesan",
+    "quantity": 20,
+    "unit": "g",
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cuis les pâtes.",
+    "timer": 10
+   },
+   {
+    "text": "Poêle la courgette en dés 5 min."
+   },
+   {
+    "text": "Mélange avec le pesto."
+   }
+  ]
+ },
+ {
+  "id": "omelette-pommes-terre",
+  "title": "Omelette aux pommes de terre",
+  "minutes": 30,
+  "servings": 2,
+  "kcal": 480,
+  "tags": [
+   "œufs",
+   "petit budget"
+  ],
+  "image": "assets/images/recipes/omelette-pommes-terre.jpg",
+  "ingredients": [
+   {
+    "name": "Œufs",
+    "quantity": 5,
+    "unit": "pièces"
+   },
+   {
+    "name": "Pommes de terre",
+    "quantity": 3,
+    "unit": "pièces"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Huile",
+    "quantity": 2,
+    "unit": "c. à soupe"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cuis les pommes de terre en fines tranches avec l’oignon à la poêle, 15 min.",
+    "timer": 15
+   },
+   {
+    "text": "Bats les œufs, verse-les dessus.",
+    "technique": "battre-oeufs"
+   },
+   {
+    "text": "Cuis à feu doux couvert 8 min.",
+    "timer": 8
+   }
+  ]
+ },
+ {
+  "id": "poelee-legumes-oeuf",
+  "title": "Poêlée de légumes et œuf au plat",
+  "minutes": 20,
+  "servings": 1,
+  "kcal": 380,
+  "tags": [
+   "rapide",
+   "solo",
+   "anti-gaspi"
+  ],
+  "image": "assets/images/recipes/poelee-legumes-oeuf.jpg",
+  "ingredients": [
+   {
+    "name": "Légumes",
+    "quantity": 300,
+    "unit": "g"
+   },
+   {
+    "name": "Œufs",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Huile",
+    "quantity": 1,
+    "unit": "c. à soupe"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Poêle les légumes qui restent, coupés petits, 10 min.",
+    "timer": 10
+   },
+   {
+    "text": "Fais deux puits, casse les œufs dedans et couvre 3 min."
+   }
+  ]
+ },
+ {
+  "id": "riz-cantonais",
+  "title": "Riz cantonais",
+  "minutes": 20,
+  "servings": 2,
+  "kcal": 520,
+  "tags": [
+   "restes",
+   "rapide"
+  ],
+  "image": "assets/images/recipes/riz-cantonais.jpg",
+  "ingredients": [
+   {
+    "name": "Riz cuit",
+    "quantity": 400,
+    "unit": "g"
+   },
+   {
+    "name": "Œufs",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Jambon",
+    "quantity": 2,
+    "unit": "tranches"
+   },
+   {
+    "name": "Petits pois",
+    "quantity": 100,
+    "unit": "g"
+   },
+   {
+    "name": "Sauce soja",
+    "quantity": 2,
+    "unit": "c. à soupe"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Brouille les œufs dans la poêle, réserve.",
+    "technique": "battre-oeufs"
+   },
+   {
+    "text": "Saute le riz froid avec les petits pois et le jambon."
+   },
+   {
+    "text": "Ajoute les œufs et la sauce soja."
+   }
+  ]
+ },
+ {
+  "id": "soupe-potiron",
+  "title": "Velouté de potiron",
+  "minutes": 40,
+  "servings": 4,
+  "kcal": 220,
+  "tags": [
+   "soupe",
+   "végétarien",
+   "léger"
+  ],
+  "image": "assets/images/recipes/soupe-potiron.jpg",
+  "ingredients": [
+   {
+    "name": "Potiron",
+    "quantity": 800,
+    "unit": "g"
+   },
+   {
+    "name": "Pomme de terre",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Crème fraîche",
+    "quantity": 10,
+    "unit": "cL",
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Coupe tout en morceaux, couvre d’eau et cuis 25 min.",
+    "timer": 25
+   },
+   {
+    "text": "Mixe, ajoute la crème."
+   }
+  ]
+ },
+ {
+  "id": "salade-composee",
+  "title": "Salade composée",
+  "minutes": 15,
+  "servings": 2,
+  "kcal": 380,
+  "tags": [
+   "froid",
+   "rapide"
+  ],
+  "image": "assets/images/recipes/salade-composee.jpg",
+  "ingredients": [
+   {
+    "name": "Salade",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Tomates",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Œufs",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Thon",
+    "quantity": 1,
+    "unit": "boîtes"
+   },
+   {
+    "name": "Maïs",
+    "quantity": 1,
+    "unit": "boîtes",
+    "optional": true
+   },
+   {
+    "name": "Vinaigrette",
+    "quantity": 3,
+    "unit": "c. à soupe"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cuis les œufs durs 9 min.",
+    "timer": 9
+   },
+   {
+    "text": "Coupe les tomates et les œufs."
+   },
+   {
+    "text": "Mélange tout avec la vinaigrette.",
+    "technique": "couper-tomates"
+   }
+  ]
+ },
+ {
+  "id": "taboule",
+  "title": "Taboulé",
+  "minutes": 20,
+  "servings": 4,
+  "kcal": 320,
+  "tags": [
+   "froid",
+   "végétarien"
+  ],
+  "image": "assets/images/recipes/taboule.jpg",
+  "ingredients": [
+   {
+    "name": "Semoule",
+    "quantity": 200,
+    "unit": "g"
+   },
+   {
+    "name": "Tomates",
+    "quantity": 3,
+    "unit": "pièces"
+   },
+   {
+    "name": "Concombre",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Menthe",
+    "quantity": 1,
+    "unit": "paquets"
+   },
+   {
+    "name": "Citron",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Huile d’olive",
+    "quantity": 3,
+    "unit": "c. à soupe"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Gonfle la semoule avec le même volume d’eau bouillante."
+   },
+   {
+    "text": "Coupe tomates et concombre en petits dés.",
+    "technique": "couper-tomates"
+   },
+   {
+    "text": "Mélange avec menthe, citron et huile ; garde au frais."
+   }
+  ]
+ },
+ {
+  "id": "wrap-poulet",
+  "title": "Wraps au poulet",
+  "minutes": 15,
+  "servings": 2,
+  "kcal": 520,
+  "tags": [
+   "rapide",
+   "solo"
+  ],
+  "image": "assets/images/recipes/wrap-poulet.jpg",
+  "ingredients": [
+   {
+    "name": "Tortillas",
+    "quantity": 4,
+    "unit": "pièces"
+   },
+   {
+    "name": "Poulet cuit",
+    "quantity": 200,
+    "unit": "g"
+   },
+   {
+    "name": "Salade",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Tomate",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Fromage blanc",
+    "quantity": 3,
+    "unit": "c. à soupe"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Tartine les tortillas de fromage blanc."
+   },
+   {
+    "text": "Garnis de poulet, salade et tomate."
+   },
+   {
+    "text": "Roule bien serré."
+   }
+  ]
+ },
+ {
+  "id": "hachis-parmentier",
+  "title": "Hachis parmentier",
+  "minutes": 60,
+  "servings": 4,
+  "kcal": 560,
+  "tags": [
+   "four",
+   "famille",
+   "batch"
+  ],
+  "image": "assets/images/recipes/hachis-parmentier.jpg",
+  "ingredients": [
+   {
+    "name": "Viande hachée",
+    "quantity": 500,
+    "unit": "g"
+   },
+   {
+    "name": "Pommes de terre",
+    "quantity": 1,
+    "unit": "kg"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Lait",
+    "quantity": 20,
+    "unit": "cL"
+   },
+   {
+    "name": "Beurre",
+    "quantity": 30,
+    "unit": "g"
+   },
+   {
+    "name": "Emmental râpé",
+    "quantity": 60,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cuis les pommes de terre 20 min et écrase-les avec lait et beurre.",
+    "timer": 20
+   },
+   {
+    "text": "Fais revenir l’oignon et la viande."
+   },
+   {
+    "text": "Monte viande puis purée, fromage dessus, 20 min à 200 °C.",
+    "timer": 20
+   }
+  ]
+ },
+ {
+  "id": "boulettes-sauce-tomate",
+  "title": "Boulettes à la sauce tomate",
+  "minutes": 40,
+  "servings": 4,
+  "kcal": 520,
+  "tags": [
+   "famille",
+   "batch"
+  ],
+  "image": "assets/images/recipes/boulettes-sauce-tomate.jpg",
+  "ingredients": [
+   {
+    "name": "Viande hachée",
+    "quantity": 500,
+    "unit": "g"
+   },
+   {
+    "name": "Œuf",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Chapelure",
+    "quantity": 40,
+    "unit": "g"
+   },
+   {
+    "name": "Tomates concassées",
+    "quantity": 1,
+    "unit": "boîtes"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Pâtes",
+    "quantity": 300,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mélange viande, œuf et chapelure ; forme des boulettes."
+   },
+   {
+    "text": "Dore-les, ajoute l’oignon puis les tomates."
+   },
+   {
+    "text": "Laisse mijoter 20 min ; sers avec des pâtes.",
+    "timer": 20
+   }
+  ]
+ },
+ {
+  "id": "crepes",
+  "title": "Crêpes",
+  "minutes": 30,
+  "servings": 4,
+  "kcal": 320,
+  "tags": [
+   "dessert",
+   "petit budget"
+  ],
+  "image": "assets/images/recipes/crepes.jpg",
+  "ingredients": [
+   {
+    "name": "Farine",
+    "quantity": 250,
+    "unit": "g"
+   },
+   {
+    "name": "Œufs",
+    "quantity": 3,
+    "unit": "pièces"
+   },
+   {
+    "name": "Lait",
+    "quantity": 50,
+    "unit": "cL"
+   },
+   {
+    "name": "Beurre",
+    "quantity": 30,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mélange farine et œufs, ajoute le lait petit à petit.",
+    "technique": "battre-oeufs"
+   },
+   {
+    "text": "Ajoute le beurre fondu, laisse reposer si tu peux."
+   },
+   {
+    "text": "Cuis à la poêle chaude, 1 min par face."
+   }
+  ]
+ },
+ {
+  "id": "pain-perdu",
+  "title": "Pain perdu",
+  "minutes": 15,
+  "servings": 2,
+  "kcal": 380,
+  "tags": [
+   "dessert",
+   "anti-gaspi"
+  ],
+  "image": "assets/images/recipes/pain-perdu.jpg",
+  "ingredients": [
+   {
+    "name": "Pain rassis",
+    "quantity": 4,
+    "unit": "tranches"
+   },
+   {
+    "name": "Œufs",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Lait",
+    "quantity": 20,
+    "unit": "cL"
+   },
+   {
+    "name": "Sucre",
+    "quantity": 2,
+    "unit": "c. à soupe"
+   },
+   {
+    "name": "Beurre",
+    "quantity": 15,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Bats œufs, lait et sucre.",
+    "technique": "battre-oeufs"
+   },
+   {
+    "text": "Trempe le pain."
+   },
+   {
+    "text": "Dore au beurre 2 min par face."
+   }
+  ]
+ },
+ {
+  "id": "compote-pommes",
+  "title": "Compote de pommes",
+  "minutes": 25,
+  "servings": 4,
+  "kcal": 120,
+  "tags": [
+   "dessert",
+   "anti-gaspi"
+  ],
+  "image": "assets/images/recipes/compote-pommes.jpg",
+  "ingredients": [
+   {
+    "name": "Pommes",
+    "quantity": 6,
+    "unit": "pièces"
+   },
+   {
+    "name": "Sucre",
+    "quantity": 2,
+    "unit": "c. à soupe",
+    "optional": true
+   },
+   {
+    "name": "Cannelle",
+    "quantity": 1,
+    "unit": "pincée",
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Coupe les pommes, ajoute un fond d’eau et cuis 15 min à couvert.",
+    "timer": 15
+   },
+   {
+    "text": "Écrase à la fourchette."
+   }
+  ]
+ },
+ {
+  "id": "banana-bread",
+  "title": "Cake à la banane",
+  "minutes": 60,
+  "servings": 6,
+  "kcal": 310,
+  "tags": [
+   "dessert",
+   "anti-gaspi",
+   "four"
+  ],
+  "image": "assets/images/recipes/banana-bread.jpg",
+  "ingredients": [
+   {
+    "name": "Bananes mûres",
+    "quantity": 3,
+    "unit": "pièces"
+   },
+   {
+    "name": "Farine",
+    "quantity": 200,
+    "unit": "g"
+   },
+   {
+    "name": "Œufs",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Sucre",
+    "quantity": 80,
+    "unit": "g"
+   },
+   {
+    "name": "Beurre",
+    "quantity": 80,
+    "unit": "g"
+   },
+   {
+    "name": "Levure chimique",
+    "quantity": 1,
+    "unit": "sachets"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Écrase les bananes."
+   },
+   {
+    "text": "Mélange avec les œufs, le sucre et le beurre fondu, puis la farine et la levure."
+   },
+   {
+    "text": "Enfourne 45 min à 180 °C.",
+    "timer": 45
+   }
+  ]
+ },
+ {
+  "id": "smoothie-fruits",
+  "title": "Smoothie aux fruits mûrs",
+  "minutes": 5,
+  "servings": 2,
+  "kcal": 180,
+  "tags": [
+   "anti-gaspi",
+   "rapide"
+  ],
+  "image": "assets/images/recipes/smoothie-fruits.jpg",
+  "ingredients": [
+   {
+    "name": "Bananes",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Fruits rouges",
+    "quantity": 150,
+    "unit": "g"
+   },
+   {
+    "name": "Yaourt",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Lait",
+    "quantity": 20,
+    "unit": "cL"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mixe tout, sers frais."
+   }
+  ]
+ },
+ {
+  "id": "alloco-oeufs",
+  "title": "Alloco et œufs",
+  "minutes": 25,
+  "servings": 2,
+  "kcal": 560,
+  "tags": [
+   "monde",
+   "rapide"
+  ],
+  "image": "assets/images/recipes/alloco-oeufs.jpg",
+  "ingredients": [
+   {
+    "name": "Bananes plantain",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Œufs",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Huile",
+    "quantity": 20,
+    "unit": "cL"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Tomate",
+    "quantity": 1,
+    "unit": "pièces"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Coupe les bananes plantain en rondelles et fais-les frire 5 min."
+   },
+   {
+    "text": "Fais une omelette avec l’oignon et la tomate.",
+    "technique": "battre-oeufs"
+   },
+   {
+    "text": "Sers ensemble."
+   }
+  ]
+ },
+ {
+  "id": "shakshuka-pois-chiches",
+  "title": "Pois chiches à la tomate et épinards",
+  "minutes": 25,
+  "servings": 2,
+  "kcal": 450,
+  "tags": [
+   "végétarien",
+   "placard"
+  ],
+  "image": "assets/images/recipes/shakshuka-pois-chiches.jpg",
+  "ingredients": [
+   {
+    "name": "Pois chiches",
+    "quantity": 1,
+    "unit": "boîtes"
+   },
+   {
+    "name": "Tomates concassées",
+    "quantity": 1,
+    "unit": "boîtes"
+   },
+   {
+    "name": "Épinards",
+    "quantity": 150,
+    "unit": "g"
+   },
+   {
+    "name": "Ail",
+    "quantity": 1,
+    "unit": "gousses"
+   },
+   {
+    "name": "Cumin",
+    "quantity": 1,
+    "unit": "c. à café"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Fais revenir l’ail et le cumin."
+   },
+   {
+    "text": "Ajoute tomates et pois chiches, 10 min.",
+    "timer": 10
+   },
+   {
+    "text": "Ajoute les épinards jusqu’à ce qu’ils tombent."
+   }
+  ]
+ }
 ]

@@ -318,6 +318,23 @@ class AccountService extends ChangeNotifier {
     }
   }
 
+  /// Texte d'une photo d'étiquette, lu par l'IA de l'API (web, ou quand le
+  /// téléphone ne lit pas). Null si indisponible. Les règles DLC / DDM /
+  /// fabrication s'appliquent ensuite dans l'app.
+  Future<String?> aiLabelText(String dataUrl) async {
+    if (!signedIn) return null;
+    try {
+      final j = await _send(
+        'POST',
+        '/v1/ai/label-text',
+        body: {'image': dataUrl},
+      );
+      return j['text'] as String?;
+    } on ApiError {
+      return null;
+    }
+  }
+
   // --- Transport -------------------------------------------------------------
 
   Uri _uri(String path) =>

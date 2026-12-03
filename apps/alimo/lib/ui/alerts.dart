@@ -3,6 +3,7 @@ import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/kitchen.dart';
+import 'package:alimo/ui/visuals.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_data/alimo_data.dart';
 import 'package:alimo_design/alimo_design.dart';
@@ -37,7 +38,7 @@ class AlertsView extends StatelessWidget {
               for (final l in soon)
                 AlimoRow(
                   tone: RowTone.alert,
-                  leading: const RowMark(Icons.schedule, peach: true),
+                  leading: FoodThumb.lot(l),
                   title: l.name,
                   subtitle:
                       '${dateStatus(l, scope.now) == DateStatus.expired ? 'Dépassée · ' : ''}${deadlineShort(l)} · ${l.spot.isEmpty ? l.zone.label : l.spot}',
@@ -50,7 +51,7 @@ class AlertsView extends StatelessWidget {
           children: [
             for (final (l, e) in reminders)
               AlimoRow(
-                leading: const RowMark(Icons.schedule),
+                leading: FoodThumb.lot(l),
                 title: l.name,
                 subtitle:
                     '${fmtDate(e.reminder)} · Vérifier le lot après l’opération « ${e.type.label.toLowerCase()} »',
