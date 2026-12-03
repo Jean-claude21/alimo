@@ -129,6 +129,16 @@ class _RecipeViewState extends State<RecipeView> {
           base: recipe.servings,
           onChanged: (n) => setState(() => servings = n),
         ),
+        if (recipeCost(recipe, servings, scope.state.lots, scope.priceBook)
+            case final c when c.reliable)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              '${c.complete ? '' : 'env. '}${fmtEuro(c.cents)} · ${fmtEuro(c.perServing)} la portion'
+              '${c.complete ? '' : ' · ${c.priced} ingrédients sur ${c.total} chiffrés'}',
+              style: AlimoText.small,
+            ),
+          ),
         const GroupTitle('Ingrédients'),
         _IngredientList(
           recipe: recipe,
@@ -624,6 +634,18 @@ const Map<RecipeMode, String> _modeHelp = {
 };
 
 class _RecipesViewState extends State<RecipesView> {
+  /// Coût des achats en plus, si tous les manquants ont un prix connu.
+  int? _extra(RecipeFit f) {
+    final book = AppScope.of(context).priceBook;
+    var sum = 0;
+    for (final i in f.missing) {
+      final c = book.lastFor(i.name)?.costOf(i.quantity, i.unit);
+      if (c == null) return null;
+      sum += c;
+    }
+    return sum;
+  }
+
   late RecipeMode mode = widget.mode;
   String? tag;
 
@@ -710,9 +732,14 @@ class _RecipesViewState extends State<RecipesView> {
 
   String _caption(RecipeFit f) => switch (mode) {
     RecipeMode.few =>
-      '${f.recipe.minutes} min · à acheter : ${f.missing.map((i) => i.name).join(', ')}',
+      '${f.recipe.minutes} min · à acheter : ${f.missing.map((i) => i.name).join(', ')}'
+          '${_extra(f).let((c) => c == null ? '' : ' · env. ${fmtEuro(c)} en plus')}',
     RecipeMode.have when f.usesSoon > 0 =>
       '${f.recipe.minutes} min · utilise ${f.usesSoon} aliment${f.usesSoon > 1 ? 's' : ''} à finir',
     _ => fitCaption(f),
   };
+}
+
+extension<T> on T {
+  R let<R>(R Function(T) f) => f(this);
 }

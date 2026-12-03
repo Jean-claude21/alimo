@@ -130,6 +130,17 @@ class AppScope extends InheritedNotifier<FoodAction> {
     return [...all.where((f) => !risky.contains(f)), ...risky];
   }
 
+  /// Le carnet des prix payés par le foyer (specs 009, 018).
+  PriceBook get priceBook =>
+      PriceBook.from(purchases: state.purchases, lots: state.lots);
+
+  /// Prix d'un article de courses : celui indiqué, sinon le dernier payé.
+  ({int cents, bool estimated})? priceOf(ShoppingItem i) {
+    if (i.priceCents case final c?) return (cents: c, estimated: false);
+    final c = priceBook.lastFor(i.name)?.costOf(i.quantity, i.unit);
+    return c == null ? null : (cents: c, estimated: true);
+  }
+
   /// Ce qu'Alimo propose de lui-même : jamais une recette à allergène.
   List<RecipeFit> get suggested => ranked.where((f) => !_risky(f)).toList();
   List<Lot> get soon =>
@@ -142,6 +153,9 @@ final _day = DateFormat('dd/MM/yyyy', 'fr_FR');
 final _short = DateFormat('EEE d MMM', 'fr_FR');
 final _euro = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 final _num = NumberFormat('#,##0.##', 'fr_FR');
+
+/// « décembre »
+String fmtMonth(DateTime d) => DateFormat('MMMM', 'fr_FR').format(d);
 
 String fmtDate(DateTime? d) => d == null ? 'Non renseignée' : _day.format(d);
 String fmtShort(DateTime d) => _short.format(d);

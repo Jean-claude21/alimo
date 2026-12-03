@@ -141,6 +141,8 @@ class FoodAction extends ChangeNotifier {
           care: guide?.careFor(d.name),
           allergens: d.allergens,
           traces: d.traces,
+          priceCents: d.priceCents,
+          boughtQuantity: d.priceCents == null ? null : d.quantity,
           events: [LotEvent(type: LotEventType.achat, date: today)],
         ),
     ];
@@ -179,6 +181,12 @@ class FoodAction extends ChangeNotifier {
         spot: d.spot,
         care: care,
         clearCare: care == null && guide != null,
+        // Prix changé : il vaut pour la quantité indiquée maintenant.
+        priceCents: d.priceCents,
+        boughtQuantity: d.priceCents != null && d.priceCents != l.priceCents
+            ? d.quantity
+            : null,
+        clearPrice: d.priceCents == null,
         lastSeen: now,
         events: [
           ...l.events,
@@ -236,16 +244,43 @@ class FoodAction extends ChangeNotifier {
     if (l == null || used <= 0) return Future.value();
     final left = l.quantity - used;
     if (left <= 0) return logLotEvent(id, LotEventType.consommation, now);
-    return _replace(
-      l.copyWith(
-        quantity: left,
-        lastSeen: now,
-        events: [
-          ...l.events,
-          LotEvent(type: LotEventType.utilisation, date: now),
+    return _commit(
+      _state.copyWith(
+        lots: [
+          for (final x in _state.lots)
+            if (x.id == id)
+              l.copyWith(
+                quantity: left,
+                lastSeen: now,
+                events: [
+                  ...l.events,
+                  LotEvent(type: LotEventType.utilisation, date: now),
+                ],
+              )
+            else
+              x,
         ],
+        outcomes: _withOutcome(l, OutcomeKind.eaten, used),
       ),
     );
+  }
+
+  /// Garde la trace de ce que devient un aliment (spec 019), avec sa valeur.
+  List<LotOutcome> _withOutcome(Lot l, OutcomeKind kind, double qty) {
+    final all = [
+      ..._state.outcomes,
+      LotOutcome(
+        lotId: l.id,
+        name: l.name,
+        kind: kind,
+        date: now,
+        quantity: qty,
+        unit: l.unit,
+        valueCents: l.valueOf(qty),
+      ),
+    ];
+    // Un historique borné : la mémoire du foyer reste légère.
+    return all.length > 600 ? all.sublist(all.length - 600) : all;
   }
 
   /// Annule le dernier geste : remet le lot tel qu'il était (ou le rajoute
@@ -257,6 +292,13 @@ class FoodAction extends ChangeNotifier {
 
   Future<void> _restore(Lot before) => _commit(
     _state.copyWith(
+      // Le geste annulé n'a pas eu lieu : sa trace disparaît aussi.
+      outcomes: switch (_state.outcomes.lastIndexWhere(
+        (o) => o.lotId == before.id,
+      )) {
+        -1 => _state.outcomes,
+        final i => [..._state.outcomes]..removeAt(i),
+      },
       lots: _state.lots.any((l) => l.id == before.id)
           ? [
               for (final l in _state.lots)
@@ -301,7 +343,18 @@ class FoodAction extends ChangeNotifier {
           LotEventType.utilisation:
         break;
     }
-    if (next.quantity <= 0) return _remove(id);
+    if (next.quantity <= 0) {
+      return _commit(
+        _state.copyWith(
+          lots: _state.lots.where((x) => x.id != id).toList(),
+          outcomes: _withOutcome(l, switch (type) {
+            LotEventType.perte => OutcomeKind.lost,
+            LotEventType.don => OutcomeKind.given,
+            _ => OutcomeKind.eaten,
+          }, l.quantity),
+        ),
+      );
+    }
     return _replace(next);
   }
 
@@ -410,10 +463,6 @@ class FoodAction extends ChangeNotifier {
     ),
   );
 
-  Future<void> _remove(String id) => _commit(
-    _state.copyWith(lots: _state.lots.where((l) => l.id != id).toList()),
-  );
-
   // --- Repas ----------------------------------------------------------------
 
   /// Fin de repas en un geste : déduit les ingrédients, range les restes,
@@ -429,6 +478,26 @@ class FoodAction extends ChangeNotifier {
     var lots = deductStock
         ? deduct(recipe, eaten + left, _state.lots, today)
         : _state.lots;
+    // Ce que la recette a pris à chaque lot (spec 019).
+    var outcomes = _state.outcomes;
+    for (final before in _state.lots) {
+      final after = lots.where((l) => l.id == before.id).firstOrNull;
+      final used = before.quantity - (after?.quantity ?? 0);
+      if (used > 0.0001) {
+        outcomes = [
+          ...outcomes,
+          LotOutcome(
+            lotId: before.id,
+            name: before.name,
+            kind: OutcomeKind.eaten,
+            date: today,
+            quantity: used,
+            unit: before.unit,
+            valueCents: before.valueOf(used),
+          ),
+        ];
+      }
+    }
     if (left > 0) {
       lots = [
         ...lots,
@@ -455,6 +524,7 @@ class FoodAction extends ChangeNotifier {
     await _commit(
       _state.copyWith(
         lots: lots,
+        outcomes: outcomes,
         meals: [
           ..._state.meals,
           MealLog(
@@ -545,8 +615,15 @@ class FoodAction extends ChangeNotifier {
 
   /// Enregistre les achats cochés au total réellement payé. Renvoie les
   /// lignes à ranger (préremplies) ; le rangement reste une confirmation.
-  Future<List<LotDraft>> recordPurchase(int totalCents) async {
+  /// Achats réels (spec 009) : le total payé et, si connus, les prix de
+  /// chaque article coché. Renvoie les lots à ranger, avec leur prix.
+  Future<List<LotDraft>> recordPurchase(
+    int totalCents, {
+    Map<String, int> prices = const {},
+    String store = '',
+  }) async {
     final bought = _state.shopping.where((s) => s.checked).toList();
+    int? price(ShoppingItem b) => prices[b.id] ?? b.priceCents;
     await _commit(
       _state.copyWith(
         shopping: _state.shopping.where((s) => !s.checked).toList(),
@@ -557,15 +634,36 @@ class FoodAction extends ChangeNotifier {
             date: now,
             totalCents: totalCents,
             items: [for (final b in bought) b.name],
+            store: store.trim(),
+            lines: [
+              for (final b in bought)
+                PurchaseLine(
+                  name: b.name,
+                  quantity: b.quantity,
+                  unit: b.unit,
+                  priceCents: price(b),
+                ),
+            ],
           ),
         ],
       ),
     );
+    Ops.instance.count('purchase.recorded');
     return [
       for (final b in bought)
-        LotDraft(name: b.name, quantity: b.quantity, unit: b.unit),
+        LotDraft(
+          name: b.name,
+          quantity: b.quantity,
+          unit: b.unit,
+          priceCents: price(b),
+        ),
     ];
   }
+
+  /// Dépensé entre deux dates (incluses).
+  int spentBetween(DateTime from, DateTime to) => _state.purchases
+      .where((p) => !p.date.isBefore(from) && !p.date.isAfter(to))
+      .fold(0, (sum, p) => sum + p.totalCents);
 
   Future<void> setWeeklyBudget(int cents) =>
       _commit(_state.copyWith(weeklyBudgetCents: cents));

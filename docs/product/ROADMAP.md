@@ -34,7 +34,7 @@ partie existe) · **à faire**.
 | 006 | `006-alertes-rappels` | DLC/DDM, ouverture, congélation, rupture de froid, rappels GTIN + lot, notifications | U03 | 13, 14, 15, 16 | 07 | J1–J2 | parties 1 et 2 faites : calendrier de conservation, notifications regroupées, rappels par numéro de lot |
 | 007 | `007-repas-guides` | Corpus FR, recettes sur stock, cuisine guidée, repas déclarés, restes | U04 · Magic Meal | 17, 19 | 08 | J1–J2 | trois modes, ce qu'il restera (local) |
 | 008 | `008-planning-courses` | Plan par jours et créneaux, besoins dérivés, liste, conditionnements | U08, U06 | 23, 27 | 10 | J3 | local |
-| 009 | `009-achats-budget` | Achats réels, dépenses, plafond hebdomadaire | U07 | 25 | 11 | J2 | local |
+| 009 | `009-achats-budget` | Achats réels, dépenses, plafond hebdomadaire | U07 | 25 | 11 | J2 | fait : prix par ligne, magasin, budget du mois |
 | 010 | `010-capture-magique` | Photo et vidéo, FFmpeg, perception IA, revue par ligne, brouillon repris | U01 · Magic Capture | 04, 05 | 02 | J2 | amorcé (repères manuels, vidéo choisie sans analyse) |
 | 011 | `011-equilibre` | Apports estimés, nutrition Ciqual, couverture et sources | U05 | 21 | 09 | J2–J4 | amorcé (repas déclarés) |
 | 012 | `012-compagnon` | IA texte, voix et image, personnalité, mémoire, proactivité réglable, avatar | U09 | 28 | 12 | J2–J4 | amorcé (suggestions du moteur ; IA active sur staging : Cloudflare Workers AI lit dictées et tickets) |
@@ -44,7 +44,7 @@ partie existe) · **à faire**.
 | 016 | `016-transformations` | Préparations maison, portions et filiation, batch cooking, congélation de portions, substitutions, équipements | U04, U02 | 11, 18, 19, 20 | 08 | J2 | portions, batch, substitutions, « Que faire avec ? » |
 | 017 | `017-profils-contraintes` | Allergies, régimes, préférences, objectifs individuels, données sensibles | U05, U11 | 22 | 09, 12 | J1 | partie 1 faite : profils par membre, fiches, lots, recettes, MCP ; objectifs avec 016 |
 | 018 | `018-prix-market` | Prix observés (Open Prices, tickets), promotions sourcées, comparaison de paniers, alternatives | U06 | 24 | 10, 11 | J3 | à faire |
-| 019 | `019-cout-pertes-autonomie` | Coût par recette et par portion, pertes valorisées, autonomie alimentaire | U07 | 01, 25, 26 | 11 | J2–J3 | à faire |
+| 019 | `019-cout-pertes-autonomie` | Coût par recette et par portion, pertes valorisées, autonomie alimentaire | U07 | 01, 25, 26 | 11 | J2–J3 | coût par recette et pertes valorisées faits ; autonomie à venir |
 | 020 | `020-magic-budget` | Budget, horizon, personnes → plan et achats, hypothèses, plafond irréalisable expliqué | U07, U08 · Magic Budget | 25, 27 | 10, 11 | J3 | à faire |
 | 021 | `021-academy` | Capsules techniques, hygiène, conservation, versions des règles, parcours | U10 | 19, 29 | 09 | J2 | 8 capsules, conseil du moment, « Bon à savoir » |
 | 022 | `022-discover-communaute` | Cuisines du monde, recettes communautaires, attribution, modération | U12 | 31 | 09 | J4 | amorcé (découvrir sur le corpus) |
