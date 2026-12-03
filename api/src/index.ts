@@ -4,14 +4,19 @@ import pg from "pg";
 import { createApp } from "./app.js";
 
 const env = process.env;
-const pool = env.DATABASE_URL ? new pg.Pool({ connectionString: env.DATABASE_URL, max: 4, idleTimeoutMillis: 30_000 }) : null;
+const pool = env.DATABASE_URL
+  ? new pg.Pool({ connectionString: env.DATABASE_URL, max: 4, idleTimeoutMillis: 30_000 })
+  : undefined;
 
+const port = Number(env.PORT ?? 8790);
 const app = createApp({
   environment: (env.ALIMO_ENV as "staging" | "production" | undefined) ?? "local",
   authJwksUrl: env.NEON_AUTH_JWKS_URL,
+  neonAuthUrl: env.NEON_AUTH_URL,
+  publicOrigin: env.PUBLIC_URL ?? `http://localhost:${port}`,
   contentDir: env.ALIMO_CONTENT_DIR ?? fileURLToPath(new URL("../../apps/alimo/assets/content", import.meta.url)),
-  checkDb: pool ? async () => void (await pool.query("select 1")) : undefined,
+  webDir: env.ALIMO_WEB_DIR,
+  pool,
 });
 
-const port = Number(env.PORT ?? 8790);
 serve({ fetch: app.fetch, port }, () => console.log(`alimo-api sur :${port}`));
