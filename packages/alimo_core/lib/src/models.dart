@@ -185,6 +185,8 @@ class Lot {
     this.care,
     this.allergens = const [],
     this.traces = const [],
+    this.priceCents,
+    this.boughtQuantity,
   });
 
   factory fromJson(Map<String, Object?> j) => Lot(
@@ -216,6 +218,8 @@ class Lot {
       for (final e in (j['events'] as List<Object?>? ?? const []))
         LotEvent.fromJson((e! as Map).cast<String, Object?>()),
     ],
+    priceCents: j['priceCents'] as int?,
+    boughtQuantity: (j['boughtQuantity'] as num?)?.toDouble(),
   );
 
   final String id;
@@ -249,6 +253,20 @@ class Lot {
   /// « Peut contenir des traces de » déclarés par la source.
   final List<String> traces;
 
+  /// Prix payé pour la quantité achetée (`boughtQuantity`), en centimes.
+  final int? priceCents;
+
+  /// Quantité au moment de l'achat, pour valoriser ce qui reste ou se perd.
+  final double? boughtQuantity;
+
+  /// Valeur d'une quantité de ce lot, si son prix est connu.
+  int? valueOf(double qty) {
+    final p = priceCents;
+    final b = boughtQuantity;
+    if (p == null || b == null || b <= 0) return null;
+    return (p * qty / b).round();
+  }
+
   Lot copyWith({
     String? name,
     double? quantity,
@@ -266,6 +284,9 @@ class Lot {
     String? spot,
     Care? care,
     bool clearCare = false,
+    int? priceCents,
+    double? boughtQuantity,
+    bool clearPrice = false,
   }) => Lot(
     id: id,
     name: name ?? this.name,
@@ -285,6 +306,10 @@ class Lot {
     care: clearCare ? null : (care ?? this.care),
     allergens: allergens,
     traces: traces,
+    priceCents: clearPrice ? null : (priceCents ?? this.priceCents),
+    boughtQuantity: clearPrice
+        ? null
+        : (boughtQuantity ?? this.boughtQuantity),
   );
 
   Map<String, Object?> toJson() => {
@@ -306,6 +331,8 @@ class Lot {
     if (care != null) 'care': care!.toJson(),
     if (allergens.isNotEmpty) 'allergens': allergens,
     if (traces.isNotEmpty) 'traces': traces,
+    if (priceCents != null) 'priceCents': priceCents,
+    if (boughtQuantity != null) 'boughtQuantity': boughtQuantity,
   };
 }
 
@@ -326,6 +353,7 @@ class LotDraft {
     this.spot = '',
     this.allergens = const [],
     this.traces = const [],
+    this.priceCents,
   });
 
   final String name;
@@ -342,6 +370,9 @@ class LotDraft {
   final List<String> allergens;
   final List<String> traces;
 
+  /// Prix payé (ticket, courses cochées), en centimes.
+  final int? priceCents;
+
   LotDraft copyWith({
     String? name,
     double? quantity,
@@ -355,6 +386,8 @@ class LotDraft {
     bool? selected,
     String? photo,
     String? spot,
+    int? priceCents,
+    bool clearPrice = false,
   }) => LotDraft(
     name: name ?? this.name,
     quantity: quantity ?? this.quantity,
@@ -369,6 +402,7 @@ class LotDraft {
     spot: spot ?? this.spot,
     allergens: allergens,
     traces: traces,
+    priceCents: clearPrice ? null : (priceCents ?? this.priceCents),
   );
 }
 
@@ -566,12 +600,46 @@ class ShoppingItem {
   };
 }
 
+/// Une ligne d'achat réel (spec 009) : ce qui a été payé, pour quelle
+/// quantité. Le prix au kilo ou au litre se calcule à partir d'elle.
+class PurchaseLine {
+  const new({
+    required this.name,
+    required this.quantity,
+    required this.unit,
+    this.priceCents,
+  });
+
+  factory fromJson(Map<String, Object?> j) => PurchaseLine(
+    name: j['name']! as String,
+    quantity: (j['quantity'] as num?)?.toDouble() ?? 1,
+    unit: j['unit'] as String? ?? 'pièces',
+    priceCents: j['priceCents'] as int?,
+  );
+
+  final String name;
+  final double quantity;
+  final String unit;
+
+  /// Prix payé pour la ligne (null : pas indiqué).
+  final int? priceCents;
+
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'quantity': quantity,
+    'unit': unit,
+    if (priceCents != null) 'priceCents': priceCents,
+  };
+}
+
 class Purchase {
   const new({
     required this.id,
     required this.date,
     required this.totalCents,
     required this.items,
+    this.lines = const [],
+    this.store = '',
   });
 
   factory fromJson(Map<String, Object?> j) => Purchase(
@@ -579,18 +647,80 @@ class Purchase {
     date: _date(j['date']) ?? DateTime(2000),
     totalCents: j['totalCents']! as int,
     items: [for (final i in j['items']! as List<Object?>) i! as String],
+    lines: [
+      for (final l in (j['lines'] as List<Object?>? ?? const []))
+        PurchaseLine.fromJson((l! as Map).cast<String, Object?>()),
+    ],
+    store: j['store'] as String? ?? '',
   );
 
   final String id;
   final DateTime date;
+
+  /// Total réellement payé (remises comprises).
   final int totalCents;
   final List<String> items;
+  final List<PurchaseLine> lines;
+  final String store;
 
   Map<String, Object?> toJson() => {
     'id': id,
     'date': _iso(date),
     'totalCents': totalCents,
     'items': items,
+    if (lines.isNotEmpty) 'lines': [for (final l in lines) l.toJson()],
+    if (store.isNotEmpty) 'store': store,
+  };
+}
+
+/// Ce que devient un aliment (spec 019) : mangé, perdu ou donné, avec sa
+/// valeur quand le prix est connu. Gardé après le départ du lot.
+enum OutcomeKind {
+  eaten,
+  lost,
+  given;
+
+  static OutcomeKind parse(String? v) =>
+      values.where((k) => k.name == v).firstOrNull ?? eaten;
+}
+
+class LotOutcome {
+  const new({
+    required this.lotId,
+    required this.name,
+    required this.kind,
+    required this.date,
+    required this.quantity,
+    required this.unit,
+    this.valueCents,
+  });
+
+  factory fromJson(Map<String, Object?> j) => LotOutcome(
+    lotId: j['lotId'] as String? ?? '',
+    name: j['name']! as String,
+    kind: OutcomeKind.parse(j['kind'] as String?),
+    date: _date(j['date']) ?? DateTime(2000),
+    quantity: (j['quantity'] as num?)?.toDouble() ?? 0,
+    unit: j['unit'] as String? ?? '',
+    valueCents: j['valueCents'] as int?,
+  );
+
+  final String lotId;
+  final String name;
+  final OutcomeKind kind;
+  final DateTime date;
+  final double quantity;
+  final String unit;
+  final int? valueCents;
+
+  Map<String, Object?> toJson() => {
+    'lotId': lotId,
+    'name': name,
+    'kind': kind.name,
+    'date': _iso(date),
+    'quantity': quantity,
+    'unit': unit,
+    if (valueCents != null) 'valueCents': valueCents,
   };
 }
 
@@ -783,6 +913,7 @@ class Household {
     this.plan = const [],
     this.shopping = const [],
     this.purchases = const [],
+    this.outcomes = const [],
     this.meals = const [],
     this.members = const [Member(id: 'moi', name: 'Moi', organizer: true)],
     this.techniquesSeen = const {},
@@ -801,6 +932,7 @@ class Household {
       plan: list('plan', PlannedMeal.fromJson),
       shopping: list('shopping', ShoppingItem.fromJson),
       purchases: list('purchases', Purchase.fromJson),
+      outcomes: list('outcomes', LotOutcome.fromJson),
       meals: list('meals', MealLog.fromJson),
       members: list('members', Member.fromJson),
       techniquesSeen: {
@@ -819,6 +951,9 @@ class Household {
   final List<PlannedMeal> plan;
   final List<ShoppingItem> shopping;
   final List<Purchase> purchases;
+
+  /// Ce que sont devenus les aliments (spec 019), les plus récents en dernier.
+  final List<LotOutcome> outcomes;
   final List<MealLog> meals;
   final List<Member> members;
   final Set<String> techniquesSeen;
@@ -831,6 +966,7 @@ class Household {
     List<PlannedMeal>? plan,
     List<ShoppingItem>? shopping,
     List<Purchase>? purchases,
+    List<LotOutcome>? outcomes,
     List<MealLog>? meals,
     List<Member>? members,
     Set<String>? techniquesSeen,
@@ -842,6 +978,7 @@ class Household {
     plan: plan ?? this.plan,
     shopping: shopping ?? this.shopping,
     purchases: purchases ?? this.purchases,
+    outcomes: outcomes ?? this.outcomes,
     meals: meals ?? this.meals,
     members: members ?? this.members,
     techniquesSeen: techniquesSeen ?? this.techniquesSeen,
@@ -855,6 +992,7 @@ class Household {
     'plan': [for (final p in plan) p.toJson()],
     'shopping': [for (final s in shopping) s.toJson()],
     'purchases': [for (final p in purchases) p.toJson()],
+    'outcomes': [for (final o in outcomes) o.toJson()],
     'meals': [for (final m in meals) m.toJson()],
     'members': [for (final m in members) m.toJson()],
     'techniquesSeen': techniquesSeen.toList(),

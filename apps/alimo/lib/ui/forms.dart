@@ -94,6 +94,11 @@ Future<LotDraft?> showLotForm(
   final qty = TextEditingController(text: _qtyText(initial.quantity));
   final lotNumber = TextEditingController(text: initial.lotNumber);
   final gtin = TextEditingController(text: initial.gtin);
+  final price = TextEditingController(
+    text: initial.priceCents == null
+        ? ''
+        : (initial.priceCents! / 100).toStringAsFixed(2).replaceAll('.', ','),
+  );
   var d = initial;
   String? error;
   final scope = AppScope.of(context);
@@ -256,6 +261,13 @@ Future<LotDraft?> showLotForm(
           'Code-barres',
           TextField(controller: gtin, keyboardType: TextInputType.number),
         ),
+        FieldLabel(
+          'Prix payé (€, facultatif)',
+          TextField(
+            controller: price,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          ),
+        ),
         if (error != null) Note(error!, warm: true),
         sheetButtons(
           context,
@@ -269,12 +281,22 @@ Future<LotDraft?> showLotForm(
                 () => error = 'Indique une quantité supérieure à zéro.',
               );
             }
+            final cents = price.text.trim().isEmpty
+                ? null
+                : parseCents(price.text);
+            if (price.text.trim().isNotEmpty && cents == null) {
+              return setState(
+                () => error = 'Le prix doit être un nombre, par exemple 3,50.',
+              );
+            }
             Navigator.of(context).pop(
               d.copyWith(
                 name: name.text.trim(),
                 quantity: q,
                 lotNumber: lotNumber.text.trim(),
                 gtin: gtin.text.trim(),
+                priceCents: cents,
+                clearPrice: cents == null,
               ),
             );
           },

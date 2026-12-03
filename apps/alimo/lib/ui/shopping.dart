@@ -4,10 +4,12 @@ import 'package:alimo/ui/capture.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/meals.dart';
 import 'package:alimo/ui/search.dart';
+import 'package:alimo/ui/visuals.dart';
 import 'package:alimo_capture/alimo_capture.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_data/alimo_data.dart';
 import 'package:alimo_design/alimo_design.dart';
+import 'package:alimo_engine/alimo_engine.dart';
 import 'package:flutter/material.dart';
 
 /// Planches 10.3 et 10.4 · Mes courses.
@@ -18,7 +20,10 @@ class ShoppingView extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final items = scope.state.shopping;
-    final estimate = items.fold<int>(0, (s, i) => s + (i.priceCents ?? 0));
+    final estimate = items.fold<int>(
+      0,
+      (s, i) => s + (scope.priceOf(i)?.cents ?? 0),
+    );
     final checked = items.where((i) => i.checked).length;
     return AlimoScreen(
       header: 'Courses',
@@ -76,8 +81,13 @@ class ShoppingView extends StatelessWidget {
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (i.priceCents != null)
-                        Text(fmtEuro(i.priceCents!), style: AlimoText.rowSub),
+                      if (scope.priceOf(i) case final p?)
+                        Text(
+                          p.estimated
+                              ? 'env. ${fmtEuro(p.cents)}'
+                              : fmtEuro(p.cents),
+                          style: AlimoText.rowSub,
+                        ),
                       TextButton(
                         onPressed: () async {
                           final edited = await showShoppingForm(
@@ -98,7 +108,10 @@ class ShoppingView extends StatelessWidget {
                 ),
             ],
           ),
-        if (estimate > 0) Note('Panier estimé : ${fmtEuro(estimate)}'),
+        if (estimate > 0)
+          Note(
+            'Panier estimé : ${fmtEuro(estimate)} · « env. » : d’après le dernier prix que tu as payé',
+          ),
         const SizedBox(height: 4),
         RowList(
           children: [
@@ -114,16 +127,21 @@ class ShoppingView extends StatelessWidget {
     );
   }
 
-  /// Planche 11.1 · Confirmer le total réellement payé.
+  /// Planche 11.1 · Confirmer les achats : le prix de chaque article (prérempli
+  /// avec le dernier payé) et le total réellement payé, remises comprises.
   Future<void> _confirmPurchase(BuildContext context) async {
     final scope = AppScope.of(context);
     final checked = scope.state.shopping.where((i) => i.checked).toList();
-    final estimate = checked.fold<int>(0, (s, i) => s + (i.priceCents ?? 0));
-    final total = TextEditingController(
-      text: estimate == 0
-          ? ''
-          : (estimate / 100).toStringAsFixed(2).replaceAll('.', ','),
-    );
+    String money(int? c) =>
+        c == null ? '' : (c / 100).toStringAsFixed(2).replaceAll('.', ',');
+    final fields = {
+      for (final i in checked)
+        i.id: TextEditingController(text: money(scope.priceOf(i)?.cents)),
+    };
+    int sum() => fields.values.fold(0, (s, c) => s + (parseCents(c.text) ?? 0));
+    final total = TextEditingController(text: money(sum() == 0 ? null : sum()));
+    var totalEdited = false;
+    final store = TextEditingController();
     String? error;
     final ok = await showAlimoSheet<bool>(
       context,
@@ -132,10 +150,40 @@ class ShoppingView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '${checked.length} article${checked.length > 1 ? 's' : ''} coché${checked.length > 1 ? 's' : ''}. Tu peux ensuite les ranger dans ta cuisine.',
+            'Le prix de chaque article sert au coût des recettes et au suivi des prix. Laisse vide si tu ne sais pas.',
             style: AlimoText.small,
           ),
           const SizedBox(height: 10),
+          for (final i in checked)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${i.name} · ${fmtQty(i.quantity, i.unit)}',
+                      style: AlimoText.label,
+                    ),
+                  ),
+                  SizedBox(
+                    width: 96,
+                    child: TextField(
+                      controller: fields[i.id],
+                      textAlign: TextAlign.end,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(suffixText: '€'),
+                      onChanged: (_) {
+                        if (!totalEdited) {
+                          setState(() => total.text = money(sum()));
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
           FieldLabel(
             'Total réellement payé (€)',
             TextField(
@@ -143,6 +191,14 @@ class ShoppingView extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
+              onChanged: (_) => totalEdited = true,
+            ),
+          ),
+          FieldLabel(
+            'Magasin (facultatif)',
+            TextField(
+              controller: store,
+              textCapitalization: TextCapitalization.words,
             ),
           ),
           if (error != null) Note(error!, warm: true),
@@ -161,7 +217,14 @@ class ShoppingView extends StatelessWidget {
       ),
     );
     if (ok != true || !context.mounted) return;
-    final drafts = await scope.action.recordPurchase(parseCents(total.text)!);
+    final drafts = await scope.action.recordPurchase(
+      parseCents(total.text)!,
+      prices: {
+        for (final e in fields.entries)
+          if (parseCents(e.value.text) case final c? when c > 0) e.key: c,
+      },
+      store: store.text,
+    );
     if (!context.mounted) return;
     await push<void>(
       context,
@@ -184,6 +247,15 @@ class BudgetView extends StatelessWidget {
     final spent = scope.action.spentThisWeekCents();
     final left = cap - spent;
     final withStock = scope.suggested.take(3).toList();
+    final today = dayOf(scope.now);
+    final monthStart = DateTime(today.year, today.month);
+    final monthEnd = DateTime(today.year, today.month + 1, 0, 23, 59);
+    final monthSpent = scope.action.spentBetween(monthStart, monthEnd);
+    final waste = wasteSummary(scope.state.outcomes, monthStart, monthEnd);
+    final recent = scope.state.purchases.reversed.take(5).toList();
+    final visits = scope.state.purchases
+        .where((p) => !p.date.isBefore(monthStart))
+        .length;
     return AlimoScreen(
       header: 'Courses',
       title: 'Mon budget',
@@ -216,6 +288,54 @@ class BudgetView extends StatelessWidget {
             onPressed: () => _editCap(context, cap),
           ),
         ),
+        GroupTitle('Ce mois-ci · ${fmtMonth(today)}'),
+        RowList(
+          children: [
+            AlimoRow(
+              leading: const RowMark(Icons.receipt_long_outlined),
+              title: '${fmtEuro(monthSpent)} de courses',
+              subtitle:
+                  '$visits passage${visits > 1 ? 's' : ''} en caisse enregistré${visits > 1 ? 's' : ''}',
+            ),
+            AlimoRow(
+              tone: waste.lost > 0 ? RowTone.alert : RowTone.plain,
+              leading: const RowMark(Icons.delete_outline),
+              title: waste.lost == 0
+                  ? 'Rien de jeté'
+                  : waste.lostCents > 0
+                  ? '${fmtEuro(waste.lostCents)} jetés'
+                  : '${waste.lost} aliment${waste.lost > 1 ? 's' : ''} jeté${waste.lost > 1 ? 's' : ''}',
+              subtitle: waste.lost == 0
+                  ? 'Continue comme ça'
+                  : '${waste.lost} aliment${waste.lost > 1 ? 's' : ''} · la valeur vient des prix payés',
+            ),
+            if (waste.usedShare case final share?)
+              AlimoRow(
+                leading: const RowMark(Icons.restaurant_outlined),
+                title: '${(share * 100).round()} % mangé ou donné',
+                subtitle:
+                    'Sur ${fmtEuro(waste.eatenCents + waste.givenCents + waste.lostCents)} d’aliments sortis de ta cuisine ce mois-ci',
+              ),
+          ],
+        ),
+        if (recent.isNotEmpty) ...[
+          const GroupTitle('Derniers achats'),
+          RowList(
+            children: [
+              for (final p in recent)
+                AlimoRow(
+                  leading: const RowMark(Icons.shopping_bag_outlined),
+                  title: fmtEuro(p.totalCents),
+                  subtitle: [
+                    fmtDate(p.date),
+                    if (p.store.isNotEmpty) p.store,
+                    '${p.items.length} article${p.items.length > 1 ? 's' : ''}',
+                  ].join(' · '),
+                  onTap: () => push<void>(context, PurchaseView(purchase: p)),
+                ),
+            ],
+          ),
+        ],
         const GroupTitle('Repas avec tes réserves'),
         RowList(
           children: [
@@ -282,4 +402,51 @@ class _Pair extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Planche 11.2 · Un passage en caisse : ce qui a été payé, ligne à ligne,
+/// avec le prix au kilo ou au litre pour comparer.
+class PurchaseView extends StatelessWidget {
+  const new({required this.purchase, super.key});
+  final Purchase purchase;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = purchase;
+    final priced = p.lines.fold<int>(0, (s, l) => s + (l.priceCents ?? 0));
+    return AlimoScreen(
+      header: 'Courses',
+      title: fmtEuro(p.totalCents),
+      subtitle: [fmtDate(p.date), if (p.store.isNotEmpty) p.store].join(' · '),
+      children: [
+        RowList(
+          children: [
+            if (p.lines.isEmpty)
+              for (final name in p.items) AlimoRow(title: name)
+            else
+              for (final l in p.lines)
+                AlimoRow(
+                  leading: FoodThumb(l.name),
+                  title: l.name,
+                  subtitle: [
+                    fmtQty(l.quantity, l.unit),
+                    if (l.priceCents case final c?)
+                      if (unitPrice(c, l.quantity, l.unit) case final u?)
+                        '${fmtEuro(u.cents)} / ${u.per}',
+                  ].join(' · '),
+                  trailing: l.priceCents == null
+                      ? Text('prix non indiqué', style: AlimoText.small)
+                      : Text(fmtEuro(l.priceCents!), style: AlimoText.rowTitle),
+                ),
+          ],
+        ),
+        if (priced > 0 && priced != p.totalCents)
+          Note(
+            priced > p.totalCents
+                ? 'Remises : ${fmtEuro(priced - p.totalCents)} de moins que la somme des lignes.'
+                : 'Lignes sans prix ou hors liste : ${fmtEuro(p.totalCents - priced)}.',
+          ),
+      ],
+    );
+  }
 }

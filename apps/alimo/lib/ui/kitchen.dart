@@ -574,6 +574,18 @@ class LotDetailView extends StatelessWidget {
               subtitle: l.lotNumber.isEmpty ? 'Non renseigné' : l.lotNumber,
             ),
             AlimoRow(title: 'Ajouté', subtitle: fmtDate(l.added)),
+            if ((l.priceCents, l.boughtQuantity) case (final c?, final q?))
+              AlimoRow(
+                title: 'Prix payé',
+                subtitle: [
+                  '${fmtEuro(c)} pour ${fmtQty(q, l.unit)}',
+                  if (unitPrice(c, q, l.unit) case final u?)
+                    '${fmtEuro(u.cents)} / ${u.per}',
+                  if (l.quantity < q)
+                    'il en reste pour ${fmtEuro(l.valueOf(l.quantity) ?? 0)}',
+                ].join(' · '),
+                onTap: () => _edit(context, l),
+              ),
             if (l.allergens.isNotEmpty || l.traces.isNotEmpty)
               AlimoRow(
                 title: 'Allergènes déclarés',
@@ -627,6 +639,7 @@ class LotDetailView extends StatelessWidget {
         lotNumber: l.lotNumber,
         gtin: l.gtin,
         spot: l.spot,
+        priceCents: l.priceCents,
       ),
     );
     if (d != null) await scope.action.editLot(l.id, d);

@@ -11,6 +11,7 @@ import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/kitchen.dart';
 import 'package:alimo/ui/meals.dart';
 import 'package:alimo/ui/search.dart';
+import 'package:alimo/ui/shopping.dart';
 import 'package:alimo/ui/today.dart';
 import 'package:alimo/ui/use.dart';
 import 'package:alimo_core/alimo_core.dart';
@@ -302,6 +303,102 @@ void main() {
           "J'ai fini le lait, mangé deux yaourts et jeté le pain",
         );
       }
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 60)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await expectLater(
+        find.byType(home.runtimeType),
+        matchesGoldenFile('shots/$name.png'),
+      );
+    }
+  });
+
+  testWidgets('achats et budget', (tester) async {
+    if (dir == null) return;
+    await _fonts(dir);
+    await initializeDateFormatting('fr_FR');
+    var day = DateTime(2026, 11, 28);
+    final a = FoodAction(MemoryHouseholdStore(), clock: () => day)
+      ..guide = CareGuide.parse(
+        File('assets/content/conservation.json').readAsStringSync(),
+      );
+    await a.init();
+    Future<void> buy(List<(String, double, String, int)> items) async {
+      for (final (n, q, u, _) in items) {
+        await a.saveShoppingItem(
+          ShoppingItem(id: n, name: n, quantity: q, unit: u, checked: true),
+        );
+      }
+      final drafts = await a.recordPurchase(
+        items.fold(0, (s, i) => s + i.$4) - 40,
+        prices: {for (final (n, _, _, c) in items) n: c},
+        store: 'Marché de quartier',
+      );
+      await a.addLots(drafts);
+    }
+
+    await buy([
+      ('Œufs', 6, 'pièces', 240),
+      ('Beurre', 250, 'g', 265),
+      ('Salade', 1, 'pièces', 150),
+      ('Lait', 1, 'L', 119),
+    ]);
+    day = DateTime(2026, 12, 3);
+    await buy([
+      ('Pâtes', 500, 'g', 99),
+      ('Tomates', 1, 'kg', 349),
+      ('Riz', 1, 'kg', 210),
+    ]);
+    final salade = a.state.lots.firstWhere((l) => l.name == 'Salade');
+    await a.logLotEvent(salade.id, LotEventType.perte, a.now);
+    final lait = a.state.lots.firstWhere((l) => l.name == 'Lait');
+    await a.useSome(lait.id, 0.5);
+    await a.saveShoppingItem(
+      const ShoppingItem(id: 'x', name: 'Œufs', quantity: 6, unit: 'pièces'),
+    );
+    await a.saveShoppingItem(
+      const ShoppingItem(
+        id: 'y',
+        name: 'Fromage râpé',
+        quantity: 1,
+        unit: 'sachet',
+      ),
+    );
+    final content = await Content.load();
+    tester.view.physicalSize = const Size(390 * 2, 1300 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    for (final (name, home) in <(String, Widget)>[
+      ('courses', const ShoppingView()),
+      ('budget', const BudgetView()),
+      ('achat', PurchaseView(purchase: a.state.purchases.first)),
+      (
+        'recette-cout',
+        RecipeView(
+          recipe: content.recipes.firstWhere((r) => r.id == 'omelette-herbes'),
+        ),
+      ),
+    ]) {
+      await tester.pumpWidget(
+        AppScope(
+          action: a,
+          account: AccountService(a, apiUrl: 'http://localhost'),
+          content: content,
+          catalog: ProductCatalog(),
+          recalls: RecallService(),
+          child: MaterialApp(
+            theme: alimoTheme(),
+            debugShowCheckedModeBanner: false,
+            locale: const Locale('fr', 'FR'),
+            supportedLocales: const [Locale('fr', 'FR')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: home,
+          ),
+        ),
+      );
       for (var i = 0; i < 5; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 60)),
