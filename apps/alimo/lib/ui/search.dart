@@ -146,9 +146,9 @@ final List<Destination> destinations = [
     icon: Icons.eco_outlined,
   ),
   Destination(
-    'Gestes de cuisine',
-    'Techniques pas à pas',
-    'techniques gestes apprendre conseils cuisine',
+    'Conseils et gestes',
+    'Conserver, congeler, décongeler, cuisiner',
+    'techniques gestes apprendre conseils cuisine congeler décongeler restes hygiène dlc ddm frigo ranger pain viande',
     _push(TechniquesView.new),
     icon: Icons.menu_book_outlined,
   ),

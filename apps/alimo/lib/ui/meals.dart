@@ -73,9 +73,9 @@ class MealsMenuView extends StatelessWidget {
               onTap: () => push<void>(context, const RecipesView()),
             ),
             AlimoRow(
-              leading: const RowMark(Icons.check),
-              title: 'Techniques de cuisine',
-              subtitle: 'Voir les gestes',
+              leading: const RowMark(Icons.lightbulb_outline),
+              title: 'Conseils et gestes',
+              subtitle: 'Conserver, congeler, cuisiner sans risque',
               onTap: () => push<void>(context, const TechniquesView()),
             ),
           ],
@@ -347,7 +347,8 @@ class _CookViewState extends State<CookView> {
             'Rangement des restes',
             AlimoDropdown<Zone>(
               value: zone,
-              items: Zone.values,
+              // Jamais de restes au placard : frigo ou congélateur.
+              items: const [Zone.frigo, Zone.congelateur],
               label: (z) => z.label,
               onChanged: (z) => zone = z,
             ),
@@ -522,29 +523,38 @@ class TechniquesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
+    final seen = scope.state.techniquesSeen;
+    final all = scope.content.techniques;
+    final advice = all.where((t) => t.advice).toList();
+    final gestures = all.where((t) => !t.advice).toList();
+    final read = all.where((t) => seen.contains(t.id)).length;
+    Widget row(Technique t) => AlimoRow(
+      leading: RowMark(
+        seen.contains(t.id)
+            ? Icons.check
+            : t.advice
+            ? Icons.lightbulb_outline
+            : Icons.front_hand_outlined,
+      ),
+      title: t.title,
+      subtitle: t.advice
+          ? t.summary
+          : seen.contains(t.id)
+          ? 'Geste vu'
+          : '${t.steps.length} étapes',
+      onTap: () => push<void>(context, TechniqueView(technique: t)),
+    );
     return AlimoScreen(
-      header: 'Techniques',
-      title: 'Techniques',
-      subtitle:
-          '${scope.state.techniquesSeen.length} geste${scope.state.techniquesSeen.length > 1 ? 's' : ''} appris sur ${scope.content.techniques.length}.',
+      header: 'Repas',
+      title: 'Conseils et gestes',
+      subtitle: '$read lu${read > 1 ? 's' : ''} sur ${all.length}.',
       children: [
-        RowList(
-          children: [
-            for (final t in scope.content.techniques)
-              AlimoRow(
-                leading: RowMark(
-                  scope.state.techniquesSeen.contains(t.id)
-                      ? Icons.check
-                      : Icons.front_hand_outlined,
-                ),
-                title: t.title,
-                subtitle: scope.state.techniquesSeen.contains(t.id)
-                    ? 'Geste vu'
-                    : '${t.steps.length} étapes',
-                onTap: () => push<void>(context, TechniqueView(technique: t)),
-              ),
-          ],
-        ),
+        if (advice.isNotEmpty) ...[
+          const GroupTitle('Conserver sans risque'),
+          RowList(children: [for (final t in advice) row(t)]),
+        ],
+        const GroupTitle('Gestes de cuisine'),
+        RowList(children: [for (final t in gestures) row(t)]),
       ],
     );
   }
@@ -560,13 +570,11 @@ class TechniqueView extends StatelessWidget {
     final scope = AppScope.of(context);
     final seen = scope.state.techniquesSeen.contains(technique.id);
     return AlimoScreen(
-      header: 'Techniques',
+      header: technique.advice ? 'Conseil' : 'Techniques',
       title: technique.title,
+      subtitle: technique.summary.isEmpty ? null : technique.summary,
       actions: [
-        PrimaryButton(
-          'Revenir à la recette',
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        PrimaryButton('Retour', onPressed: () => Navigator.of(context).pop()),
       ],
       children: [
         if (technique.image != null)
@@ -579,12 +587,12 @@ class TechniqueView extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         if (seen)
-          const Note('Geste enregistré.')
+          Note(technique.advice ? 'Conseil lu.' : 'Geste enregistré.')
         else
           Align(
             alignment: Alignment.centerLeft,
             child: OutlineAction(
-              'Marquer le geste comme vu',
+              technique.advice ? 'J’ai lu, merci' : 'Marquer le geste comme vu',
               expand: false,
               onPressed: () => scope.action.markTechniqueSeen(technique.id),
             ),

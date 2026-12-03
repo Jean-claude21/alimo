@@ -254,6 +254,7 @@ void main() {
       ('cuisine', const KitchenView()),
       ('utilise', const UseView()),
       ('repas', const MealsMenuView()),
+      ('conseils', const TechniquesView()),
       ('recettes-avec', const RecipesView(mode: RecipeMode.have)),
       ('recettes-achats', const RecipesView(mode: RecipeMode.few)),
       (
