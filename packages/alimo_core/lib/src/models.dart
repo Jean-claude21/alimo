@@ -307,9 +307,7 @@ class Lot {
     allergens: allergens,
     traces: traces,
     priceCents: clearPrice ? null : (priceCents ?? this.priceCents),
-    boughtQuantity: clearPrice
-        ? null
-        : (boughtQuantity ?? this.boughtQuantity),
+    boughtQuantity: clearPrice ? null : (boughtQuantity ?? this.boughtQuantity),
   );
 
   Map<String, Object?> toJson() => {
