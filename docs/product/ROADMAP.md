@@ -31,8 +31,8 @@ partie existe) · **à faire**.
 | 003 | `003-ma-cuisine-lots` | Zones et emplacements personnalisés, détail du lot, opérations, corrections auditables | U02, U03 | 10, 12, 14 | 05, 06 | J1 | local : emplacements précis et filtre faits (spec 006, partie 1) ; corrections auditables à faire |
 | 004 | `004-saisies` | Saisie, code-barres, dictée, ticket texte, revue et confirmation unique | U01 | 06, 07, 08, 09 | 03 | J1 | fait : scan caméra, dictée réelle, ticket lu par ML Kit (Android, iOS), IA de l'API en option ; OCR web à faire |
 | 005 | `005-fiche-produit` | Miroir OFF, Ciqual, produit inconnu, fiche sourcée | U01, U05 | 06, 21 | 04 | J1 | fait : OFF en direct (Nutri-Score, NOVA, 8 valeurs), repères Ciqual pour les aliments bruts ; miroir local à faire |
-| 006 | `006-alertes-rappels` | DLC/DDM, ouverture, congélation, rupture de froid, rappels GTIN + lot, notifications | U03 | 13, 14, 15, 16 | 07 | J1–J2 | partie 1 faite : calendrier de conservation (deux échéances, sans date estimé par état, congélation et décongélation), gestes en un appui, « Bien le conserver », registre sourcé ; notifications et rappels par lot à faire |
-| 007 | `007-repas-guides` | Corpus FR, recettes sur stock, cuisine guidée, repas déclarés, restes | U04 · Magic Meal | 17, 19 | 08 | J1–J2 | local |
+| 006 | `006-alertes-rappels` | DLC/DDM, ouverture, congélation, rupture de froid, rappels GTIN + lot, notifications | U03 | 13, 14, 15, 16 | 07 | J1–J2 | parties 1 et 2 faites : calendrier de conservation, notifications regroupées, rappels par numéro de lot |
+| 007 | `007-repas-guides` | Corpus FR, recettes sur stock, cuisine guidée, repas déclarés, restes | U04 · Magic Meal | 17, 19 | 08 | J1–J2 | trois modes, ce qu'il restera (local) |
 | 008 | `008-planning-courses` | Plan par jours et créneaux, besoins dérivés, liste, conditionnements | U08, U06 | 23, 27 | 10 | J3 | local |
 | 009 | `009-achats-budget` | Achats réels, dépenses, plafond hebdomadaire | U07 | 25 | 11 | J2 | local |
 | 010 | `010-capture-magique` | Photo et vidéo, FFmpeg, perception IA, revue par ligne, brouillon repris | U01 · Magic Capture | 04, 05 | 02 | J2 | amorcé (repères manuels, vidéo choisie sans analyse) |
@@ -52,7 +52,7 @@ partie existe) · **à faire**.
 | 024 | `024-abonnement` | Offre gratuite et payante, quotas, paiement | transversal | 35 | — | J3 | à faire |
 | 025 | `025-ecosysteme-mcp` | Registre MCP complet, OAuth, propositions confirmées, webhooks, contrats partenaires | U09 | 33 | — | J4 | amorcé (3 outils publics) |
 | 026 | `026-site-commercial` | Site TanStack Start : promesse, offres, inscription | — | 02, 35 | — | J3 | à faire |
-| 027 | `027-exploitation` | Observabilité, sauvegardes et restauration, désactivation par fonctionnalité | transversal | — | — | J2 | à faire |
+| 027 | `027-exploitation` | Observabilité, sauvegardes et restauration, désactivation par fonctionnalité | transversal | — | — | J2 | fait |
 
 ## Compléments de la note de cadrage (2026-12-03)
 
@@ -89,7 +89,7 @@ redéployé et vérifié à chaque fois) :
    avertissement sur les fiches et les recettes, jamais de garantie si l'info manque.
 3. **004 / 010 · Lire l'étiquette** (fait, partie 1) : photo de la date (ML Kit, puis IA en option), types de
    dates distingués, consommation dictée.
-4. **006 · Notifications** sur le téléphone, regroupées ; rappels RappelConso par numéro de lot.
+4. **006 · Notifications** (fait) sur le téléphone, regroupées ; rappels RappelConso par numéro de lot.
 5. **027 · Exploitation** : sauvegardes et restauration, suivi des erreurs, indicateurs de
    réussite, coupure par fonctionnalité.
 6. **001 · Production** : Neon `alimo`, Coolify `alimo`, PR `staging` → `main`.

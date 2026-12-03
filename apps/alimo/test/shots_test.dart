@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 Future<void> _fonts(String dir) async {
@@ -50,6 +51,7 @@ Future<void> _fonts(String dir) async {
 }
 
 void main() {
+  GoogleFonts.config.allowRuntimeFetching = false;
   final dir = Platform.environment['ALIMO_FONTS'];
   testWidgets('détail du lot', (tester) async {
     if (dir == null) return;
@@ -177,7 +179,7 @@ void main() {
       ('profil-moi', FoodProfileView(memberId: me)),
       ('lot-biscuits', LotDetailView(lotId: a.state.lots.single.id)),
       ('recette-oeufs', RecipeView(recipe: omelette)),
-      ('decouvrir', const DiscoverView()),
+      ('decouvrir', const RecipesView()),
     ]) {
       await tester.pumpWidget(
         AppScope(
@@ -251,6 +253,15 @@ void main() {
       ('loupe-lait', const SearchView()),
       ('cuisine', const KitchenView()),
       ('utilise', const UseView()),
+      ('repas', const MealsMenuView()),
+      ('recettes-avec', const RecipesView(mode: RecipeMode.have)),
+      ('recettes-achats', const RecipesView(mode: RecipeMode.few)),
+      (
+        'recette-reste',
+        RecipeView(
+          recipe: content.recipes.firstWhere((r) => r.id == 'omelette-herbes'),
+        ),
+      ),
     ]) {
       await tester.pumpWidget(
         AppScope(

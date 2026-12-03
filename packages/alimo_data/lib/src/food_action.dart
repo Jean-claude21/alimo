@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_data/src/care.dart';
 import 'package:alimo_data/src/foods.dart';
+import 'package:alimo_data/src/ops.dart';
 import 'package:alimo_engine/alimo_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -144,10 +145,14 @@ class FoodAction extends ChangeNotifier {
         ),
     ];
     await _commit(_state.copyWith(lots: [..._state.lots, ...added]));
+    Ops.instance
+      ..count('lot.added', added.length)
+      ..count('lot.with_date', added.where((l) => l.expiry != null).length);
     return added.length;
   }
 
   Future<void> editLot(String id, LotDraft d) {
+    Ops.instance.count('lot.edited');
     final l = lot(id)!;
     final type = l.zone != d.zone || l.spot != d.spot
         ? LotEventType.rangement
@@ -203,6 +208,7 @@ class FoodAction extends ChangeNotifier {
   /// État d'un produit sans date (« Encore verte », « Tranché ») : il fixe
   /// l'estimation. L'estimation part toujours de l'achat.
   Future<void> setLotState(String id, String state) {
+    Ops.instance.count('estimate.corrected');
     final l = lot(id);
     final c = l == null ? null : guide?.byId(l.care?.id ?? '');
     if (l == null || c == null) return Future.value();
@@ -225,6 +231,7 @@ class FoodAction extends ChangeNotifier {
 
   /// « J'en ai utilisé » : retire une partie. Zéro ou moins retire le lot.
   Future<void> useSome(String id, double used) {
+    Ops.instance.count('lot.used_some');
     final l = lot(id);
     if (l == null || used <= 0) return Future.value();
     final left = l.quantity - used;
@@ -243,7 +250,12 @@ class FoodAction extends ChangeNotifier {
 
   /// Annule le dernier geste : remet le lot tel qu'il était (ou le rajoute
   /// s'il avait été retiré).
-  Future<void> restoreLot(Lot before) => _commit(
+  Future<void> restoreLot(Lot before) {
+    Ops.instance.count('gesture.undone');
+    return _restore(before);
+  }
+
+  Future<void> _restore(Lot before) => _commit(
     _state.copyWith(
       lots: _state.lots.any((l) => l.id == before.id)
           ? [
@@ -261,6 +273,7 @@ class FoodAction extends ChangeNotifier {
     DateTime? reminder,
   }) {
     final l = lot(id)!;
+    Ops.instance.count('lot.${type.name}');
     var next = l.copyWith(
       lastSeen: now,
       events: [

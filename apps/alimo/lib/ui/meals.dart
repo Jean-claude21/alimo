@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
+import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/planning.dart';
 import 'package:alimo/ui/search.dart';
+import 'package:alimo/ui/visuals.dart';
 import 'package:alimo_core/alimo_core.dart';
+import 'package:alimo_data/alimo_data.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:alimo_engine/alimo_engine.dart';
 import 'package:flutter/material.dart';
@@ -35,11 +38,21 @@ class MealsMenuView extends StatelessWidget {
         RowList(
           children: [
             AlimoRow(
-              leading: PhotoThumb(best.recipe.image),
-              title: 'Cuisiner avec ce que j’ai',
-              subtitle:
-                  '${best.recipe.title} · ${fitCaption(best).split(' · ').last}',
-              onTap: () => push<void>(context, RecipeView(recipe: best.recipe)),
+              leading: const RowMark(Icons.kitchen_outlined),
+              title: 'Avec ce que j’ai',
+              subtitle: switch (scope.recipesIn(RecipeMode.have).length) {
+                0 => 'Rien de complet pour l’instant',
+                final n => '$n recette${n > 1 ? 's' : ''} sans rien acheter',
+              },
+              onTap: () =>
+                  push<void>(context, const RecipesView(mode: RecipeMode.have)),
+            ),
+            AlimoRow(
+              leading: const RowMark(Icons.add_shopping_cart_outlined),
+              title: 'Quelques achats',
+              subtitle: 'Un à trois ingrédients pour un plat plus complet',
+              onTap: () =>
+                  push<void>(context, const RecipesView(mode: RecipeMode.few)),
             ),
             AlimoRow(
               leading: const RowMark(Icons.schedule),
@@ -54,10 +67,10 @@ class MealsMenuView extends StatelessWidget {
               onTap: () => push<void>(context, const BalanceView()),
             ),
             AlimoRow(
-              leading: const RowMark(Icons.shopping_basket_outlined),
+              leading: const RowMark(Icons.explore_outlined),
               title: 'Découvrir',
-              subtitle: 'Choisir une autre recette',
-              onTap: () => push<void>(context, const DiscoverView()),
+              subtitle: 'Varier : ce que tu n’as pas mangé récemment',
+              onTap: () => push<void>(context, const RecipesView()),
             ),
             AlimoRow(
               leading: const RowMark(Icons.check),
@@ -100,6 +113,24 @@ class RecipeView extends StatelessWidget {
         ConstraintNotice(scope.checkRecipeFor(recipe), showOk: true),
         const GroupTitle('Ingrédients'),
         _IngredientList(recipe: recipe, fit: f),
+        if (leftoversAfter(recipe, recipe.servings, scope.state.lots, scope.now)
+            case final left when left.isNotEmpty) ...[
+          const GroupTitle('Ce qu’il restera'),
+          RowList(
+            children: [
+              for (final l in left)
+                AlimoRow(
+                  leading: FoodThumb.lot(l.lot),
+                  title: l.lot.name,
+                  subtitle: !l.known
+                      ? 'Entamé · tu diras ce qu’il reste'
+                      : l.finished
+                      ? 'Fini'
+                      : 'Il restera ${fmtQty(l.left, l.lot.unit)}',
+                ),
+            ],
+          ),
+        ],
         if (f.missing.isNotEmpty) ...[
           const SizedBox(height: 8),
           OutlineAction(
@@ -164,6 +195,12 @@ class _CookViewState extends State<CookView> {
   int step = 0;
   Timer? timer;
   int remaining = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    Ops.instance.count('recipe.cook');
+  }
 
   @override
   void dispose() {
@@ -349,7 +386,7 @@ class BalanceView extends StatelessWidget {
       actions: [
         OutlineAction(
           'Voir les recettes',
-          onPressed: () => push<void>(context, const DiscoverView()),
+          onPressed: () => push<void>(context, const RecipesView()),
         ),
       ],
       children: [
@@ -458,20 +495,95 @@ class TechniqueView extends StatelessWidget {
 }
 
 /// Planche 09.4 · Découvrir.
-class DiscoverView extends StatelessWidget {
-  const new({super.key});
+class RecipesView extends StatefulWidget {
+  const new({this.mode = RecipeMode.discover, super.key});
+  final RecipeMode mode;
+
+  @override
+  State<RecipesView> createState() => _RecipesViewState();
+}
+
+const Map<RecipeMode, String> _modeTitles = {
+  RecipeMode.have: 'Avec ce que j’ai',
+  RecipeMode.few: 'Quelques achats',
+  RecipeMode.discover: 'Découvrir',
+};
+
+const Map<RecipeMode, String> _modeHelp = {
+  RecipeMode.have: 'Rien à acheter. Ce qui doit partir vite passe d’abord.',
+  RecipeMode.few: 'Un à trois achats pour un plat plus complet.',
+  RecipeMode.discover: 'Ce que tu n’as pas mangé récemment, d’autres styles.',
+};
+
+class _RecipesViewState extends State<RecipesView> {
+  late RecipeMode mode = widget.mode;
+  String? tag;
+
+  @override
+  void didUpdateWidget(RecipesView old) {
+    super.didUpdateWidget(old);
+    if (old.mode != widget.mode) {
+      mode = widget.mode;
+      tag = null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
-    final ranked = scope.ranked;
+    final all = scope.recipesIn(mode);
+    final tags = {for (final f in all) ...f.recipe.tags}.toList()..sort();
+    final shown = tag == null
+        ? all
+        : all.where((f) => f.recipe.tags.contains(tag)).toList();
     final named = scope.state.members.where((m) => !m.profile.isEmpty).length;
     return AlimoScreen(
       header: 'Repas',
-      title: 'Découvrir',
-      subtitle: '${ranked.length} recettes, les plus faisables d’abord.',
+      title: 'Recettes',
+      subtitle: _modeHelp[mode],
       children: [
-        for (final f in ranked)
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final m in RecipeMode.values)
+              ChoicePill(
+                _modeTitles[m]!,
+                selected: m == mode,
+                onTap: () => setState(() {
+                  mode = m;
+                  tag = null;
+                }),
+              ),
+          ],
+        ),
+        if (tags.length > 1) ...[
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 40,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final t in tags)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoicePill(
+                      t,
+                      selected: t == tag,
+                      onTap: () => setState(() => tag = t == tag ? null : t),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 12),
+        if (shown.isEmpty)
+          Note(switch (mode) {
+            RecipeMode.have => 'Aucune recette ne se fait avec ta cuisine seule pour l’instant. Essaie « Quelques achats ».',
+            _ => 'Aucune recette ici pour l’instant.',
+          }),
+        for (final f in shown)
           RecipeCard(
             title: f.recipe.title,
             image: f.recipe.image,
@@ -479,12 +591,20 @@ class DiscoverView extends StatelessWidget {
               scope.checkRecipeFor(f.recipe),
               named,
             )) {
-              final w? => '${fitCaption(f)} · $w',
-              null => fitCaption(f),
+              final w? => '${_caption(f)} · $w',
+              null => _caption(f),
             },
             onTap: () => push<void>(context, RecipeView(recipe: f.recipe)),
           ),
       ],
     );
   }
+
+  String _caption(RecipeFit f) => switch (mode) {
+    RecipeMode.few =>
+      '${f.recipe.minutes} min · à acheter : ${f.missing.map((i) => i.name).join(', ')}',
+    RecipeMode.have when f.usesSoon > 0 =>
+      '${f.recipe.minutes} min · utilise ${f.usesSoon} aliment${f.usesSoon > 1 ? 's' : ''} à finir',
+    _ => fitCaption(f),
+  };
 }

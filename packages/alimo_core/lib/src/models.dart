@@ -412,6 +412,7 @@ class Recipe {
     required this.ingredients,
     required this.steps,
     this.image,
+    this.tags = const [],
   });
 
   factory fromJson(Map<String, Object?> j) => Recipe(
@@ -421,6 +422,7 @@ class Recipe {
     servings: j['servings']! as int,
     kcalPerServing: j['kcal']! as int,
     image: j['image'] as String?,
+    tags: [...?(j['tags'] as List<Object?>?)?.cast<String>()],
     ingredients: [
       for (final i in j['ingredients']! as List<Object?>)
         Ingredient.fromJson((i! as Map).cast<String, Object?>()),
@@ -439,6 +441,9 @@ class Recipe {
   final String? image;
   final List<Ingredient> ingredients;
   final List<RecipeStep> steps;
+
+  /// Repères pour varier : « rapide », « végétarien », « monde »…
+  final List<String> tags;
 }
 
 class Technique {

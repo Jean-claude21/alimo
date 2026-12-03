@@ -4,6 +4,7 @@ import 'package:alimo/app/scope.dart';
 import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/label.dart';
 import 'package:alimo_core/alimo_core.dart';
+import 'package:alimo_data/alimo_data.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -233,22 +234,23 @@ Future<LotDraft?> showLotForm(
             ),
           ],
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: QuietLink(
-            'Lire la date en photo',
-            onTap: () async {
-              final r = await readLabelPhoto(context);
-              if (r == null) return;
-              setState(() {
-                if (r.expiry != null) {
-                  d = d.copyWith(expiry: r.expiry, dateKind: r.kind);
-                }
-                if (r.lotNumber.isNotEmpty) lotNumber.text = r.lotNumber;
-              });
-            },
+        if (Ops.instance.on('label_photo'))
+          Align(
+            alignment: Alignment.centerLeft,
+            child: QuietLink(
+              'Lire la date en photo',
+              onTap: () async {
+                final r = await readLabelPhoto(context);
+                if (r == null) return;
+                setState(() {
+                  if (r.expiry != null) {
+                    d = d.copyWith(expiry: r.expiry, dateKind: r.kind);
+                  }
+                  if (r.lotNumber.isNotEmpty) lotNumber.text = r.lotNumber;
+                });
+              },
+            ),
           ),
-        ),
         FieldLabel('Numéro de lot', TextField(controller: lotNumber)),
         FieldLabel(
           'Code-barres',

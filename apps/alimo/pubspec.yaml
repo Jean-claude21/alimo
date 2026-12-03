@@ -16,13 +16,18 @@ dependencies:
   alimo_engine:
   flutter:
     sdk: flutter
+  flutter_local_notifications: ^23.0.4
   flutter_localizations:
     sdk: flutter
+  flutter_timezone: ^5.1.1
+  google_fonts: ^6.2.0
   google_mlkit_text_recognition: ^1.0.3
   image_picker: ^1.1.0
   intl: ^0.20.0
   mobile_scanner: ^7.5.0
+  shared_preferences: ^2.5.6
   speech_to_text: ^7.5.0
+  timezone: ^0.11.2
   url_launcher: ^6.3.0
 
 dev_dependencies:
@@ -37,3 +42,4 @@ flutter:
     - assets/images/foods/
     - assets/images/recipes/
     - assets/content/
+    - assets/google_fonts/

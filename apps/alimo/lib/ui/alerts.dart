@@ -1,3 +1,4 @@
+import 'package:alimo/app/phone_alerts.dart';
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/care.dart';
@@ -149,15 +150,20 @@ class _AlertSettingsViewState extends State<AlertSettingsView> {
           controlAffinity: ListTileControlAffinity.leading,
           value: v.dateReminders,
           title: Text('Rappels de DLC et DDM', style: AlimoText.rowTitle),
-          onChanged: (b) => setState(
-            () => s = AlertSettings(
-              dateReminders: b ?? true,
-              daysBefore: v.daysBefore,
-              hour: v.hour,
-              minute: v.minute,
-              showRecalls: v.showRecalls,
-            ),
-          ),
+          onChanged: (b) {
+            if (b ?? false) {
+              PhoneAlerts.instance.requestPermission().ignore();
+            }
+            setState(
+              () => s = AlertSettings(
+                dateReminders: b ?? true,
+                daysBefore: v.daysBefore,
+                hour: v.hour,
+                minute: v.minute,
+                showRecalls: v.showRecalls,
+              ),
+            );
+          },
         ),
         FieldLabel(
           'Combien de jours avant la date ?',
@@ -225,7 +231,11 @@ class _AlertSettingsViewState extends State<AlertSettingsView> {
             ),
           ),
         ),
-        const Note('Les alertes s’affichent dans l’app, sur l’écran Alertes.'),
+        Note(
+          PhoneAlerts.instance.supported
+              ? 'Sur ce téléphone : un seul message par jour, à cette heure, qui regroupe les aliments à utiliser. Un rappel de produit qui touche ton foyer est signalé tout de suite.'
+              : 'Dans le navigateur, les alertes restent dans l’app (Aujourd’hui et Alertes). Installe l’app sur ton téléphone pour recevoir les messages.',
+        ),
       ],
     );
   }
@@ -349,5 +359,117 @@ class _RecallsViewState extends State<RecallsView> {
         OutlineAction('Fermer', onPressed: () => Navigator.of(context).pop()),
       ],
     ),
+  );
+}
+
+/// Bandeau d'un rappel de produit sur un lot (spec 006 partie 2).
+class LotRecallPanel extends StatelessWidget {
+  const new(this.lotId, {super.key});
+  final String lotId;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: HouseholdRecalls.instance,
+    builder: (context, _) {
+      final h = HouseholdRecalls.instance.forLot(lotId);
+      if (h == null || h.fit == RecallFit.otherLot) {
+        return const SizedBox.shrink();
+      }
+      final yours = h.fit == RecallFit.yourLot;
+      return Container(
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AlimoColors.peach,
+          borderRadius: BorderRadius.circular(AlimoRadius.note),
+          border: Border.all(color: const Color(0xFFE9B48F)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.report_gmailerrorred_outlined,
+                  color: AlimoColors.peachText,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    yours
+                        ? 'Produit rappelé : ne le consomme pas'
+                        : 'Ce produit fait l’objet d’un rappel',
+                    style: AlimoText.group.copyWith(
+                      fontSize: 15,
+                      color: AlimoColors.peachText,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              yours
+                  ? 'Ton numéro de lot (ou ta date) figure dans l’avis officiel. Suis les consignes de la fiche : en général, rapporter le produit au magasin.'
+                  : 'Compare le numéro de lot de l’emballage avec la fiche. Ajoute-le au lot pour qu’Alimo vérifie.',
+              style: AlimoText.label.copyWith(
+                color: AlimoColors.peachText,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Motif : ${h.recall.reason}',
+              style: AlimoText.small.copyWith(color: AlimoColors.peachText),
+            ),
+            const SizedBox(height: 8),
+            OutlineAction(
+              'Ouvrir la fiche officielle',
+              icon: Icons.open_in_new,
+              onPressed: h.recall.url.isEmpty
+                  ? null
+                  : () => launchUrl(Uri.parse(h.recall.url)),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// Lignes « rappel de produit » d'Aujourd'hui : une par lot concerné.
+class RecallRows extends StatelessWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: HouseholdRecalls.instance,
+    builder: (context, _) {
+      final hits = HouseholdRecalls.instance.alerts;
+      if (hits.isEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: RowList(
+          children: [
+            for (final h in hits)
+              AlimoRow(
+                tone: RowTone.alert,
+                leading: const RowMark(
+                  Icons.report_gmailerrorred_outlined,
+                  peach: true,
+                ),
+                title: h.fit == RecallFit.yourLot
+                    ? 'Rappel : ne consomme pas ${h.lot.name}'
+                    : 'Rappel de produit : ${h.lot.name}',
+                subtitle: h.fit == RecallFit.yourLot
+                    ? 'Ton lot figure dans l’avis officiel'
+                    : 'Vérifie le numéro de lot',
+                onTap: () =>
+                    push<void>(context, LotDetailView(lotId: h.lot.id)),
+              ),
+          ],
+        ),
+      );
+    },
   );
 }

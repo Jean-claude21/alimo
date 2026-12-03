@@ -5,6 +5,7 @@ import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/ocr.dart';
 import 'package:alimo_capture/alimo_capture.dart';
 import 'package:alimo_core/alimo_core.dart';
+import 'package:alimo_data/alimo_data.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -46,7 +47,11 @@ Future<LabelChoice?> readLabelPhoto(BuildContext context) async {
     }
   }
   if (!context.mounted) return null;
-  return await _confirm(context, readLabel(text));
+  final reading = readLabel(text);
+  Ops.instance
+    ..count('label.read')
+    ..count(reading.best == null ? 'label.no_date' : 'label.date_found');
+  return await _confirm(context, reading);
 }
 
 Future<LabelChoice?> _confirm(BuildContext context, LabelReading r) {

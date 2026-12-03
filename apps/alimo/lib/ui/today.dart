@@ -10,6 +10,7 @@ import 'package:alimo/ui/kitchen.dart';
 import 'package:alimo/ui/meals.dart';
 import 'package:alimo/ui/search.dart';
 import 'package:alimo/ui/visuals.dart';
+import 'package:alimo_data/alimo_data.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:alimo_engine/alimo_engine.dart';
 import 'package:flutter/material.dart';
@@ -57,6 +58,7 @@ class TodayView extends StatelessWidget {
           TonightCard(fit: best),
           const SizedBox(height: 14),
         ],
+        const RecallRows(),
         const SearchField(),
         const SizedBox(height: 10),
         if (expired.isNotEmpty) ...[
@@ -281,8 +283,10 @@ class TonightCard extends StatelessWidget {
                               ),
                               const Spacer(),
                               TextButton(
-                                onPressed: () =>
-                                    push<void>(context, const DiscoverView()),
+                                onPressed: () => push<void>(
+                                  context,
+                                  const RecipesView(mode: RecipeMode.have),
+                                ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -359,7 +363,38 @@ class ProfileView extends StatelessWidget {
             ),
           ],
         ),
+        const GroupTitle('Confidentialité'),
+        const _SharingRow(),
       ],
     );
   }
+}
+
+/// Statistiques anonymes (spec 027) : désactivables à tout moment.
+class _SharingRow extends StatefulWidget {
+  const new();
+
+  @override
+  State<_SharingRow> createState() => _SharingRowState();
+}
+
+class _SharingRowState extends State<_SharingRow> {
+  @override
+  Widget build(BuildContext context) => RowList(
+    children: [
+      AlimoRow(
+        leading: const RowMark(Icons.insights_outlined),
+        title: 'Statistiques anonymes',
+        subtitle: 'Des compteurs sans nom ni contenu (« un aliment ajouté ») et les erreurs de l’app, pour l’améliorer',
+        trailing: Switch(
+          value: Ops.instance.sharing,
+          activeTrackColor: AlimoColors.forest,
+          onChanged: (on) async {
+            await Ops.instance.setSharing(on: on);
+            if (mounted) setState(() {});
+          },
+        ),
+      ),
+    ],
+  );
 }

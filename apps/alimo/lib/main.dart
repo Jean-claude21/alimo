@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:ui';
+
+import 'package:alimo/app/phone_alerts.dart';
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/welcome.dart';
@@ -6,6 +10,7 @@ import 'package:alimo_design/alimo_design.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 Future<void> main() async {
@@ -20,13 +25,27 @@ Future<void> main() async {
   await action.applyCareToAll();
   final account = AccountService(action, apiUrl: apiUrl());
   await account.init();
+  // Manrope est livrée avec l'app : aucune requête vers Google.
+  GoogleFonts.config.allowRuntimeFetching = false;
+  unawaited(Ops.instance.init(apiUrl()));
+  FlutterError.onError = (d) {
+    FlutterError.presentError(d);
+    Ops.instance.error('flutter', d.exception, d.stack);
+  };
+  PlatformDispatcher.instance.onError = (e, s) {
+    Ops.instance.error('async', e, s);
+    return false;
+  };
+  final recalls = RecallService();
+  unawaited(PhoneAlerts.instance.init());
+  watchHousehold(action, recalls);
   runApp(
     AlimoApp(
       action: action,
       account: account,
       content: content,
       catalog: ProductCatalog(),
-      recalls: RecallService(),
+      recalls: recalls,
     ),
   );
 }
@@ -67,6 +86,7 @@ class AlimoApp extends StatelessWidget {
       recalls: recalls,
       child: MaterialApp(
         title: 'Alimo',
+        navigatorKey: rootNavigator,
         debugShowCheckedModeBanner: false,
         theme: alimoTheme(),
         locale: const Locale('fr', 'FR'),

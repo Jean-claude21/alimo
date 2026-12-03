@@ -507,6 +507,7 @@ class LotDetailView extends StatelessWidget {
       ],
       children: [
         _LotPhoto(l),
+        LotRecallPanel(l.id),
         DeadlineCard(l, onAddDate: () => _edit(context, l)),
         ConstraintNotice(AppScope.of(context).action.checkLotFor(l)),
         Row(

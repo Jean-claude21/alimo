@@ -200,6 +200,20 @@ class RecallService {
     'refine': 'categorie_produit:"alimentation"',
   }).catchError((Object _) => _query({'limit': '$limit'}));
 
+  /// Avis qui touchent les produits du foyer (par code-barres), en une
+  /// requête. Vide si aucun lot n'a de code-barres.
+  Future<List<Recall>> forGtins(Iterable<String> gtins) {
+    final codes = {
+      for (final g in gtins)
+        if (g.replaceAll(RegExp(r'\D'), '') case final c when c.isNotEmpty) c,
+    };
+    if (codes.isEmpty) return Future.value(const []);
+    return _query({
+      'limit': '50',
+      'where': codes.take(40).map((c) => 'gtin=$c').join(' OR '),
+    });
+  }
+
   Future<List<Recall>> byGtin(String gtin) {
     final code = gtin.replaceAll(RegExp(r'\D'), '');
     return _query({'limit': '20', 'where': 'gtin=$code'});
