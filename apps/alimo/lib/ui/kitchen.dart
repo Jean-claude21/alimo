@@ -606,6 +606,7 @@ class LotDetailView extends StatelessWidget {
             'Rappel personnel : ${fmtDate(r.reminder)} · Vérifier le lot après l’opération « ${r.type.label.toLowerCase()} »',
           ),
         CareTipsSection(l),
+        _LotAdvice(l),
         _FoodFacts(l.name),
       ],
     );
@@ -874,6 +875,40 @@ class _CookWith extends StatelessWidget {
                 title: f.recipe.title,
                 subtitle: fitCaption(f),
                 onTap: () => push<void>(context, RecipeView(recipe: f.recipe)),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Spec 021 · Le conseil qui va avec ce lot (décongelé, viande crue, pain…).
+class _LotAdvice extends StatelessWidget {
+  const new(this.lot);
+  final Lot lot;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = AppScope.of(context);
+    final moments = momentsOf(lot, scope.now);
+    final tips = [
+      for (final t in scope.content.techniques)
+        if (t.advice && t.when.any(moments.contains)) t,
+    ];
+    if (tips.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const GroupTitle('Bon à savoir'),
+        RowList(
+          children: [
+            for (final t in tips.take(2))
+              AlimoRow(
+                leading: const RowMark(Icons.lightbulb_outline),
+                title: t.title,
+                subtitle: t.summary,
+                onTap: () => push<void>(context, TechniqueView(technique: t)),
               ),
           ],
         ),

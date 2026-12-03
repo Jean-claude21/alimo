@@ -1,5 +1,274 @@
 [
-  {"id":"couper-tomates","title":"Couper des tomates","image":"assets/images/tomatoes-white.jpg","steps":[{"title":"Rince les tomates","detail":"Retire le pédoncule."},{"title":"Stabilise la tomate","detail":"Pose la face coupée côté planche."},{"title":"Coupe les quartiers","detail":"Un couteau bien aiguisé, sans appuyer."}]},
-  {"id":"emincer-oignon","title":"Émincer un oignon","steps":[{"title":"Coupe-le en deux","detail":"De la tête à la racine, puis épluche."},{"title":"Garde la racine","detail":"Elle tient les couches ensemble."},{"title":"Tranche finement","detail":"Doigts repliés, la lame guidée par les phalanges."}]},
-  {"id":"battre-oeufs","title":"Battre des œufs","steps":[{"title":"Casse sur une surface plate","detail":"Moins d'éclats de coquille qu'au bord du bol."},{"title":"Fouette à la fourchette","detail":"Jusqu'à ce que blanc et jaune soient mêlés."},{"title":"Sale au dernier moment","detail":"Juste avant la cuisson."}]}
+ {
+  "id": "couper-tomates",
+  "title": "Couper des tomates",
+  "image": "assets/images/tomatoes-white.jpg",
+  "steps": [
+   {
+    "title": "Rince les tomates",
+    "detail": "Retire le pédoncule."
+   },
+   {
+    "title": "Stabilise la tomate",
+    "detail": "Pose la face coupée côté planche."
+   },
+   {
+    "title": "Coupe les quartiers",
+    "detail": "Un couteau bien aiguisé, sans appuyer."
+   }
+  ]
+ },
+ {
+  "id": "emincer-oignon",
+  "title": "Émincer un oignon",
+  "steps": [
+   {
+    "title": "Coupe-le en deux",
+    "detail": "De la tête à la racine, puis épluche."
+   },
+   {
+    "title": "Garde la racine",
+    "detail": "Elle tient les couches ensemble."
+   },
+   {
+    "title": "Tranche finement",
+    "detail": "Doigts repliés, la lame guidée par les phalanges."
+   }
+  ]
+ },
+ {
+  "id": "battre-oeufs",
+  "title": "Battre des œufs",
+  "steps": [
+   {
+    "title": "Casse sur une surface plate",
+    "detail": "Moins d'éclats de coquille qu'au bord du bol."
+   },
+   {
+    "title": "Fouette à la fourchette",
+    "detail": "Jusqu'à ce que blanc et jaune soient mêlés."
+   },
+   {
+    "title": "Sale au dernier moment",
+    "detail": "Juste avant la cuisson."
+   }
+  ]
+ },
+ {
+  "id": "dlc-ddm",
+  "title": "DLC ou DDM : ce qui change",
+  "kind": "conseil",
+  "summary": "« À consommer jusqu’au » protège ta santé ; « de préférence avant » parle seulement de qualité.",
+  "when": [
+   "soon"
+  ],
+  "steps": [
+   {
+    "title": "DLC · « À consommer jusqu’au »",
+    "detail": "Une limite de sécurité, pour les produits frais (viande, poisson, laitages). Après la date, on ne consomme pas."
+   },
+   {
+    "title": "DDM · « De préférence avant »",
+    "detail": "Un repère de qualité, pour les produits secs ou stables. Après la date, le produit reste consommable si l’emballage est intact et bien conservé ; il peut perdre un peu de goût."
+   },
+   {
+    "title": "Une fois ouvert",
+    "detail": "La date imprimée ne suffit plus : suis la durée indiquée après ouverture, souvent quelques jours au frigo."
+   }
+  ]
+ },
+ {
+  "id": "congeler-bien",
+  "title": "Bien congeler",
+  "kind": "conseil",
+  "summary": "Portionner, retirer l’air, étiqueter : trois gestes pour garder le goût et s’y retrouver.",
+  "when": [
+   "freezer"
+  ],
+  "steps": [
+   {
+    "title": "Congèle tôt",
+    "detail": "Un produit frais se congèle le jour de l’achat ou au plus tard avant sa date limite, jamais après."
+   },
+   {
+    "title": "Portionne",
+    "detail": "Une portion par sachet ou par boîte : tu ne sors que ce dont tu as besoin."
+   },
+   {
+    "title": "Retire l’air",
+    "detail": "Chasse l’air du sachet avant de le fermer : moins de brûlures de congélation."
+   },
+   {
+    "title": "Étiquette",
+    "detail": "Écris le nom et la date. Alimo garde la date pour toi, l’étiquette aide toute la maison."
+   },
+   {
+    "title": "À plat",
+    "detail": "Congèle à plat les sachets : ça va plus vite et ça se range mieux."
+   }
+  ]
+ },
+ {
+  "id": "decongeler",
+  "title": "Décongeler sans risque",
+  "kind": "conseil",
+  "summary": "Au frigo, jamais sur le plan de travail, et pas de recongélation d’un produit cru décongelé.",
+  "when": [
+   "thawed",
+   "freezer"
+  ],
+  "steps": [
+   {
+    "title": "Au frigo",
+    "detail": "Prévois la veille : une nuit au frigo suffit pour la plupart des portions."
+   },
+   {
+    "title": "Pressé ?",
+    "detail": "Le micro-ondes en mode décongélation, puis cuisine tout de suite."
+   },
+   {
+    "title": "Pas à température ambiante",
+    "detail": "Les bactéries se multiplient en surface pendant que le cœur dégèle."
+   },
+   {
+    "title": "Ne recongèle pas",
+    "detail": "Un aliment cru décongelé ne retourne pas au congélateur. Une fois cuit, il peut y retourner."
+   }
+  ]
+ },
+ {
+  "id": "restes",
+  "title": "Garder les restes",
+  "kind": "conseil",
+  "summary": "Au frais vite, dans une boîte fermée, et consommés sous trois jours.",
+  "when": [
+   "leftovers"
+  ],
+  "steps": [
+   {
+    "title": "Moins de deux heures dehors",
+    "detail": "Range les restes dès qu’ils ont tiédi, au plus tard deux heures après le repas."
+   },
+   {
+    "title": "Boîte fermée",
+    "detail": "Une boîte hermétique, au frigo ou au congélateur. Jamais au placard."
+   },
+   {
+    "title": "Trois jours au frigo",
+    "detail": "Alimo te le rappelle. Au congélateur, ils se gardent plusieurs mois."
+   },
+   {
+    "title": "Réchauffe à cœur, une fois",
+    "detail": "Bien chaud partout, et on ne réchauffe pas deux fois le même reste."
+   }
+  ]
+ },
+ {
+  "id": "ranger-frigo",
+  "title": "Ranger le frigo",
+  "kind": "conseil",
+  "summary": "Le plus froid pour la viande et le poisson, la porte pour ce qui craint le moins.",
+  "when": [
+   "shopping"
+  ],
+  "steps": [
+   {
+    "title": "Vise 4 °C",
+    "detail": "Un petit thermomètre au milieu du frigo suffit pour vérifier."
+   },
+   {
+    "title": "Zone la plus froide",
+    "detail": "Viande, poisson, plats préparés : là où ton frigo est le plus froid (souvent en bas ou en haut, selon le modèle)."
+   },
+   {
+    "title": "Bac à légumes",
+    "detail": "Fruits et légumes, à part de la viande crue."
+   },
+   {
+    "title": "La porte",
+    "detail": "Boissons, beurre, sauces : ce qui supporte les petites variations."
+   },
+   {
+    "title": "Pas trop plein",
+    "detail": "L’air froid doit circuler."
+   }
+  ]
+ },
+ {
+  "id": "chaine-du-froid",
+  "title": "Courses et chaîne du froid",
+  "kind": "conseil",
+  "summary": "Le frais et le surgelé en dernier dans le chariot, rangés dès le retour.",
+  "when": [
+   "shopping"
+  ],
+  "steps": [
+   {
+    "title": "En dernier",
+    "detail": "Prends le frais et les surgelés à la fin des courses."
+   },
+   {
+    "title": "Sac isotherme",
+    "detail": "Surtout l’été ou si le trajet est long."
+   },
+   {
+    "title": "Range tout de suite",
+    "detail": "Frais et surgelés d’abord, le reste ensuite."
+   },
+   {
+    "title": "Le plus ancien devant",
+    "detail": "Ce qui doit partir vite passe devant : Alimo le met aussi en tête de liste."
+   }
+  ]
+ },
+ {
+  "id": "viande-crue",
+  "title": "Viande crue : les bons réflexes",
+  "kind": "conseil",
+  "summary": "Une planche à part, les mains lavées, et pas de rinçage du poulet.",
+  "when": [
+   "raw_meat"
+  ],
+  "steps": [
+   {
+    "title": "Lave-toi les mains",
+    "detail": "Avant et après avoir touché de la viande crue."
+   },
+   {
+    "title": "Une planche à part",
+    "detail": "Ou lave-la à l’eau chaude savonneuse avant de couper des crudités."
+   },
+   {
+    "title": "Ne rince pas la volaille",
+    "detail": "L’eau éclabousse les bactéries dans l’évier ; la cuisson suffit."
+   },
+   {
+    "title": "Cuis à cœur",
+    "detail": "Volaille et viande hachée : plus de rose au centre."
+   }
+  ]
+ },
+ {
+  "id": "pain",
+  "title": "Le pain jusqu’au bout",
+  "kind": "conseil",
+  "summary": "Congelé en tranches le jour même, ou transformé quand il est rassis.",
+  "when": [
+   "bread"
+  ],
+  "steps": [
+   {
+    "title": "Congèle en tranches",
+    "detail": "Tu sors juste ce qu’il faut, il passe directement au grille-pain."
+   },
+   {
+    "title": "Rassis ?",
+    "detail": "Pain perdu, chapelure, croûtons : rien ne se perd."
+   },
+   {
+    "title": "Moisi : on jette",
+    "detail": "Même une petite tache : le pain entier part."
+   }
+  ]
+ }
 ]

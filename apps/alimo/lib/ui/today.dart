@@ -146,6 +146,25 @@ class TodayView extends StatelessWidget {
             ],
           ),
         ],
+        if (adviceFor(
+              scope.content.techniques,
+              s.lots,
+              scope.now,
+              seen: s.techniquesSeen,
+            )
+            case final tip?) ...[
+          const GroupTitle('Le conseil du moment'),
+          RowList(
+            children: [
+              AlimoRow(
+                leading: const RowMark(Icons.lightbulb_outline),
+                title: tip.title,
+                subtitle: tip.summary,
+                onTap: () => push<void>(context, TechniqueView(technique: tip)),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }

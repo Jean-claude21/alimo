@@ -452,12 +452,18 @@ class Technique {
     required this.title,
     required this.steps,
     this.image,
+    this.advice = false,
+    this.summary = '',
+    this.when = const [],
   });
 
   factory fromJson(Map<String, Object?> j) => Technique(
     id: j['id']! as String,
     title: j['title']! as String,
     image: j['image'] as String?,
+    advice: j['kind'] == 'conseil',
+    summary: j['summary'] as String? ?? '',
+    when: [...?(j['when'] as List<Object?>?)?.cast<String>()],
     steps: [
       for (final s in j['steps']! as List<Object?>)
         (s! as Map).cast<String, Object?>(),
@@ -468,6 +474,16 @@ class Technique {
   final String title;
   final String? image;
   final List<(String, String?)> steps;
+
+  /// Une capsule de conseil (spec 021) plutôt qu'un geste de cuisine.
+  final bool advice;
+
+  /// Une phrase qui résume la capsule.
+  final String summary;
+
+  /// Moments où la capsule sert : `freezer`, `thawed`, `opened`, `soon`,
+  /// `leftovers`, `shopping`, `raw_meat`, `bread`.
+  final List<String> when;
 }
 
 class PlannedMeal {
