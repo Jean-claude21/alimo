@@ -134,25 +134,26 @@ idées de repas pour un stock fourni, sans rien modifier.
 
 - Neon Auth (Better Auth géré) ; JWT obtenu par `GET /token` ; le cookie de session est rejoué dans
   un en-tête `Cookie` sur mobile (leçons tirées d'expériences précédentes, sans partage de code).
-- Coolify : une image par environnement, site TanStack sur 3000 et API sur 8790 en interne.
-- Les données du foyer restent sur le téléphone jusqu'à la spec 002 (sync serveur).
+- Coolify : une image par environnement ; l'API sert l'app web et l'API sur 8790. Le site
+  commercial (TanStack Start) aura sa propre image (spec 026).
+- Le foyer se synchronise par état versionné et fusion à trois (décision 0010) ; le journal
+  d'événements par lot côté serveur reste à la spec 002.
 
-## État réel (2026-12-03, commit `71694e6`)
+## État réel (2026-12-03)
 
 | Exigence | État | Preuve |
 |---|---|---|
-| FR-001 | fait | dépôt `alimo/`, décision 0001 |
-| FR-002, FR-003 | fait | 14 planches implémentées, vérifiées dans le navigateur |
-| FR-004 | fait | aucun client Postgres dans l'app |
-| FR-005 | fait côté API, à brancher dans l'app | `api/test/app.test.ts` (503 sans configuration) |
-| FR-006 | fait | test `/health` |
+| FR-001 | fait | dépôt public `Jean-claude21/alimo`, décision 0001 |
+| FR-002, FR-003 | fait | 14 planches implémentées, vérifiées dans le navigateur en 430 × 900 |
+| FR-004 | fait | aucun client Postgres dans l'app ; l'app parle à l'API seulement |
+| FR-005 | fait | Neon Auth relayé par l'API (`/v1/auth/*`), JWT vérifié par JWKS ; `api/test/household.test.ts`, `api/test/live-staging.test.ts` |
+| FR-006 | fait | `https://alimo-staging.kete.digital/health` sans base, `/health/db` avec |
 | FR-007 | fait | 14/14 Dart, 14/14 TypeScript |
-| FR-008 | fait | test MCP `tools/list` |
-| FR-009 | écrit, non appliqué | `db/migrations/0001_socle.sql` |
-| FR-010 | à faire | projets Neon décrits dans `neon.ts`, rien de créé ; pas de Dockerfile |
-| FR-011 | à faire | pas de CI ni de dépôt GitHub |
+| FR-008 | fait | test MCP `tools/list`, et `POST /mcp` 200 sur staging |
+| FR-009 | fait | migrations 0001 et 0002 appliquées sur `alimo-staging`, rejouées en CI |
+| FR-010 | fait pour staging | Neon `alimo-staging` (Kete), image `deploy/Dockerfile`, Coolify `alimo-staging` ; production à créer à la première mise en production |
+| FR-011 | fait | CI (App et moteur Dart, API, Base) ; `staging` et `main` protégées, CI requise, administrateurs compris |
 
-## Questions
-
-- Dépôt GitHub : nom et visibilité (privé recommandé) — à confirmer par l'utilisateur.
-- Domaines staging et production.
+Parcours vérifié sur le staging déployé : inscription → jeton → foyer créé → état envoyé (version 1)
+→ invitation → mauvais mot de passe refusé (401). Dans l'app : compte créé, stock fusionné entre deux
+appareils (SC-003).

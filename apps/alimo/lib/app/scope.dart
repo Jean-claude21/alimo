@@ -42,10 +42,12 @@ class AppScope extends InheritedNotifier<FoodAction> {
     required this.content,
     required this.catalog,
     required this.recalls,
+    required this.account,
     required super.child,
     super.key,
   }) : super(notifier: action);
 
+  final AccountService account;
   final Content content;
   final ProductCatalog catalog;
   final RecallService recalls;

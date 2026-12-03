@@ -13,6 +13,7 @@ void main() {
     await tester.pumpWidget(
       AlimoApp(
         action: action,
+        account: AccountService(action, apiUrl: 'http://localhost'),
         content: const Content([], []),
         catalog: ProductCatalog(),
         recalls: RecallService(),

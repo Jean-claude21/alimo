@@ -2,18 +2,28 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
-import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
+import type pg from "pg";
 import { z } from "zod";
+import { authRoutes, requireUser, type AuthVariables } from "./auth.js";
 import { confidence, dateStatus, rankRecipes, type Lot, type Recipe } from "./engine/engine.js";
+import { householdRoutes } from "./household.js";
 import { productByGtin, RECALL_SOURCE, recalls } from "./sources/public.js";
 
 export interface Config {
   environment: "local" | "staging" | "production";
   /** JWKS de Neon Auth : …/.well-known/jwks.json (décision 0003). */
   authJwksUrl?: string;
+  /** Adresse de Neon Auth, relayée par /v1/auth. */
+  neonAuthUrl?: string;
+  /** Origine publique de l'app (domaine autorisé par Neon Auth). */
+  publicOrigin?: string;
   contentDir: string;
-  checkDb?: () => Promise<void>;
+  /** Build web de l'app Flutter, servie à la racine (même origine que l'API). */
+  webDir?: string;
+  pool?: pg.Pool;
+  fetcher?: typeof fetch;
 }
 
 const lotSchema = z.object({
@@ -85,15 +95,15 @@ export function buildMcp(recipes: Recipe[]) {
 }
 
 export function createApp(config: Config) {
-  const app = new Hono<{ Variables: { user: JWTPayload } }>();
+  const app = new Hono<{ Variables: AuthVariables }>();
   const recipes = loadRecipes(config.contentDir);
-  const jwks = config.authJwksUrl ? createRemoteJWKSet(new URL(config.authJwksUrl)) : null;
+  const pool = config.pool;
 
   // /health ne touche jamais la base (règle d'exploitation) ; /health/db la vérifie.
   app.get("/health", (c) => c.json({ ok: true, environment: config.environment }));
   app.get("/health/db", async (c) => {
-    if (!config.checkDb) return c.json({ ok: false, reason: "no_database" }, 503);
-    await config.checkDb();
+    if (!pool) return c.json({ ok: false, reason: "no_database" }, 503);
+    await pool.query("select 1");
     return c.json({ ok: true });
   });
 
@@ -129,23 +139,23 @@ export function createApp(config: Config) {
     });
   });
 
-  // Routes du foyer : JWT Neon Auth vérifié par JWKS (décision 0003).
-  app.use("/v1/me", async (c, next) => {
-    if (!jwks) return c.json({ error: "auth_not_configured" }, 503);
-    const token = c.req.header("authorization")?.replace(/^Bearer /, "");
-    if (!token) return c.json({ error: "unauthorized" }, 401);
-    try {
-      const { payload } = await jwtVerify(token, jwks);
-      c.set("user", payload);
-    } catch {
-      return c.json({ error: "unauthorized" }, 401);
-    }
-    await next();
-  });
-  app.get("/v1/me", (c) => {
-    const u = c.get("user");
-    return c.json({ id: u.sub, email: (u as { email?: string }).email ?? null });
-  });
+  // Comptes : Neon Auth relayé (décision 0003).
+  app.route(
+    "/v1/auth",
+    authRoutes({
+      neonAuthUrl: config.neonAuthUrl,
+      origin: config.publicOrigin ?? "http://localhost:8790",
+      fetcher: config.fetcher,
+    }),
+  );
+
+  // Routes du foyer : JWT Neon Auth vérifié par JWKS.
+  const user = requireUser(config.authJwksUrl);
+  app.use("/v1/me", user);
+  app.use("/v1/households/*", user);
+  app.use("/v1/invitations/*", user);
+  app.get("/v1/me", (c) => c.json(c.get("user")));
+  app.route("/v1", householdRoutes(pool));
 
   // MCP (Streamable HTTP, sans état).
   app.all("/mcp", async (c) => {
@@ -153,6 +163,12 @@ export function createApp(config: Config) {
     await buildMcp(recipes).connect(transport);
     return transport.handleRequest(c.req.raw);
   });
+
+  // L'app web (même app mobile, centrée), servie à la racine.
+  if (config.webDir) {
+    app.use("/*", serveStatic({ root: config.webDir }));
+    app.get("*", serveStatic({ root: config.webDir, path: "index.html" }));
+  }
 
   return app;
 }

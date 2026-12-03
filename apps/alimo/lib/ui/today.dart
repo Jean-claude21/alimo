@@ -1,5 +1,6 @@
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
+import 'package:alimo/ui/account.dart';
 import 'package:alimo/ui/alerts.dart';
 import 'package:alimo/ui/capture.dart';
 import 'package:alimo/ui/companion.dart';
@@ -160,7 +161,9 @@ class ProfileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppScope.of(context).state;
+    final scope = AppScope.of(context);
+    final s = scope.state;
+    final account = scope.account;
     return AlimoScreen(
       header: 'Profil',
       title: 'Profil',
@@ -169,6 +172,17 @@ class ProfileView extends StatelessWidget {
       children: [
         RowList(
           children: [
+            ListenableBuilder(
+              listenable: account,
+              builder: (context, _) => AlimoRow(
+                leading: const RowMark(Icons.person_outline),
+                title: account.signedIn ? 'Mon compte' : 'Créer un compte',
+                subtitle: account.signedIn
+                    ? (account.user!.email ?? 'Connecté')
+                    : 'Sauvegarder et partager ton foyer',
+                onTap: () => push<void>(context, const AccountView()),
+              ),
+            ),
             AlimoRow(
               leading: const RowMark(Icons.group_outlined),
               title: 'Mon foyer',
