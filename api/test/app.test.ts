@@ -1,0 +1,43 @@
+import { fileURLToPath } from "node:url";
+import { expect, it } from "vitest";
+import { createApp } from "../src/app.js";
+
+const app = createApp({
+  environment: "local",
+  contentDir: fileURLToPath(new URL("../../apps/alimo/assets/content", import.meta.url)),
+});
+
+it("/health répond sans base", async () => {
+  const res = await app.request("/health");
+  expect(await res.json()).toEqual({ ok: true, environment: "local" });
+});
+
+it("le moteur classe les recettes selon le stock", async () => {
+  const res = await app.request("/v1/engine/evaluate", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      today: "2026-12-03",
+      lots: [
+        { name: "Œufs", quantity: 6, unit: "pièces", zone: "frigo", lastSeen: "2026-12-03" },
+        { name: "Beurre", quantity: 200, unit: "g", zone: "frigo", lastSeen: "2026-12-03" },
+      ],
+    }),
+  });
+  const body = (await res.json()) as { recipes: { id: string; missing: string[] }[] };
+  expect(body.recipes[0]).toEqual({ id: "omelette-herbes", missing: [], usesSoon: 0 });
+});
+
+it("/v1/me refuse sans Neon Auth configuré", async () => {
+  expect((await app.request("/v1/me")).status).toBe(503);
+});
+
+it("MCP expose les trois outils", async () => {
+  const res = await app.request("/mcp", {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
+  });
+  const text = await res.text();
+  for (const name of ["product_by_barcode", "food_recalls", "what_to_cook"]) expect(text).toContain(name);
+});

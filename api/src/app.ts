@@ -1,0 +1,158 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { Hono } from "hono";
+import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
+import { z } from "zod";
+import { confidence, dateStatus, rankRecipes, type Lot, type Recipe } from "./engine/engine.js";
+import { productByGtin, RECALL_SOURCE, recalls } from "./sources/public.js";
+
+export interface Config {
+  environment: "local" | "staging" | "production";
+  /** JWKS de Neon Auth : …/.well-known/jwks.json (décision 0003). */
+  authJwksUrl?: string;
+  contentDir: string;
+  checkDb?: () => Promise<void>;
+}
+
+const lotSchema = z.object({
+  name: z.string().min(1),
+  quantity: z.number().nonnegative(),
+  unit: z.string(),
+  zone: z.enum(["frigo", "placard", "congelateur"]),
+  dateKind: z.enum(["none", "dlc", "ddm"]).optional(),
+  expiry: z.string().nullable().optional(),
+  opened: z.boolean().optional(),
+  lastSeen: z.string().optional(),
+});
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function loadRecipes(dir: string): Recipe[] {
+  return JSON.parse(readFileSync(join(dir, "recipes.json"), "utf8")) as Recipe[];
+}
+
+/** Outils partagés par le serveur MCP et, plus tard, le compagnon de l'app. */
+export function buildMcp(recipes: Recipe[]) {
+  const server = new McpServer({ name: "alimo", version: "0.1.0" });
+  server.registerTool(
+    "product_by_barcode",
+    {
+      title: "Fiche produit",
+      description: "Fiche d'un produit alimentaire par code-barres (Open Food Facts, ODbL).",
+      inputSchema: { gtin: z.string().describe("Code-barres EAN, 8 à 14 chiffres") },
+    },
+    async ({ gtin }) => {
+      const p = await productByGtin(gtin);
+      return { content: [{ type: "text", text: p ? JSON.stringify(p) : "Produit introuvable." }] };
+    },
+  );
+  server.registerTool(
+    "food_recalls",
+    {
+      title: "Rappels sanitaires",
+      description: "Rappels alimentaires officiels récents, ou ceux d'un code-barres (RappelConso, DGCCRF).",
+      inputSchema: { gtin: z.string().optional() },
+    },
+    async ({ gtin }) => {
+      const list = await recalls({ gtin, limit: 10 });
+      return { content: [{ type: "text", text: JSON.stringify({ source: RECALL_SOURCE, recalls: list }) }] };
+    },
+  );
+  server.registerTool(
+    "what_to_cook",
+    {
+      title: "Quoi cuisiner",
+      description:
+        "Classe les recettes Alimo selon un stock donné : faisables d'abord, puis celles qui utilisent ce qui presse. Ne modifie rien.",
+      inputSchema: { lots: z.array(lotSchema), today: z.string().optional() },
+    },
+    async ({ lots, today: t }) => {
+      const ranked = rankRecipes(recipes, lots as Lot[], t ?? today()).slice(0, 5);
+      const text = ranked.map((f) => ({
+        recipe: f.recipe.title,
+        minutes: f.recipe.minutes,
+        missing: f.missing.map((i) => i.name),
+        usesSoon: f.usesSoon,
+      }));
+      return { content: [{ type: "text", text: JSON.stringify(text) }] };
+    },
+  );
+  return server;
+}
+
+export function createApp(config: Config) {
+  const app = new Hono<{ Variables: { user: JWTPayload } }>();
+  const recipes = loadRecipes(config.contentDir);
+  const jwks = config.authJwksUrl ? createRemoteJWKSet(new URL(config.authJwksUrl)) : null;
+
+  // /health ne touche jamais la base (règle d'exploitation) ; /health/db la vérifie.
+  app.get("/health", (c) => c.json({ ok: true, environment: config.environment }));
+  app.get("/health/db", async (c) => {
+    if (!config.checkDb) return c.json({ ok: false, reason: "no_database" }, 503);
+    await config.checkDb();
+    return c.json({ ok: true });
+  });
+
+  app.get("/v1/products/:gtin", async (c) => {
+    const p = await productByGtin(c.req.param("gtin"));
+    return p ? c.json(p) : c.json({ error: "not_found" }, 404);
+  });
+
+  app.get("/v1/recalls", async (c) => {
+    const gtin = c.req.query("gtin");
+    try {
+      return c.json({ source: RECALL_SOURCE, recalls: await recalls({ gtin }) });
+    } catch {
+      return c.json({ error: "source_unavailable" }, 503);
+    }
+  });
+
+  app.get("/v1/recipes", (c) => c.json(recipes));
+
+  // Évaluation du moteur qui fait foi (lecture seule).
+  app.post("/v1/engine/evaluate", async (c) => {
+    const body = z.object({ lots: z.array(lotSchema), today: z.string().optional() }).safeParse(await c.req.json());
+    if (!body.success) return c.json({ error: "invalid", issues: body.error.issues }, 400);
+    const t = body.data.today ?? today();
+    const lots = body.data.lots as Lot[];
+    return c.json({
+      lots: lots.map((l) => ({ name: l.name, dateStatus: dateStatus(l, t), confidence: confidence(l, t) })),
+      recipes: rankRecipes(recipes, lots, t).map((f) => ({
+        id: f.recipe.id,
+        missing: f.missing.map((i) => i.name),
+        usesSoon: f.usesSoon,
+      })),
+    });
+  });
+
+  // Routes du foyer : JWT Neon Auth vérifié par JWKS (décision 0003).
+  app.use("/v1/me", async (c, next) => {
+    if (!jwks) return c.json({ error: "auth_not_configured" }, 503);
+    const token = c.req.header("authorization")?.replace(/^Bearer /, "");
+    if (!token) return c.json({ error: "unauthorized" }, 401);
+    try {
+      const { payload } = await jwtVerify(token, jwks);
+      c.set("user", payload);
+    } catch {
+      return c.json({ error: "unauthorized" }, 401);
+    }
+    await next();
+  });
+  app.get("/v1/me", (c) => {
+    const u = c.get("user");
+    return c.json({ id: u.sub, email: (u as { email?: string }).email ?? null });
+  });
+
+  // MCP (Streamable HTTP, sans état).
+  app.all("/mcp", async (c) => {
+    const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+    await buildMcp(recipes).connect(transport);
+    return transport.handleRequest(c.req.raw);
+  });
+
+  return app;
+}

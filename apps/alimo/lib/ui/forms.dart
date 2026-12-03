@@ -1,0 +1,316 @@
+import 'package:alimo/app/scope.dart';
+import 'package:alimo_core/alimo_core.dart';
+import 'package:alimo_design/alimo_design.dart';
+import 'package:flutter/material.dart';
+
+/// Liste déroulante aux couleurs des planches.
+class AlimoDropdown<T> extends StatelessWidget {
+  const new({
+    required this.value,
+    required this.items,
+    required this.label,
+    required this.onChanged,
+    super.key,
+  });
+  final T value;
+  final List<T> items;
+  final String Function(T) label;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => DropdownButtonFormField<T>(
+    initialValue: value,
+    isExpanded: true,
+    style: AlimoText.body.copyWith(fontSize: 13),
+    items: [
+      for (final i in items) DropdownMenuItem(value: i, child: Text(label(i))),
+    ],
+    onChanged: (v) {
+      if (v != null) onChanged(v);
+    },
+  );
+}
+
+/// Sélecteur de date (champ « jj/mm/aaaa »).
+class DateField extends StatelessWidget {
+  const new({required this.value, required this.onChanged, super.key});
+  final DateTime? value;
+  final ValueChanged<DateTime?> onChanged;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: () async {
+      final now = DateTime.now();
+      final d = await showDatePicker(
+        context: context,
+        initialDate: value ?? now,
+        firstDate: DateTime(now.year - 3),
+        lastDate: DateTime(now.year + 5),
+        locale: const Locale('fr', 'FR'),
+      );
+      if (d != null) onChanged(d);
+    },
+    child: InputDecorator(
+      decoration: const InputDecoration(
+        suffixIcon: Icon(Icons.calendar_today_outlined, size: 17),
+      ),
+      child: Text(
+        value == null ? 'jj/mm/aaaa' : fmtDate(value),
+        style: AlimoText.body.copyWith(
+          fontSize: 13,
+          color: value == null ? AlimoColors.muted : AlimoColors.ink,
+        ),
+      ),
+    ),
+  );
+}
+
+Widget sheetButtons(
+  BuildContext context, {
+  required VoidCallback? onSave,
+  String save = 'Enregistrer',
+}) => Column(
+  children: [
+    const SizedBox(height: 4),
+    PrimaryButton(save, onPressed: onSave),
+    const SizedBox(height: 6),
+    OutlineAction('Annuler', onPressed: () => Navigator.of(context).pop()),
+  ],
+);
+
+/// Feuille « Ajouter un aliment » / « Modifier le lot » (planches 03.4, 04.3, 06.2).
+Future<LotDraft?> showLotForm(
+  BuildContext context, {
+  required String title,
+  LotDraft initial = const LotDraft(name: ''),
+}) {
+  final name = TextEditingController(text: initial.name);
+  final qty = TextEditingController(text: _qtyText(initial.quantity));
+  final lotNumber = TextEditingController(text: initial.lotNumber);
+  final gtin = TextEditingController(text: initial.gtin);
+  var d = initial;
+  String? error;
+  return showAlimoSheet<LotDraft>(
+    context,
+    title: title,
+    builder: (context, setState) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FieldLabel(
+          'Aliment',
+          TextField(
+            controller: name,
+            textCapitalization: TextCapitalization.sentences,
+          ),
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: FieldLabel(
+                'Quantité',
+                TextField(
+                  controller: qty,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 7),
+            Expanded(
+              child: FieldLabel(
+                'Unité',
+                AlimoDropdown<String>(
+                  value: kUnits.contains(d.unit) ? d.unit : kUnits.first,
+                  items: kUnits,
+                  label: (u) => u,
+                  onChanged: (u) => d = d.copyWith(unit: u),
+                ),
+              ),
+            ),
+          ],
+        ),
+        FieldLabel(
+          'Emplacement',
+          AlimoDropdown<Zone>(
+            value: d.zone,
+            items: Zone.values,
+            label: (z) => z.label,
+            onChanged: (z) => d = d.copyWith(zone: z),
+          ),
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: FieldLabel(
+                'Type de date',
+                AlimoDropdown<DateKind>(
+                  value: d.dateKind,
+                  items: DateKind.values,
+                  label: (k) => k.label,
+                  onChanged: (k) => setState(() => d = d.copyWith(dateKind: k)),
+                ),
+              ),
+            ),
+            const SizedBox(width: 7),
+            Expanded(
+              child: FieldLabel(
+                "Date sur l'emballage",
+                DateField(
+                  value: d.expiry,
+                  onChanged: (v) => setState(
+                    () => d = d.copyWith(
+                      expiry: v,
+                      dateKind: d.dateKind == DateKind.none
+                          ? DateKind.dlc
+                          : d.dateKind,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        FieldLabel('Numéro de lot', TextField(controller: lotNumber)),
+        FieldLabel(
+          'Code-barres',
+          TextField(controller: gtin, keyboardType: TextInputType.number),
+        ),
+        if (error != null) Note(error!, warm: true),
+        sheetButtons(
+          context,
+          onSave: () {
+            final q = parseQty(qty.text);
+            if (name.text.trim().isEmpty) {
+              return setState(() => error = 'Indique le nom de l’aliment.');
+            }
+            if (q == null || q <= 0) {
+              return setState(
+                () => error = 'Indique une quantité supérieure à zéro.',
+              );
+            }
+            Navigator.of(context).pop(
+              d.copyWith(
+                name: name.text.trim(),
+                quantity: q,
+                lotNumber: lotNumber.text.trim(),
+                gtin: gtin.text.trim(),
+              ),
+            );
+          },
+        ),
+      ],
+    ),
+  );
+}
+
+String _qtyText(double q) => q == q.roundToDouble()
+    ? q.toInt().toString()
+    : q.toString().replaceAll('.', ',');
+
+/// Feuille « Article de courses » (planches 04.4, 10.4).
+Future<ShoppingItem?> showShoppingForm(
+  BuildContext context, {
+  required ShoppingItem initial,
+}) {
+  final name = TextEditingController(text: initial.name);
+  final qty = TextEditingController(text: _qtyText(initial.quantity));
+  final price = TextEditingController(
+    text: initial.priceCents == null
+        ? ''
+        : (initial.priceCents! / 100).toStringAsFixed(2).replaceAll('.', ','),
+  );
+  var unit = initial.unit;
+  String? error;
+  return showAlimoSheet<ShoppingItem>(
+    context,
+    title: 'Article de courses',
+    builder: (context, setState) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FieldLabel(
+          'Aliment',
+          TextField(
+            controller: name,
+            textCapitalization: TextCapitalization.sentences,
+          ),
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: FieldLabel(
+                'Quantité',
+                TextField(
+                  controller: qty,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 7),
+            Expanded(
+              child: FieldLabel(
+                'Unité',
+                AlimoDropdown<String>(
+                  value: kUnits.contains(unit) ? unit : kUnits.first,
+                  items: kUnits,
+                  label: (u) => u,
+                  onChanged: (u) => unit = u,
+                ),
+              ),
+            ),
+          ],
+        ),
+        FieldLabel(
+          'Prix du total (€)',
+          TextField(
+            controller: price,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          ),
+        ),
+        if (error != null) Note(error!, warm: true),
+        sheetButtons(
+          context,
+          onSave: () {
+            final q = parseQty(qty.text);
+            if (name.text.trim().isEmpty) {
+              return setState(() => error = 'Indique le nom de l’article.');
+            }
+            if (q == null || q <= 0) {
+              return setState(
+                () => error = 'Indique une quantité supérieure à zéro.',
+              );
+            }
+            final cents = price.text.trim().isEmpty
+                ? null
+                : parseCents(price.text);
+            if (price.text.trim().isNotEmpty && cents == null) {
+              return setState(
+                () => error = 'Le prix doit être un nombre, par exemple 3,50.',
+              );
+            }
+            Navigator.of(context).pop(
+              initial.copyWith(
+                name: name.text.trim(),
+                quantity: q,
+                unit: unit,
+                priceCents: cents,
+                clearPrice: cents == null,
+              ),
+            );
+          },
+        ),
+      ],
+    ),
+  );
+}
+
+void toast(BuildContext context, String text) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(content: Text(text), duration: const Duration(seconds: 2)),
+    );
+}

@@ -1,0 +1,32 @@
+# Secrets : jamais dans le dépôt (voir ../REGLES.md)
+.env
+.env.*
+.secrets/
+*.pem
+*.key
+
+# Node
+node_modules/
+dist/
+.output/
+.vinxi/
+coverage/
+
+# Flutter / Dart
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+pubspec_overrides.yaml
+
+# Base locale
+.local/
+
+# Système
+.DS_Store
+Thumbs.db
+.idea/
+
+# FVM Version Cache
+.fvm/

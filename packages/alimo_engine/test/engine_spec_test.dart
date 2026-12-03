@@ -1,0 +1,41 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:alimo_core/alimo_core.dart';
+import 'package:alimo_engine/alimo_engine.dart';
+import 'package:test/test.dart';
+
+/// Rejoue les cas partagés de engine-spec/cases (décision 0008).
+void main() {
+  final dir = Directory('../../engine-spec/cases');
+  for (final file in dir.listSync().whereType<File>()) {
+    final spec = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+    final today = DateTime.parse(spec['today']! as String);
+    group(spec['rule'], () {
+      for (final c in spec['cases']! as List<Object?>) {
+        final m = (c! as Map).cast<String, Object?>();
+        test(m['name'], () {
+          final lot = Lot.fromJson({
+            'id': 'x',
+            'name': 'aliment',
+            'quantity': 1,
+            'added': '2026-11-01',
+            ...(m['lot']! as Map).cast<String, Object?>(),
+          });
+          final got = switch (spec['rule']) {
+            'dateStatus' => dateStatus(lot, today).name,
+            'confidence' => confidence(lot, today).name,
+            _ => throw StateError('règle inconnue'),
+          };
+          expect(got, m['expect']);
+        });
+      }
+    });
+  }
+
+  test('correspondance lot ↔ ingrédient', () {
+    expect(sameFood('Tomates en grappe', 'tomate'), isTrue);
+    expect(sameFood('Œufs', 'oeuf'), isTrue);
+    expect(sameFood('Pâtes', 'tomate'), isFalse);
+  });
+}

@@ -1,0 +1,13 @@
+name: alimo_engine
+description: "Moteur Food Science en Dart : dates, confiance, faisabilité, restes. Cas partagés dans engine-spec/."
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  alimo_core:
+
+dev_dependencies:
+  test: ^1.25.0

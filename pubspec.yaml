@@ -1,0 +1,26 @@
+# Racine du workspace Dart (pub workspaces + Melos). Flutter épinglé par FVM (.fvmrc).
+name: alimo_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+workspace:
+  - apps/alimo
+  - packages/alimo_design
+  - packages/alimo_core
+  - packages/alimo_engine
+  - packages/alimo_data
+  - packages/alimo_capture
+
+dev_dependencies:
+  melos: ^8.9.0
+  very_good_analysis: ^11.0.0
+
+melos:
+  # SDK épinglé par FVM (.fvmrc → 3.47.5), jamais le Flutter global de la machine.
+  sdkPath: .fvm/flutter_sdk
+  scripts:
+    analyze: melos exec -- fvm flutter analyze
+    test: melos exec --dir-exists=test -- fvm flutter test
+    gen: melos exec --depends-on=build_runner -- fvm dart run build_runner build -d

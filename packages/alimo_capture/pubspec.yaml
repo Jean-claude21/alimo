@@ -1,0 +1,13 @@
+name: alimo_capture
+description: "Sources de capture (vidéo, photo, code-barres, ticket, voix, saisie) et leurs implémentations par plateforme."
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.5"
+
+dependencies:
+  alimo_core:
+  flutter:
+    sdk: flutter

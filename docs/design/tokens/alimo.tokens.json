@@ -1,0 +1,33 @@
+{
+  "$description": "Tokens Alimo tirés du CSS du prototype (reference/prototype). Décision 0007.",
+  "color": {
+    "$type": "color",
+    "forest": { "$value": "#163D30", "$description": "Actions, onglet actif, accents" },
+    "ink": { "$value": "#152720", "$description": "Texte principal" },
+    "muted": { "$value": "#4E6258", "$description": "Texte secondaire" },
+    "line": { "$value": "#E4E9E3", "$description": "Filets et bordures" },
+    "sage": { "$value": "#EDF3E8", "$description": "Aplats d'information" },
+    "sageText": { "$value": "#2A5742", "$description": "Texte sur sauge" },
+    "peach": { "$value": "#FFF1E6", "$description": "Date proche, alerte" },
+    "peachText": { "$value": "#674832", "$description": "Texte sur pêche" },
+    "surface": { "$value": "#FFFFFF", "$description": "Fond des écrans" },
+    "segment": { "$value": "#F0F3ED", "$description": "Fond du sélecteur segmenté" },
+    "tabPill": { "$value": "#E8F0E2", "$description": "Pastille de l'onglet actif" },
+    "field": { "$value": "#C8D6CA", "$description": "Bordure des champs" },
+    "progress": { "$value": "#448365", "$description": "Barre de progression" },
+    "marker": { "$value": "#D6FFBB", "$description": "Repère de capture" },
+    "markerFocus": { "$value": "#FFB36C", "$description": "Repère sélectionné" },
+    "backdrop": { "$value": "#ECEFE7", "$description": "Fond autour du cadre mobile sur le web" }
+  },
+  "font": { "family": { "$type": "fontFamily", "$value": "Manrope" } },
+  "radius": {
+    "$type": "dimension",
+    "control": { "$value": "7px" }, "note": { "$value": "9px" }, "list": { "$value": "11px" },
+    "card": { "$value": "12px" }, "guide": { "$value": "14px" }, "hero": { "$value": "16px" }
+  },
+  "size": {
+    "$type": "dimension",
+    "touch": { "$value": "44px" }, "row": { "$value": "56px" }, "thumb": { "$value": "39px" },
+    "gutter": { "$value": "20px" }, "frame": { "$value": "430px" }, "hero": { "$value": "166px" }
+  }
+}

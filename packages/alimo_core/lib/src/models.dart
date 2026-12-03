@@ -1,0 +1,617 @@
+// Modèles du foyer. Classes immuables écrites à la main, JSON explicite.
+
+/// Emplacement d'un lot dans la cuisine.
+enum Zone {
+  frigo('Frigo'),
+  placard('Placard'),
+  congelateur('Congélateur');
+
+  new(this.label);
+  final String label;
+
+  static Zone parse(String? value) => Zone.values.firstWhere(
+    (z) => z.name == value || z.label == value,
+    orElse: () => Zone.frigo,
+  );
+}
+
+/// Type de date imprimée sur l'emballage.
+enum DateKind {
+  none('Non renseigné'),
+  dlc('DLC'),
+  ddm('DDM');
+
+  new(this.label);
+  final String label;
+
+  static DateKind parse(String? value) => DateKind.values.firstWhere(
+    (k) => k.name == value,
+    orElse: () => DateKind.none,
+  );
+}
+
+/// Opérations du journal d'un lot (reprises du prototype).
+enum LotEventType {
+  achat('Ajout'),
+  ouverture('Ouverture'),
+  congelation('Congélation'),
+  decongelation('Décongélation'),
+  consommation('Consommation'),
+  perte('Perte'),
+  correction('Correction'),
+  rangement('Déplacement'),
+  verification('Vérification');
+
+  new(this.label);
+  final String label;
+
+  static LotEventType parse(String? value) => LotEventType.values.firstWhere(
+    (t) => t.name == value,
+    orElse: () => LotEventType.correction,
+  );
+}
+
+/// Unités proposées dans les formulaires (prototype).
+const List<String> kUnits = [
+  'pièces',
+  'g',
+  'kg',
+  'mL',
+  'L',
+  'pots',
+  'portions',
+  'paquets',
+  'bouteilles',
+];
+
+DateTime? _date(Object? v) => v is String ? DateTime.tryParse(v) : null;
+String? _iso(DateTime? d) => d == null ? null : _day(d);
+String _day(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
+
+/// Date seule (minuit local).
+DateTime dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
+
+class LotEvent {
+  const new({required this.type, required this.date, this.note, this.reminder});
+
+  factory fromJson(Map<String, Object?> j) => LotEvent(
+    type: LotEventType.parse(j['type'] as String?),
+    date: _date(j['date']) ?? DateTime(2000),
+    note: j['note'] as String?,
+    reminder: _date(j['reminder']),
+  );
+
+  final LotEventType type;
+  final DateTime date;
+  final String? note;
+  final DateTime? reminder;
+
+  Map<String, Object?> toJson() => {
+    'type': type.name,
+    'date': _iso(date),
+    if (note != null) 'note': note,
+    if (reminder != null) 'reminder': _iso(reminder),
+  };
+}
+
+/// Un lot : une quantité d'un aliment, à un endroit, avec sa date.
+class Lot {
+  const new({
+    required this.id,
+    required this.name,
+    required this.quantity,
+    required this.unit,
+    required this.zone,
+    required this.added,
+    required this.lastSeen,
+    this.dateKind = DateKind.none,
+    this.expiry,
+    this.lotNumber = '',
+    this.gtin = '',
+    this.opened = false,
+    this.events = const [],
+  });
+
+  factory fromJson(Map<String, Object?> j) => Lot(
+    id: j['id']! as String,
+    name: j['name']! as String,
+    quantity: (j['quantity']! as num).toDouble(),
+    unit: j['unit'] as String? ?? 'pièces',
+    zone: Zone.parse(j['zone'] as String?),
+    added: _date(j['added']) ?? DateTime(2000),
+    lastSeen: _date(j['lastSeen']) ?? _date(j['added']) ?? DateTime(2000),
+    dateKind: DateKind.parse(j['dateKind'] as String?),
+    expiry: _date(j['expiry']),
+    lotNumber: j['lotNumber'] as String? ?? '',
+    gtin: j['gtin'] as String? ?? '',
+    opened: j['opened'] as bool? ?? false,
+    events: [
+      for (final e in (j['events'] as List<Object?>? ?? const []))
+        LotEvent.fromJson((e! as Map).cast<String, Object?>()),
+    ],
+  );
+
+  final String id;
+  final String name;
+  final double quantity;
+  final String unit;
+  final Zone zone;
+  final DateTime added;
+  final DateTime lastSeen;
+  final DateKind dateKind;
+  final DateTime? expiry;
+  final String lotNumber;
+  final String gtin;
+  final bool opened;
+  final List<LotEvent> events;
+
+  Lot copyWith({
+    String? name,
+    double? quantity,
+    String? unit,
+    Zone? zone,
+    DateTime? lastSeen,
+    DateKind? dateKind,
+    DateTime? expiry,
+    bool clearExpiry = false,
+    String? lotNumber,
+    String? gtin,
+    bool? opened,
+    List<LotEvent>? events,
+  }) => Lot(
+    id: id,
+    name: name ?? this.name,
+    quantity: quantity ?? this.quantity,
+    unit: unit ?? this.unit,
+    zone: zone ?? this.zone,
+    added: added,
+    lastSeen: lastSeen ?? this.lastSeen,
+    dateKind: dateKind ?? this.dateKind,
+    expiry: clearExpiry ? null : (expiry ?? this.expiry),
+    lotNumber: lotNumber ?? this.lotNumber,
+    gtin: gtin ?? this.gtin,
+    opened: opened ?? this.opened,
+    events: events ?? this.events,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'quantity': quantity,
+    'unit': unit,
+    'zone': zone.name,
+    'added': _iso(added),
+    'lastSeen': _iso(lastSeen),
+    'dateKind': dateKind.name,
+    'expiry': _iso(expiry),
+    'lotNumber': lotNumber,
+    'gtin': gtin,
+    'opened': opened,
+    'events': [for (final e in events) e.toJson()],
+  };
+}
+
+/// Ligne candidate venue d'une capture : jamais du stock tant qu'elle
+/// n'est pas confirmée.
+class LotDraft {
+  const new({
+    required this.name,
+    this.quantity = 1,
+    this.unit = 'pièces',
+    this.zone = Zone.frigo,
+    this.dateKind = DateKind.none,
+    this.expiry,
+    this.lotNumber = '',
+    this.gtin = '',
+    this.selected = true,
+  });
+
+  final String name;
+  final double quantity;
+  final String unit;
+  final Zone zone;
+  final DateKind dateKind;
+  final DateTime? expiry;
+  final String lotNumber;
+  final String gtin;
+  final bool selected;
+
+  LotDraft copyWith({
+    String? name,
+    double? quantity,
+    String? unit,
+    Zone? zone,
+    DateKind? dateKind,
+    DateTime? expiry,
+    bool clearExpiry = false,
+    String? lotNumber,
+    String? gtin,
+    bool? selected,
+  }) => LotDraft(
+    name: name ?? this.name,
+    quantity: quantity ?? this.quantity,
+    unit: unit ?? this.unit,
+    zone: zone ?? this.zone,
+    dateKind: dateKind ?? this.dateKind,
+    expiry: clearExpiry ? null : (expiry ?? this.expiry),
+    lotNumber: lotNumber ?? this.lotNumber,
+    gtin: gtin ?? this.gtin,
+    selected: selected ?? this.selected,
+  );
+}
+
+class Ingredient {
+  const new(this.name, this.quantity, this.unit, {this.optional = false});
+
+  factory fromJson(Map<String, Object?> j) => Ingredient(
+    j['name']! as String,
+    (j['quantity']! as num).toDouble(),
+    j['unit']! as String,
+    optional: j['optional'] as bool? ?? false,
+  );
+
+  final String name;
+  final double quantity;
+  final String unit;
+  final bool optional;
+}
+
+class RecipeStep {
+  const new(this.text, {this.timerMinutes, this.technique});
+
+  factory fromJson(Map<String, Object?> j) => RecipeStep(
+    j['text']! as String,
+    timerMinutes: j['timer'] as int?,
+    technique: j['technique'] as String?,
+  );
+
+  final String text;
+  final int? timerMinutes;
+  final String? technique;
+}
+
+class Recipe {
+  const new({
+    required this.id,
+    required this.title,
+    required this.minutes,
+    required this.servings,
+    required this.kcalPerServing,
+    required this.ingredients,
+    required this.steps,
+    this.image,
+  });
+
+  factory fromJson(Map<String, Object?> j) => Recipe(
+    id: j['id']! as String,
+    title: j['title']! as String,
+    minutes: j['minutes']! as int,
+    servings: j['servings']! as int,
+    kcalPerServing: j['kcal']! as int,
+    image: j['image'] as String?,
+    ingredients: [
+      for (final i in j['ingredients']! as List<Object?>)
+        Ingredient.fromJson((i! as Map).cast<String, Object?>()),
+    ],
+    steps: [
+      for (final s in j['steps']! as List<Object?>)
+        RecipeStep.fromJson((s! as Map).cast<String, Object?>()),
+    ],
+  );
+
+  final String id;
+  final String title;
+  final int minutes;
+  final int servings;
+  final int kcalPerServing;
+  final String? image;
+  final List<Ingredient> ingredients;
+  final List<RecipeStep> steps;
+}
+
+class Technique {
+  const new({
+    required this.id,
+    required this.title,
+    required this.steps,
+    this.image,
+  });
+
+  factory fromJson(Map<String, Object?> j) => Technique(
+    id: j['id']! as String,
+    title: j['title']! as String,
+    image: j['image'] as String?,
+    steps: [
+      for (final s in j['steps']! as List<Object?>)
+        (s! as Map).cast<String, Object?>(),
+    ].map((m) => (m['title']! as String, m['detail'] as String?)).toList(),
+  );
+
+  final String id;
+  final String title;
+  final String? image;
+  final List<(String, String?)> steps;
+}
+
+class PlannedMeal {
+  const new({
+    required this.id,
+    required this.recipeId,
+    required this.day,
+    required this.servings,
+  });
+
+  factory fromJson(Map<String, Object?> j) => PlannedMeal(
+    id: j['id']! as String,
+    recipeId: j['recipeId']! as String,
+    day: _date(j['day']) ?? DateTime(2000),
+    servings: j['servings']! as int,
+  );
+
+  final String id;
+  final String recipeId;
+  final DateTime day;
+  final int servings;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'recipeId': recipeId,
+    'day': _iso(day),
+    'servings': servings,
+  };
+}
+
+class ShoppingItem {
+  const new({
+    required this.id,
+    required this.name,
+    required this.quantity,
+    required this.unit,
+    this.priceCents,
+    this.checked = false,
+  });
+
+  factory fromJson(Map<String, Object?> j) => ShoppingItem(
+    id: j['id']! as String,
+    name: j['name']! as String,
+    quantity: (j['quantity']! as num).toDouble(),
+    unit: j['unit']! as String,
+    priceCents: j['priceCents'] as int?,
+    checked: j['checked'] as bool? ?? false,
+  );
+
+  final String id;
+  final String name;
+  final double quantity;
+  final String unit;
+  final int? priceCents;
+  final bool checked;
+
+  ShoppingItem copyWith({
+    String? name,
+    double? quantity,
+    String? unit,
+    int? priceCents,
+    bool clearPrice = false,
+    bool? checked,
+  }) => ShoppingItem(
+    id: id,
+    name: name ?? this.name,
+    quantity: quantity ?? this.quantity,
+    unit: unit ?? this.unit,
+    priceCents: clearPrice ? null : (priceCents ?? this.priceCents),
+    checked: checked ?? this.checked,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'quantity': quantity,
+    'unit': unit,
+    'priceCents': priceCents,
+    'checked': checked,
+  };
+}
+
+class Purchase {
+  const new({
+    required this.id,
+    required this.date,
+    required this.totalCents,
+    required this.items,
+  });
+
+  factory fromJson(Map<String, Object?> j) => Purchase(
+    id: j['id']! as String,
+    date: _date(j['date']) ?? DateTime(2000),
+    totalCents: j['totalCents']! as int,
+    items: [for (final i in j['items']! as List<Object?>) i! as String],
+  );
+
+  final String id;
+  final DateTime date;
+  final int totalCents;
+  final List<String> items;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'date': _iso(date),
+    'totalCents': totalCents,
+    'items': items,
+  };
+}
+
+class MealLog {
+  const new({
+    required this.id,
+    required this.recipeId,
+    required this.date,
+    required this.portionsEaten,
+    required this.portionsLeft,
+  });
+
+  factory fromJson(Map<String, Object?> j) => MealLog(
+    id: j['id']! as String,
+    recipeId: j['recipeId']! as String,
+    date: _date(j['date']) ?? DateTime(2000),
+    portionsEaten: j['portionsEaten']! as int,
+    portionsLeft: j['portionsLeft']! as int,
+  );
+
+  final String id;
+  final String recipeId;
+  final DateTime date;
+  final int portionsEaten;
+  final int portionsLeft;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'recipeId': recipeId,
+    'date': _iso(date),
+    'portionsEaten': portionsEaten,
+    'portionsLeft': portionsLeft,
+  };
+}
+
+class Member {
+  const new({required this.id, required this.name, this.organizer = false});
+
+  factory fromJson(Map<String, Object?> j) => Member(
+    id: j['id']! as String,
+    name: j['name']! as String,
+    organizer: j['organizer'] as bool? ?? false,
+  );
+
+  final String id;
+  final String name;
+  final bool organizer;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'organizer': organizer,
+  };
+}
+
+class AlertSettings {
+  const new({
+    this.dateReminders = true,
+    this.daysBefore = 2,
+    this.hour = 18,
+    this.minute = 0,
+    this.showRecalls = true,
+  });
+
+  factory fromJson(Map<String, Object?> j) => AlertSettings(
+    dateReminders: j['dateReminders'] as bool? ?? true,
+    daysBefore: j['daysBefore'] as int? ?? 2,
+    hour: j['hour'] as int? ?? 18,
+    minute: j['minute'] as int? ?? 0,
+    showRecalls: j['showRecalls'] as bool? ?? true,
+  );
+
+  final bool dateReminders;
+  final int daysBefore;
+  final int hour;
+  final int minute;
+  final bool showRecalls;
+
+  Map<String, Object?> toJson() => {
+    'dateReminders': dateReminders,
+    'daysBefore': daysBefore,
+    'hour': hour,
+    'minute': minute,
+    'showRecalls': showRecalls,
+  };
+}
+
+/// L'état complet du foyer, tel que stocké localement.
+class Household {
+  const new({
+    this.lots = const [],
+    this.plan = const [],
+    this.shopping = const [],
+    this.purchases = const [],
+    this.meals = const [],
+    this.members = const [Member(id: 'moi', name: 'Moi', organizer: true)],
+    this.techniquesSeen = const {},
+    this.weeklyBudgetCents = 4000,
+    this.alerts = const AlertSettings(),
+    this.started = false,
+  });
+
+  factory fromJson(Map<String, Object?> j) {
+    List<T> list<T>(String key, T Function(Map<String, Object?>) f) => [
+      for (final e in (j[key] as List<Object?>? ?? const []))
+        f((e! as Map).cast<String, Object?>()),
+    ];
+    return Household(
+      lots: list('lots', Lot.fromJson),
+      plan: list('plan', PlannedMeal.fromJson),
+      shopping: list('shopping', ShoppingItem.fromJson),
+      purchases: list('purchases', Purchase.fromJson),
+      meals: list('meals', MealLog.fromJson),
+      members: list('members', Member.fromJson),
+      techniquesSeen: {
+        for (final t in (j['techniquesSeen'] as List<Object?>? ?? const []))
+          t! as String,
+      },
+      weeklyBudgetCents: j['weeklyBudgetCents'] as int? ?? 4000,
+      alerts: AlertSettings.fromJson(
+        (j['alerts'] as Map?)?.cast<String, Object?>() ?? const {},
+      ),
+      started: j['started'] as bool? ?? false,
+    );
+  }
+
+  final List<Lot> lots;
+  final List<PlannedMeal> plan;
+  final List<ShoppingItem> shopping;
+  final List<Purchase> purchases;
+  final List<MealLog> meals;
+  final List<Member> members;
+  final Set<String> techniquesSeen;
+  final int weeklyBudgetCents;
+  final AlertSettings alerts;
+  final bool started;
+
+  Household copyWith({
+    List<Lot>? lots,
+    List<PlannedMeal>? plan,
+    List<ShoppingItem>? shopping,
+    List<Purchase>? purchases,
+    List<MealLog>? meals,
+    List<Member>? members,
+    Set<String>? techniquesSeen,
+    int? weeklyBudgetCents,
+    AlertSettings? alerts,
+    bool? started,
+  }) => Household(
+    lots: lots ?? this.lots,
+    plan: plan ?? this.plan,
+    shopping: shopping ?? this.shopping,
+    purchases: purchases ?? this.purchases,
+    meals: meals ?? this.meals,
+    members: members ?? this.members,
+    techniquesSeen: techniquesSeen ?? this.techniquesSeen,
+    weeklyBudgetCents: weeklyBudgetCents ?? this.weeklyBudgetCents,
+    alerts: alerts ?? this.alerts,
+    started: started ?? this.started,
+  );
+
+  Map<String, Object?> toJson() => {
+    'lots': [for (final l in lots) l.toJson()],
+    'plan': [for (final p in plan) p.toJson()],
+    'shopping': [for (final s in shopping) s.toJson()],
+    'purchases': [for (final p in purchases) p.toJson()],
+    'meals': [for (final m in meals) m.toJson()],
+    'members': [for (final m in members) m.toJson()],
+    'techniquesSeen': techniquesSeen.toList(),
+    'weeklyBudgetCents': weeklyBudgetCents,
+    'alerts': alerts.toJson(),
+    'started': started,
+  };
+}

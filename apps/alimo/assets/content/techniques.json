@@ -1,0 +1,5 @@
+[
+  {"id":"couper-tomates","title":"Couper des tomates","image":"assets/images/tomatoes-white.jpg","steps":[{"title":"Rince les tomates","detail":"Retire le pédoncule."},{"title":"Stabilise la tomate","detail":"Pose la face coupée côté planche."},{"title":"Coupe les quartiers","detail":"Un couteau bien aiguisé, sans appuyer."}]},
+  {"id":"emincer-oignon","title":"Émincer un oignon","steps":[{"title":"Coupe-le en deux","detail":"De la tête à la racine, puis épluche."},{"title":"Garde la racine","detail":"Elle tient les couches ensemble."},{"title":"Tranche finement","detail":"Doigts repliés, la lame guidée par les phalanges."}]},
+  {"id":"battre-oeufs","title":"Battre des œufs","steps":[{"title":"Casse sur une surface plate","detail":"Moins d'éclats de coquille qu'au bord du bol."},{"title":"Fouette à la fourchette","detail":"Jusqu'à ce que blanc et jaune soient mêlés."},{"title":"Sale au dernier moment","detail":"Juste avant la cuisson."}]}
+]

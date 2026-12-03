@@ -1,0 +1,12 @@
+{
+  "name": "alimo",
+  "private": true,
+  "type": "module",
+  "description": "Alimo — outillage racine (base, politique Neon). L'API et le site ont leur propre package.",
+  "scripts": {
+    "db": "node db/scripts/alimo-db.mjs"
+  },
+  "devDependencies": {
+    "@neon/config": "^1.14.0"
+  }
+}

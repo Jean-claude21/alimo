@@ -1,0 +1,20 @@
+[
+  {"id":"pates-tomates","title":"Pâtes aux tomates","minutes":20,"servings":2,"kcal":410,"image":"assets/images/tomato-pasta-b.jpg",
+   "ingredients":[{"name":"Pâtes","quantity":160,"unit":"g"},{"name":"Tomates","quantity":2,"unit":"pièces"},{"name":"Huile d'olive","quantity":15,"unit":"mL"},{"name":"Basilic","quantity":1,"unit":"paquets","optional":true}],
+   "steps":[{"text":"Fais cuire les pâtes dans une grande casserole d'eau salée.","timer":10},{"text":"Coupe les tomates en quartiers.","technique":"couper-tomates"},{"text":"Fais revenir les tomates avec un filet d'huile.","timer":5},{"text":"Mélange les pâtes égouttées aux tomates, ajoute le basilic."}]},
+  {"id":"chakchouka","title":"Chakchouka","minutes":20,"servings":2,"kcal":380,"image":"assets/images/dinner-alt.jpg",
+   "ingredients":[{"name":"Œufs","quantity":4,"unit":"pièces"},{"name":"Tomates","quantity":3,"unit":"pièces"},{"name":"Poivron","quantity":1,"unit":"pièces"},{"name":"Oignon","quantity":1,"unit":"pièces"},{"name":"Huile d'olive","quantity":15,"unit":"mL"}],
+   "steps":[{"text":"Émince l'oignon et le poivron.","technique":"emincer-oignon"},{"text":"Fais-les revenir 5 minutes dans l'huile.","timer":5},{"text":"Ajoute les tomates coupées et laisse compoter.","timer":8,"technique":"couper-tomates"},{"text":"Creuse quatre puits, casse les œufs et couvre jusqu'à ce que les blancs prennent.","timer":5}]},
+  {"id":"omelette-herbes","title":"Omelette aux herbes","minutes":10,"servings":2,"kcal":290,"image":"assets/images/omelette-herbes.jpg",
+   "ingredients":[{"name":"Œufs","quantity":4,"unit":"pièces"},{"name":"Beurre","quantity":10,"unit":"g"},{"name":"Ciboulette","quantity":1,"unit":"paquets","optional":true}],
+   "steps":[{"text":"Bats les œufs avec une pincée de sel.","technique":"battre-oeufs"},{"text":"Fais fondre le beurre à feu moyen."},{"text":"Verse les œufs et ramène les bords vers le centre.","timer":3},{"text":"Ajoute les herbes, plie l'omelette et sers aussitôt."}]},
+  {"id":"riz-saute","title":"Riz sauté aux légumes","minutes":20,"servings":2,"kcal":450,"image":"assets/images/riz-saute-legumes.jpg",
+   "ingredients":[{"name":"Riz","quantity":150,"unit":"g"},{"name":"Œufs","quantity":2,"unit":"pièces"},{"name":"Carotte","quantity":1,"unit":"pièces"},{"name":"Petits pois","quantity":100,"unit":"g","optional":true},{"name":"Sauce soja","quantity":15,"unit":"mL","optional":true}],
+   "steps":[{"text":"Fais cuire le riz, ou utilise un reste de riz de la veille.","timer":12},{"text":"Coupe la carotte en petits dés."},{"text":"Fais sauter les légumes à feu vif.","timer":4},{"text":"Ajoute le riz, puis les œufs battus, et remue jusqu'à ce qu'ils prennent.","technique":"battre-oeufs"}]},
+  {"id":"soupe-legumes","title":"Soupe de légumes","minutes":35,"servings":4,"kcal":160,"image":"assets/images/soupe-legumes.jpg",
+   "ingredients":[{"name":"Carotte","quantity":3,"unit":"pièces"},{"name":"Pommes de terre","quantity":2,"unit":"pièces"},{"name":"Poireau","quantity":1,"unit":"pièces"},{"name":"Oignon","quantity":1,"unit":"pièces","optional":true}],
+   "steps":[{"text":"Épluche et coupe les légumes en morceaux.","technique":"emincer-oignon"},{"text":"Couvre d'eau, sale et porte à ébullition."},{"text":"Laisse cuire à petit feu.","timer":25},{"text":"Mixe, goûte et ajuste l'assaisonnement."}]},
+  {"id":"salade-lentilles","title":"Salade de lentilles","minutes":25,"servings":2,"kcal":360,"image":"assets/images/salade-lentilles.jpg",
+   "ingredients":[{"name":"Lentilles","quantity":150,"unit":"g"},{"name":"Tomates","quantity":2,"unit":"pièces"},{"name":"Oignon rouge","quantity":1,"unit":"pièces"},{"name":"Huile d'olive","quantity":20,"unit":"mL"},{"name":"Vinaigre","quantity":10,"unit":"mL","optional":true}],
+   "steps":[{"text":"Fais cuire les lentilles dans l'eau froide non salée portée à frémissement.","timer":20},{"text":"Coupe les tomates et émince l'oignon.","technique":"couper-tomates"},{"text":"Prépare la vinaigrette."},{"text":"Mélange les lentilles tièdes avec le reste."}]}
+]

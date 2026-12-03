@@ -1,0 +1,16 @@
+name: alimo_data
+description: "Données locales Drift, outbox de commandes, synchronisation par curseur, client de l'API."
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.5"
+
+dependencies:
+  alimo_core:
+  alimo_engine:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  shared_preferences: ^2.3.0

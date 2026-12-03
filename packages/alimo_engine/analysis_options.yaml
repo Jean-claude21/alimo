@@ -1,0 +1,12 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - "**/*.g.dart"
+
+linter:
+  rules:
+    public_member_api_docs: false
+    # Les textes de l’interface sont en français complet : pas de coupure à 80.
+    lines_longer_than_80_chars: false

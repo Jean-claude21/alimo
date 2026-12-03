@@ -1,0 +1,12 @@
+{
+  "rule": "confidence",
+  "description": "Confiance selon les jours depuis la dernière observation et la zone. today = 2026-12-03.",
+  "today": "2026-12-03",
+  "cases": [
+    { "name": "frigo vu hier", "lot": { "zone": "frigo", "lastSeen": "2026-12-02" }, "expect": "seen" },
+    { "name": "frigo vu il y a 4 jours", "lot": { "zone": "frigo", "lastSeen": "2026-11-29" }, "expect": "probable" },
+    { "name": "frigo vu il y a 6 jours", "lot": { "zone": "frigo", "lastSeen": "2026-11-27" }, "expect": "check" },
+    { "name": "placard vu il y a 20 jours", "lot": { "zone": "placard", "lastSeen": "2026-11-13" }, "expect": "probable" },
+    { "name": "congélateur vu il y a 70 jours", "lot": { "zone": "congelateur", "lastSeen": "2026-09-24" }, "expect": "check" }
+  ]
+}
