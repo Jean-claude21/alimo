@@ -10,6 +10,8 @@ export interface Product {
   allergens: string[];
   imageUrl: string | null;
   per100g: Record<string, number>;
+  nutriScore: string | null;
+  nova: number | null;
   source: string;
 }
 
@@ -34,7 +36,7 @@ export async function productByGtin(gtin: string, fetcher: typeof fetch = fetch)
   const hit = productCache.get(code);
   if (hit && Date.now() - hit.at < 24 * HOUR) return hit.value;
   const fields =
-    "product_name_fr,product_name,brands,quantity,ingredients_text_fr,ingredients_text,allergens_tags,image_front_url,nutriments";
+    "product_name_fr,product_name,brands,quantity,ingredients_text_fr,ingredients_text,allergens_tags,image_front_url,nutriments,nutriscore_grade,nova_group";
   const res = await fetcher(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=${fields}`, {
     headers: { "User-Agent": UA },
     signal: AbortSignal.timeout(10_000),
@@ -47,7 +49,7 @@ export async function productByGtin(gtin: string, fetcher: typeof fetch = fetch)
     const n = (p.nutriments ?? {}) as Record<string, unknown>;
     const s = (k: string) => (typeof p[k] === "string" ? (p[k] as string).trim() : "");
     const per100g: Record<string, number> = {};
-    for (const k of ["energy-kcal", "carbohydrates", "sugars", "proteins", "fat", "salt"]) {
+    for (const k of ["energy-kcal", "carbohydrates", "sugars", "fat", "saturated-fat", "proteins", "fiber", "salt"]) {
       const v = n[`${k}_100g`];
       if (typeof v === "number") per100g[k] = v;
     }
@@ -60,6 +62,8 @@ export async function productByGtin(gtin: string, fetcher: typeof fetch = fetch)
       allergens: ((p.allergens_tags as string[] | undefined) ?? []).map((a) => a.split(":").pop()!.replaceAll("-", " ")),
       imageUrl: typeof p.image_front_url === "string" ? p.image_front_url : null,
       per100g,
+      nutriScore: /^[a-e]$/.test(s("nutriscore_grade")) ? s("nutriscore_grade") : null,
+      nova: typeof p.nova_group === "number" && p.nova_group >= 1 && p.nova_group <= 4 ? p.nova_group : null,
       source: "Open Food Facts, licence ODbL",
     };
   }
