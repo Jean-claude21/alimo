@@ -3,6 +3,7 @@ import 'package:alimo/ui/forms.dart';
 import 'package:alimo_data/alimo_data.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 enum _Mode { create, signIn }
 
@@ -169,8 +170,108 @@ class _AccountViewState extends State<AccountView> {
             ),
           ],
         ),
+        const GroupTitle('Mes données'),
+        RowList(
+          children: [
+            AlimoRow(
+              leading: const RowMark(Icons.download_outlined),
+              title: 'Récupérer mes données',
+              subtitle: 'Tout ce qu’Alimo garde sur toi, en JSON',
+              onTap: () => _export(account),
+            ),
+            AlimoRow(
+              leading: const RowMark(Icons.delete_outline, peach: true),
+              tone: RowTone.alert,
+              title: 'Supprimer mon compte',
+              subtitle: 'Définitif : compte, foyer en ligne et ce téléphone',
+              onTap: () => _delete(account),
+            ),
+          ],
+        ),
       ],
     );
+  }
+
+  Future<void> _export(AccountService account) async {
+    String json;
+    try {
+      json = await account.exportData();
+    } on ApiError catch (e) {
+      if (mounted) toast(context, e.message);
+      return;
+    }
+    if (!mounted) return;
+    await showAlimoSheet<void>(
+      context,
+      title: 'Mes données',
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Ton compte, tes foyers, leur mémoire et l’historique de tes changements (${(json.length / 1024).ceil()} Ko). Copie-les pour les garder ou les transmettre.',
+            style: AlimoText.small,
+          ),
+          const SizedBox(height: 12),
+          PrimaryButton(
+            'Copier mes données',
+            icon: Icons.copy_outlined,
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: json));
+              if (context.mounted) {
+                Navigator.of(context).pop();
+                toast(context, 'Données copiées');
+              }
+            },
+          ),
+          const SizedBox(height: 6),
+          OutlineAction('Fermer', onPressed: () => Navigator.of(context).pop()),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _delete(AccountService account) async {
+    final confirm = TextEditingController();
+    final ok = await showAlimoSheet<bool>(
+      context,
+      title: 'Supprimer ton compte ?',
+      builder: (context, setState) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'C’est définitif. Ton compte et ton foyer en ligne sont supprimés ; si d’autres membres partagent ton foyer, ils le gardent sans toi. Ce téléphone est effacé aussi. Récupère d’abord tes données si tu veux les garder.',
+            style: AlimoText.small,
+          ),
+          const SizedBox(height: 10),
+          FieldLabel(
+            'Tape SUPPRIMER pour confirmer',
+            TextField(
+              controller: confirm,
+              autocorrect: false,
+              textCapitalization: TextCapitalization.characters,
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          sheetButtons(
+            context,
+            save: 'Supprimer définitivement',
+            onSave: confirm.text.trim().toUpperCase() == 'SUPPRIMER'
+                ? () => Navigator.of(context).pop(true)
+                : null,
+          ),
+        ],
+      ),
+    );
+    confirm.dispose();
+    if (ok != true || !mounted) return;
+    try {
+      await account.deleteAccount();
+      if (!mounted) return;
+      toast(context, 'Compte supprimé. Ce téléphone est effacé.');
+      Navigator.of(context).popUntil((r) => r.isFirst);
+    } on ApiError catch (e) {
+      if (mounted) toast(context, e.message);
+    }
   }
 
   Future<void> _signOut(AccountService account) async {

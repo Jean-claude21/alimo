@@ -10,6 +10,7 @@ import { aiRoutes, type AiConfig } from "./ai.js";
 import { authRoutes, requireUser, type AuthVariables } from "./auth.js";
 import { confidence, dateStatus, rankRecipes, type Lot, type Recipe } from "./engine/engine.js";
 import { householdRoutes } from "./household.js";
+import { privacyRoutes, type NeonAdmin } from "./privacy.js";
 import { productByGtin, RECALL_SOURCE, recalls } from "./sources/public.js";
 
 export interface Config {
@@ -27,6 +28,8 @@ export interface Config {
   fetcher?: typeof fetch;
   /** Fournisseur IA compatible OpenAI ; absent = IA coupée (503). */
   ai?: AiConfig;
+  /** API de gestion Neon (clé du projet) : suppression des comptes Neon Auth. */
+  neonAdmin?: NeonAdmin;
 }
 
 const lotSchema = z.object({
@@ -194,7 +197,9 @@ export function createApp(config: Config) {
   app.use("/v1/invitations/*", user);
   app.use("/v1/ai/*", user);
   app.route("/v1/ai", aiRoutes({ ...config.ai, fetcher: config.ai?.fetcher ?? config.fetcher }));
+  app.use("/v1/me/*", user);
   app.get("/v1/me", (c) => c.json(c.get("user")));
+  app.route("/v1/me", privacyRoutes(pool, { ...config.neonAdmin, fetcher: config.neonAdmin?.fetcher ?? config.fetcher }));
   app.route("/v1", householdRoutes(pool));
 
   // MCP (Streamable HTTP, sans état).

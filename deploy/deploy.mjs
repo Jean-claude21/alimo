@@ -122,6 +122,10 @@ const variables = {
   DATABASE_URL: kete.APP_DATABASE_URL,
   NEON_AUTH_URL: kete.NEON_AUTH_URL,
   NEON_AUTH_JWKS_URL: kete.NEON_AUTH_JWKS_URL,
+  // Suppression des comptes Neon Auth (RGPD, spec 023) : clé API Neon limitée au projet.
+  ...(kete.NEON_PROJECT_API_KEY
+    ? { NEON_API_KEY: kete.NEON_PROJECT_API_KEY, NEON_PROJECT_ID: kete.NEON_PROJECT_ID, NEON_BRANCH_ID: kete.NEON_BRANCH_ID }
+    : {}),
   // IA (facultative) : ALIMO_AI_API_KEY dans .admin.env. Par défaut Cloudflare Workers AI
   // (CLOUDFLARE_ACCOUNT_ID) ; ALIMO_AI_BASE_URL et ALIMO_AI_MODEL pour un autre fournisseur.
   ...(admin.ALIMO_AI_API_KEY
