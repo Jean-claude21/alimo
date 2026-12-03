@@ -1,0 +1,1172 @@
+{
+ "version": "2026-12-03",
+ "status": "v1 : durées indicatives choisies au plus prudent, relecture par un référent sécurité des aliments à faire avant la bêta (spec 006).",
+ "notice": "Repères indicatifs. L'emballage et les consignes du fabricant font foi. Une estimation n'est jamais une garantie.",
+ "sources": {
+  "anses-frigo": {
+   "title": "Anses · Hygiène des aliments dans le réfrigérateur",
+   "url": "https://www.anses.fr/fr/content/comment-garantir-lhygiene-des-aliments-dans-son-refrigerateur"
+  },
+  "maa-froid": {
+   "title": "Ministère de l'Agriculture · La chaîne du froid",
+   "url": "https://agriculture.gouv.fr/securite-sanitaire-des-aliments-tout-sur-la-chaine-du-froid"
+  },
+  "sp-dates": {
+   "title": "Service-public.fr · DLC et DDM",
+   "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10990"
+  },
+  "foodkeeper": {
+   "title": "USDA FoodKeeper (recoupement des durées, la plus prudente retenue)",
+   "url": "https://www.foodsafety.gov/keep-food-safe/foodkeeper-app"
+  }
+ },
+ "categories": [
+  {
+   "id": "viande-hachee",
+   "label": "Viande hachée",
+   "words": [
+    "viande hachée",
+    "steak haché",
+    "haché",
+    "boulette",
+    "chair à saucisse",
+    "merguez",
+    "saucisse fraîche",
+    "chipolata"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": 1,
+    "congelateur": 90
+   },
+   "opened": 1,
+   "thawed": 1,
+   "freeze": true,
+   "tips": {
+    "where": "Frigo, sur l'étagère la plus froide (0 à 4 °C), en bas.",
+    "how": "Dans son emballage, posée sur une assiette : rien ne doit couler sur le reste.",
+    "opened": "Entamée : à cuire le jour même ou le lendemain.",
+    "freeze": "Congèle-la le jour de l'achat, à plat, en portions.",
+    "thaw": "Décongèle au frigo, jamais à température ambiante, et cuis-la bien à cœur.",
+    "why": "Le hachage répand les bactéries dans toute la viande : c'est le produit le plus fragile du frigo."
+   },
+   "sources": [
+    "anses-frigo",
+    "maa-froid",
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "volaille",
+   "label": "Volaille crue",
+   "words": [
+    "poulet",
+    "dinde",
+    "canard",
+    "volaille",
+    "pintade",
+    "escalope de poulet",
+    "cuisse",
+    "aiguillette"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": 2,
+    "congelateur": 180
+   },
+   "opened": 1,
+   "thawed": 1,
+   "freeze": true,
+   "tips": {
+    "where": "Frigo, étagère la plus froide, en bas.",
+    "how": "Dans une boîte fermée, séparée des aliments prêts à manger.",
+    "opened": "Barquette ouverte : à cuire sous 24 h.",
+    "freeze": "Congèle en portions, dans un sac dont tu chasses l'air.",
+    "thaw": "Au frigo, dans un plat. Lave tes mains et la planche après.",
+    "why": "Le cru séparé du cuit évite les contaminations croisées."
+   },
+   "sources": [
+    "anses-frigo",
+    "maa-froid",
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "viande-crue",
+   "label": "Viande crue en morceaux",
+   "words": [
+    "bœuf",
+    "veau",
+    "porc",
+    "agneau",
+    "côte",
+    "rôti",
+    "steak",
+    "entrecôte",
+    "filet mignon",
+    "bavette",
+    "gigot",
+    "viande"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": 3,
+    "congelateur": 180
+   },
+   "opened": 2,
+   "thawed": 2,
+   "freeze": true,
+   "tips": {
+    "where": "Frigo, étagère la plus froide, en bas.",
+    "how": "Dans son emballage ou une boîte fermée, posée sur une assiette.",
+    "opened": "Entamée : à cuire sous 2 jours.",
+    "freeze": "Congèle en portions, emballées serré, avec la date.",
+    "thaw": "Au frigo, la veille. Ne recongèle pas une viande décongelée crue.",
+    "why": "En bas, rien ne goutte sur le reste."
+   },
+   "sources": [
+    "anses-frigo",
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "poisson",
+   "label": "Poisson et fruits de mer frais",
+   "words": [
+    "poisson",
+    "saumon",
+    "cabillaud",
+    "thon frais",
+    "colin",
+    "merlu",
+    "truite",
+    "dorade",
+    "crevette",
+    "moule",
+    "fruits de mer",
+    "lieu"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": 1,
+    "congelateur": 90
+   },
+   "opened": 1,
+   "thawed": 1,
+   "freeze": true,
+   "tips": {
+    "where": "Frigo, étagère la plus froide.",
+    "how": "Dans une boîte fermée, à l'écart du reste.",
+    "opened": "À cuisiner le jour même ou le lendemain.",
+    "freeze": "Congèle-le très frais, bien emballé.",
+    "thaw": "Au frigo, dans une passoire posée sur un bol.",
+    "why": "Le poisson frais s'altère en un à deux jours, même au froid."
+   },
+   "sources": [
+    "anses-frigo",
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "charcuterie",
+   "label": "Charcuterie tranchée, traiteur",
+   "words": [
+    "jambon",
+    "blanc de poulet",
+    "lardon",
+    "bacon",
+    "pâté",
+    "terrine",
+    "rillettes",
+    "chorizo",
+    "rosette",
+    "knack",
+    "saucisse de strasbourg",
+    "surimi",
+    "saumon fumé"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": 3,
+    "congelateur": 60
+   },
+   "opened": 2,
+   "thawed": 1,
+   "freeze": true,
+   "tips": {
+    "where": "Frigo, étagère du milieu.",
+    "how": "Referme l'emballage ou passe dans une boîte fermée.",
+    "opened": "Ouvert : sous 48 h, sauf autre consigne sur l'emballage.",
+    "freeze": "Possible en portions ; la texture change un peu.",
+    "thaw": "Au frigo, et consomme dans la journée.",
+    "why": "Une fois ouvert, l'emballage ne protège plus : le délai raccourcit."
+   },
+   "sources": [
+    "anses-frigo",
+    "sp-dates"
+   ]
+  },
+  {
+   "id": "oeufs",
+   "label": "Œufs",
+   "words": [
+    "œuf"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": 28,
+    "placard": 14
+   },
+   "opened": 1,
+   "freeze": false,
+   "tips": {
+    "where": "Frigo, sur une étagère (pas dans la porte), ou dans un endroit frais.",
+    "how": "Dans leur boîte, sans les laver.",
+    "opened": "Œuf cassé ou battu : à utiliser dans la journée.",
+    "freeze": "Ne congèle pas les œufs dans leur coquille.",
+    "why": "La porte du frigo subit des écarts de température à chaque ouverture."
+   },
+   "sources": [
+    "anses-frigo",
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "lait",
+   "label": "Lait et boissons lactées",
+   "words": [
+    "lait",
+    "lait demi-écrémé",
+    "lait entier",
+    "lait écrémé",
+    "lait de coco",
+    "boisson végétale",
+    "lait d'avoine",
+    "lait de soja",
+    "lait d'amande"
+   ],
+   "zone": "frigo",
+   "days": {},
+   "opened": 3,
+   "freeze": false,
+   "tips": {
+    "where": "Lait frais : frigo. Lait UHT fermé : placard possible. Ouvert : toujours au frigo.",
+    "how": "Rebouche bien la bouteille.",
+    "opened": "Ouvert : sous 3 jours au frigo, sauf autre consigne.",
+    "why": "Le lait UHT se garde fermé à température ambiante ; une fois ouvert, il devient périssable."
+   },
+   "sources": [
+    "sp-dates",
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "yaourt",
+   "label": "Yaourts et desserts lactés",
+   "words": [
+    "yaourt",
+    "yogourt",
+    "skyr",
+    "petit suisse",
+    "fromage blanc",
+    "crème dessert",
+    "flan",
+    "mousse au chocolat"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": null
+   },
+   "opened": 1,
+   "freeze": false,
+   "tips": {
+    "where": "Frigo, étagère du haut ou du milieu.",
+    "how": "Dans leur pot fermé.",
+    "opened": "Pot entamé : dans la journée. Grand pot de fromage blanc : sous 3 jours.",
+    "why": "Les yaourts portent une DLC : c'est elle qui compte."
+   },
+   "sources": [
+    "sp-dates"
+   ]
+  },
+  {
+   "id": "creme",
+   "label": "Crème fraîche",
+   "words": [
+    "crème fraîche",
+    "crème liquide",
+    "crème épaisse",
+    "crème"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": null
+   },
+   "opened": 3,
+   "freeze": false,
+   "tips": {
+    "where": "Frigo, étagère du milieu.",
+    "how": "Referme le pot, prends-la avec une cuillère propre.",
+    "opened": "Ouverte : sous 3 jours, sauf autre consigne.",
+    "why": "Une cuillère propre évite d'ensemencer le pot."
+   },
+   "sources": [
+    "anses-frigo",
+    "sp-dates"
+   ]
+  },
+  {
+   "id": "pate-tarte",
+   "label": "Pâte à tarte, pâte fraîche",
+   "words": [
+    "pâte feuilletée",
+    "pâte brisée",
+    "pâte sablée",
+    "pâte à pizza",
+    "pâte à tarte",
+    "pâte à crêpes"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": null,
+    "congelateur": 60
+   },
+   "opened": 1,
+   "thawed": 1,
+   "freeze": true,
+   "tips": {
+    "where": "Frigo, étagère du milieu.",
+    "how": "Dans son emballage fermé.",
+    "opened": "Déroulée ou entamée : à cuire dans la journée.",
+    "freeze": "Se congèle dans son emballage.",
+    "thaw": "Au frigo quelques heures avant de l'utiliser.",
+    "why": "Ces pâtes portent une DLC : c'est elle qui compte."
+   },
+   "sources": [
+    "sp-dates"
+   ]
+  },
+  {
+   "id": "fromage-frais",
+   "label": "Fromage frais ou à pâte molle",
+   "words": [
+    "mozzarella",
+    "ricotta",
+    "feta",
+    "chèvre frais",
+    "camembert",
+    "brie",
+    "coulommiers",
+    "fromage frais",
+    "burrata",
+    "mascarpone",
+    "saint-marcellin",
+    "carre frais"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": null
+   },
+   "opened": 3,
+   "freeze": false,
+   "tips": {
+    "where": "Frigo, bac du bas ou étagère du milieu.",
+    "how": "Dans son emballage ou une boîte, à l'écart des aliments crus.",
+    "opened": "Ouvert : sous 3 jours (mozzarella dans son eau).",
+    "why": "Les fromages frais sont fragiles une fois ouverts."
+   },
+   "sources": [
+    "anses-frigo"
+   ]
+  },
+  {
+   "id": "fromage-dur",
+   "label": "Fromage à pâte dure",
+   "words": [
+    "fromage",
+    "comté",
+    "emmental",
+    "gruyère",
+    "parmesan",
+    "cheddar",
+    "mimolette",
+    "beaufort",
+    "tomme",
+    "raclette",
+    "fromage râpé",
+    "gouda"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": 21,
+    "congelateur": 90
+   },
+   "opened": 14,
+   "thawed": 2,
+   "freeze": true,
+   "tips": {
+    "where": "Frigo, bac du bas, le moins froid.",
+    "how": "Dans un papier ou une boîte qui laisse un peu respirer.",
+    "opened": "Entamé : 2 semaines environ. Ôte une moisissure seulement sur un fromage dur, largement.",
+    "freeze": "Râpé, il se congèle très bien.",
+    "thaw": "Utilise-le directement en cuisson.",
+    "why": "Le froid trop vif durcit le fromage et éteint son goût."
+   },
+   "sources": [
+    "anses-frigo",
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "beurre",
+   "label": "Beurre et margarine",
+   "words": [
+    "beurre",
+    "margarine"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": 60,
+    "congelateur": 180
+   },
+   "opened": 30,
+   "thawed": 30,
+   "freeze": true,
+   "tips": {
+    "where": "Frigo, dans la porte ou une étagère.",
+    "how": "Dans son papier ou un beurrier fermé : il prend les odeurs.",
+    "opened": "Entamé : environ un mois au frigo.",
+    "freeze": "Se congèle dans son emballage.",
+    "why": "Le beurre absorbe les odeurs du frigo."
+   },
+   "sources": [
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "pain",
+   "label": "Pain de boulangerie",
+   "words": [
+    "pain",
+    "baguette",
+    "pain de campagne",
+    "pain complet",
+    "boule",
+    "ficelle",
+    "tradition",
+    "pain aux céréales",
+    "brioche",
+    "viennoiserie",
+    "croissant"
+   ],
+   "zone": "placard",
+   "days": {
+    "placard": 2,
+    "congelateur": 60
+   },
+   "freeze": true,
+   "thawed": 1,
+   "states": [
+    {
+     "id": "baguette",
+     "label": "Baguette",
+     "days": {
+      "placard": 1
+     }
+    },
+    {
+     "id": "entier",
+     "label": "Pain entier",
+     "days": {
+      "placard": 3
+     }
+    },
+    {
+     "id": "tranche",
+     "label": "Tranché",
+     "days": {
+      "placard": 2
+     }
+    }
+   ],
+   "tips": {
+    "where": "À température ambiante, dans un sac en tissu ou une boîte à pain. Pas au frigo.",
+    "how": "Coupe en tranches avant de congeler ce que tu ne mangeras pas.",
+    "freeze": "Tranché, dans un sac fermé : tu sors juste ce qu'il faut.",
+    "thaw": "Directement au grille-pain ou quelques minutes au four.",
+    "why": "Le frigo fait rassir le pain plus vite."
+   },
+   "sources": [
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "pain-mie",
+   "label": "Pain de mie, pain emballé",
+   "words": [
+    "pain de mie",
+    "pain burger",
+    "pain hamburger",
+    "pain hot dog",
+    "tortilla",
+    "wrap",
+    "pain pita"
+   ],
+   "zone": "placard",
+   "days": {
+    "placard": null,
+    "congelateur": 90
+   },
+   "opened": 5,
+   "freeze": true,
+   "thawed": 2,
+   "tips": {
+    "where": "Placard, à l'abri de la chaleur.",
+    "how": "Referme bien le sachet.",
+    "opened": "Ouvert : environ 5 jours, surveille les moisissures.",
+    "freeze": "Se congèle dans son sachet.",
+    "why": "Le sachet fermé ralentit le dessèchement."
+   },
+   "sources": [
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "banane",
+   "label": "Banane",
+   "words": [
+    "banane"
+   ],
+   "zone": "placard",
+   "days": {
+    "placard": 4,
+    "congelateur": 60
+   },
+   "opened": 1,
+   "freeze": true,
+   "states": [
+    {
+     "id": "vert",
+     "label": "Encore verte",
+     "days": {
+      "placard": 6
+     }
+    },
+    {
+     "id": "jaune",
+     "label": "Jaune",
+     "days": {
+      "placard": 3
+     }
+    },
+    {
+     "id": "tachetee",
+     "label": "Tachetée",
+     "days": {
+      "placard": 1
+     }
+    }
+   ],
+   "tips": {
+    "where": "À température ambiante, suspendue ou dans un panier, loin des autres fruits.",
+    "how": "Sépare-la des pommes et des avocats si tu veux qu'ils mûrissent moins vite.",
+    "opened": "Coupée : dans la journée.",
+    "freeze": "Trop mûre ? Épluche, coupe en rondelles et congèle pour un smoothie ou un gâteau.",
+    "why": "Le froid noircit la peau des bananes."
+   },
+   "sources": [
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "avocat",
+   "label": "Avocat",
+   "words": [
+    "avocat"
+   ],
+   "zone": "placard",
+   "days": {
+    "placard": 4,
+    "frigo": 3
+   },
+   "opened": 1,
+   "freeze": false,
+   "states": [
+    {
+     "id": "ferme",
+     "label": "Encore ferme",
+     "days": {
+      "placard": 4,
+      "frigo": 7
+     }
+    },
+    {
+     "id": "mur",
+     "label": "Mûr",
+     "days": {
+      "placard": 1,
+      "frigo": 3
+     }
+    }
+   ],
+   "tips": {
+    "where": "Ferme : à température ambiante pour mûrir. Mûr : au frigo.",
+    "how": "Pour accélérer, mets-le dans un sac avec une banane.",
+    "opened": "Entamé : garde le noyau, un filet de citron, film au contact, frigo, 1 jour.",
+    "why": "Le froid arrête la maturation : n'y mets un avocat que lorsqu'il est mûr."
+   },
+   "sources": [
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "tomate",
+   "label": "Tomate",
+   "words": [
+    "tomate",
+    "tomate cerise",
+    "tomate en grappe"
+   ],
+   "zone": "placard",
+   "days": {
+    "placard": 5,
+    "frigo": 7
+   },
+   "opened": 2,
+   "freeze": true,
+   "states": [
+    {
+     "id": "ferme",
+     "label": "Ferme",
+     "days": {
+      "placard": 5
+     }
+    },
+    {
+     "id": "mure",
+     "label": "Bien mûre",
+     "days": {
+      "placard": 2,
+      "frigo": 3
+     }
+    }
+   ],
+   "tips": {
+    "where": "À température ambiante, à l'abri du soleil. Au frigo seulement si elle est très mûre.",
+    "how": "Pédoncule vers le bas, sans les entasser.",
+    "opened": "Coupée : au frigo, dans une boîte, 2 jours.",
+    "freeze": "Pour les sauces : congèle-les entières, la peau partira toute seule.",
+    "why": "Le froid fait perdre son goût à la tomate."
+   },
+   "sources": [
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "fruits-ambiants",
+   "label": "Pommes, poires, agrumes",
+   "words": [
+    "pomme",
+    "poire",
+    "orange",
+    "clémentine",
+    "mandarine",
+    "citron",
+    "pamplemousse",
+    "kiwi",
+    "mangue",
+    "ananas",
+    "pêche",
+    "nectarine",
+    "abricot",
+    "prune",
+    "melon",
+    "pastèque",
+    "raisin"
+   ],
+   "zone": "placard",
+   "days": {
+    "placard": 7,
+    "frigo": 14
+   },
+   "opened": 2,
+   "freeze": false,
+   "tips": {
+    "where": "Dans une corbeille à température ambiante pour quelques jours, au bac à légumes pour plus longtemps.",
+    "how": "Sans les entasser ; écarte celui qui s'abîme.",
+    "opened": "Coupé : au frigo, dans une boîte, 2 jours.",
+    "why": "Un fruit abîmé fait mûrir et pourrir ses voisins."
+   },
+   "sources": [
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "fruits-rouges",
+   "label": "Fruits rouges",
+   "words": [
+    "fraise",
+    "framboise",
+    "myrtille",
+    "mûre",
+    "groseille",
+    "cerise",
+    "fruits rouges"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": 2,
+    "congelateur": 180
+   },
+   "freeze": true,
+   "thawed": 1,
+   "tips": {
+    "where": "Frigo, bac à légumes, dans leur barquette.",
+    "how": "Ne les lave qu'au moment de les manger.",
+    "freeze": "Étalés sur un plateau puis en sachet : ils ne collent pas.",
+    "thaw": "Directement dans un yaourt, un smoothie ou une compote.",
+    "why": "L'humidité les fait moisir en un jour."
+   },
+   "sources": [
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "salade",
+   "label": "Salade, herbes fraîches",
+   "words": [
+    "salade",
+    "laitue",
+    "mâche",
+    "roquette",
+    "épinard frais",
+    "jeunes pousses",
+    "mesclun",
+    "basilic",
+    "persil",
+    "coriandre",
+    "ciboulette",
+    "menthe",
+    "aneth"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": 4
+   },
+   "opened": 2,
+   "freeze": false,
+   "tips": {
+    "where": "Frigo, bac à légumes.",
+    "how": "Dans un torchon humide ou une boîte avec du papier absorbant. Les herbes, tiges dans un verre d'eau.",
+    "opened": "Sachet ouvert : 2 jours.",
+    "why": "Les feuilles fanent vite si elles sèchent ou baignent dans l'eau."
+   },
+   "sources": [
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "legumes-frigo",
+   "label": "Légumes frais",
+   "words": [
+    "courgette",
+    "poivron",
+    "brocoli",
+    "chou-fleur",
+    "chou",
+    "haricot vert",
+    "aubergine",
+    "concombre",
+    "champignon",
+    "poireau",
+    "céleri",
+    "asperge",
+    "petit pois frais",
+    "radis",
+    "fenouil",
+    "artichaut",
+    "légume",
+    "carotte",
+    "betterave",
+    "navet",
+    "panais",
+    "patate douce"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": 5,
+    "placard": 3,
+    "congelateur": 180
+   },
+   "opened": 3,
+   "freeze": true,
+   "thawed": 1,
+   "tips": {
+    "where": "Frigo, bac à légumes.",
+    "how": "Non lavés, dans un sac en papier ou une boîte.",
+    "opened": "Coupés : boîte fermée, 3 jours.",
+    "freeze": "Blanchis-les 2 à 3 minutes avant de congeler.",
+    "thaw": "Cuis-les directement, sans décongeler.",
+    "why": "Laver avant de ranger accélère la pourriture."
+   },
+   "sources": [
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "tubercules",
+   "label": "Pommes de terre, oignons, ail",
+   "words": [
+    "pomme de terre",
+    "patate",
+    "oignon",
+    "ail",
+    "échalote",
+    "potiron",
+    "courge",
+    "butternut"
+   ],
+   "zone": "placard",
+   "days": {
+    "placard": 21
+   },
+   "opened": 3,
+   "freeze": false,
+   "tips": {
+    "where": "Au sec, au frais et dans le noir. Pas au frigo.",
+    "how": "Pommes de terre et oignons séparés.",
+    "opened": "Oignon ou courge coupés : au frigo, dans une boîte, 3 jours.",
+    "why": "À la lumière, les pommes de terre verdissent ; près des oignons, elles germent."
+   },
+   "sources": [
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "reste",
+   "label": "Plat maison, restes",
+   "words": [
+    "reste",
+    "restes",
+    "plat maison",
+    "soupe",
+    "sauce maison",
+    "gratin",
+    "lasagne",
+    "curry",
+    "ragout",
+    "purée",
+    "chili",
+    "tajine",
+    "mafé",
+    "yassa",
+    "poulet rôti",
+    "quiche",
+    "pizza"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": 3,
+    "congelateur": 90,
+    "placard": null
+   },
+   "thawed": 1,
+   "freeze": true,
+   "tips": {
+    "where": "Frigo, étagère du haut, dans une boîte fermée.",
+    "how": "Laisse tiédir au plus 2 h, puis au frigo. Note la date sur la boîte.",
+    "freeze": "En portions individuelles, pour ne sortir que ce qu'il faut.",
+    "thaw": "Au frigo ou directement au micro-ondes, et réchauffe bien à cœur.",
+    "why": "Un plat qui reste longtemps tiède laisse les bactéries se multiplier."
+   },
+   "sources": [
+    "anses-frigo",
+    "maa-froid"
+   ]
+  },
+  {
+   "id": "feculent-cuit",
+   "label": "Riz et pâtes cuits",
+   "words": [
+    "riz cuit",
+    "pâtes cuites",
+    "semoule cuite",
+    "quinoa cuit",
+    "pâtes fraîches",
+    "gnocchi",
+    "ravioli"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": 2,
+    "congelateur": 60
+   },
+   "opened": 2,
+   "thawed": 1,
+   "freeze": true,
+   "tips": {
+    "where": "Frigo, boîte fermée.",
+    "how": "Refroidis-les vite après cuisson, puis frigo.",
+    "opened": "Paquet de pâtes fraîches ouvert : 2 jours.",
+    "freeze": "En portions, à plat.",
+    "thaw": "Réchauffe bien, une seule fois.",
+    "why": "Le riz cuit laissé tiède peut développer une toxine que la cuisson ne détruit pas."
+   },
+   "sources": [
+    "anses-frigo"
+   ]
+  },
+  {
+   "id": "epicerie-seche",
+   "label": "Pâtes, riz, céréales, légumineuses",
+   "words": [
+    "pâtes",
+    "spaghetti",
+    "penne",
+    "riz",
+    "semoule",
+    "quinoa",
+    "lentilles",
+    "pois chiches",
+    "haricots secs",
+    "farine",
+    "sucre",
+    "céréales",
+    "flocons d'avoine",
+    "muesli",
+    "couscous",
+    "fonio",
+    "attiéké",
+    "gari",
+    "manioc",
+    "polenta",
+    "biscuit",
+    "café",
+    "thé",
+    "chocolat"
+   ],
+   "zone": "placard",
+   "days": {
+    "placard": 365
+   },
+   "opened": 90,
+   "freeze": false,
+   "tips": {
+    "where": "Placard, au sec, loin de la cuisinière.",
+    "how": "Une fois ouvert, dans un bocal fermé : ni humidité, ni insectes.",
+    "opened": "Ouvert : plusieurs mois en bocal fermé. Jette si tu vois des insectes ou une odeur de rance.",
+    "why": "Ces produits portent une DDM : passée, ils restent souvent bons, mais perdent en qualité."
+   },
+   "sources": [
+    "sp-dates"
+   ]
+  },
+  {
+   "id": "conserve",
+   "label": "Conserves",
+   "words": [
+    "conserve",
+    "boîte de",
+    "thon",
+    "sardines",
+    "maïs",
+    "petits pois",
+    "haricots rouges",
+    "tomates pelées",
+    "concentré de tomate",
+    "pulpe de tomate",
+    "maquereau",
+    "olive"
+   ],
+   "zone": "placard",
+   "days": {
+    "placard": 365
+   },
+   "opened": 3,
+   "freeze": false,
+   "tips": {
+    "where": "Fermée : placard. Ouverte : frigo.",
+    "how": "Ouverte, transvase dans une boîte en verre ou en plastique : pas dans la boîte en métal.",
+    "opened": "Ouverte : 3 jours au frigo.",
+    "why": "Une boîte bombée, rouillée ou qui fuit se jette sans l'ouvrir."
+   },
+   "sources": [
+    "sp-dates",
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "sauce-condiment",
+   "label": "Sauces et condiments",
+   "words": [
+    "ketchup",
+    "moutarde",
+    "mayonnaise",
+    "sauce",
+    "pesto",
+    "vinaigrette",
+    "harissa",
+    "sauce soja",
+    "piment",
+    "pâte d'arachide",
+    "beurre de cacahuète",
+    "tahini"
+   ],
+   "zone": "placard",
+   "days": {
+    "placard": 180
+   },
+   "opened": 30,
+   "freeze": false,
+   "tips": {
+    "where": "Fermés : placard. Ouverts : frigo, sauf indication contraire sur le pot.",
+    "how": "Cuillère propre, couvercle bien refermé.",
+    "opened": "Ouvert : environ un mois au frigo ; le pesto frais, 5 jours.",
+    "why": "Lis la mention « après ouverture » sur l'étiquette : elle fait foi."
+   },
+   "sources": [
+    "sp-dates",
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "confiture",
+   "label": "Confiture, miel, pâte à tartiner",
+   "words": [
+    "confiture",
+    "miel",
+    "pâte à tartiner",
+    "nutella",
+    "compote",
+    "sirop"
+   ],
+   "zone": "placard",
+   "days": {
+    "placard": 365
+   },
+   "opened": 21,
+   "freeze": false,
+   "tips": {
+    "where": "Fermé : placard. Confiture et compote ouvertes : frigo. Miel et pâte à tartiner : placard.",
+    "how": "Cuillère propre à chaque fois.",
+    "opened": "Confiture ouverte : 3 semaines au frigo ; compote : 3 jours.",
+    "why": "Le miel ne s'abîme presque jamais ; la confiture peu sucrée, si."
+   },
+   "sources": [
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "jus",
+   "label": "Jus et boissons",
+   "words": [
+    "jus",
+    "jus d'orange",
+    "smoothie",
+    "soda",
+    "limonade",
+    "bissap",
+    "gingembre"
+   ],
+   "zone": "placard",
+   "days": {},
+   "opened": 3,
+   "freeze": false,
+   "tips": {
+    "where": "Jus frais : frigo. Jus longue conservation fermé : placard. Ouvert : frigo.",
+    "how": "Bouchon bien fermé.",
+    "opened": "Jus ouvert : 3 jours au frigo.",
+    "why": "Un jus ouvert fermente vite à température ambiante."
+   },
+   "sources": [
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "huile",
+   "label": "Huiles et vinaigres",
+   "words": [
+    "huile",
+    "huile d'olive",
+    "vinaigre",
+    "huile de palme"
+   ],
+   "zone": "placard",
+   "days": {
+    "placard": 365
+   },
+   "opened": 180,
+   "freeze": false,
+   "tips": {
+    "where": "Placard, à l'abri de la lumière et de la chaleur.",
+    "how": "Bouteille bien fermée, loin de la cuisinière.",
+    "opened": "Ouverte : quelques mois. Une odeur de rance dit qu'il est temps.",
+    "why": "La lumière et la chaleur font rancir l'huile."
+   },
+   "sources": [
+    "foodkeeper"
+   ]
+  },
+  {
+   "id": "surgele",
+   "label": "Surgelés",
+   "words": [
+    "surgelé",
+    "surgelée",
+    "surgelés",
+    "glace",
+    "frites surgelées",
+    "légumes surgelés",
+    "poisson pané",
+    "pizza surgelée",
+    "petits pois surgelés"
+   ],
+   "zone": "congelateur",
+   "days": {
+    "congelateur": 180
+   },
+   "opened": 30,
+   "thawed": 1,
+   "freeze": true,
+   "tips": {
+    "where": "Congélateur (−18 °C), dès le retour des courses.",
+    "how": "Referme bien le sachet entamé, avec une pince.",
+    "opened": "Sachet entamé : bien refermé, plusieurs semaines.",
+    "thaw": "Cuis sans décongeler quand l'emballage l'indique. Décongelé : sous 24 h, au frigo.",
+    "why": "Un produit décongelé ne se recongèle pas tel quel : cuis-le d'abord."
+   },
+   "sources": [
+    "maa-froid",
+    "sp-dates"
+   ]
+  },
+  {
+   "id": "tofu",
+   "label": "Tofu, houmous, tartinables",
+   "words": [
+    "tofu",
+    "houmous",
+    "hummus",
+    "tzatziki",
+    "guacamole",
+    "tapenade",
+    "caviar d'aubergine"
+   ],
+   "zone": "frigo",
+   "days": {
+    "frigo": null
+   },
+   "opened": 3,
+   "freeze": false,
+   "tips": {
+    "where": "Frigo.",
+    "how": "Tofu entamé : dans une boîte, couvert d'eau changée chaque jour.",
+    "opened": "Ouvert : 3 jours.",
+    "why": "Ces produits portent une DLC : une fois ouverts, ils s'abîment vite."
+   },
+   "sources": [
+    "foodkeeper"
+   ]
+  }
+ ]
+}

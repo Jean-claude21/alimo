@@ -30,3 +30,5 @@ Thumbs.db
 
 # FVM Version Cache
 .fvm/
+# Captures de vérification visuelle (test/shots_test.dart)
+apps/alimo/test/shots/

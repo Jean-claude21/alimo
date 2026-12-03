@@ -2,6 +2,7 @@ import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/alerts.dart';
 import 'package:alimo/ui/capture.dart';
+import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo_capture/alimo_capture.dart';
 import 'package:alimo_core/alimo_core.dart';
@@ -11,6 +12,7 @@ import 'package:alimo_engine/alimo_engine.dart';
 import 'package:flutter/material.dart';
 
 final ValueNotifier<Zone> _zone = ValueNotifier(Zone.frigo);
+final ValueNotifier<String> _spot = ValueNotifier('');
 
 Widget confidenceDot(Confidence c) => Container(
   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
@@ -36,21 +38,30 @@ class KitchenView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
-    return ValueListenableBuilder<Zone>(
-      valueListenable: _zone,
-      builder: (context, zone, _) {
-        final lots = scope.state.lots.where((l) => l.zone == zone).toList()
-          ..sort((a, b) {
-            final c = confidence(
-              b,
-              scope.now,
-            ).index.compareTo(confidence(a, scope.now).index);
-            if (c != 0) return c;
-            final ea = effectiveExpiry(a);
-            final eb = effectiveExpiry(b);
-            if (ea == null || eb == null) return ea == null ? 1 : -1;
-            return ea.compareTo(eb);
-          });
+    return ListenableBuilder(
+      listenable: Listenable.merge([_zone, _spot]),
+      builder: (context, _) {
+        final zone = _zone.value;
+        final inZone = scope.state.lots.where((l) => l.zone == zone).toList();
+        // Filtre par emplacement précis, dès que la zone en a plusieurs.
+        final spots = {
+          for (final l in inZone)
+            if (l.spot.isNotEmpty) l.spot,
+        }.toList()..sort();
+        final spot = spots.contains(_spot.value) ? _spot.value : '';
+        final lots =
+            inZone.where((l) => spot.isEmpty || l.spot == spot).toList()
+              ..sort((a, b) {
+                final c = confidence(
+                  b,
+                  scope.now,
+                ).index.compareTo(confidence(a, scope.now).index);
+                if (c != 0) return c;
+                final ea = effectiveExpiry(a);
+                final eb = effectiveExpiry(b);
+                if (ea == null || eb == null) return ea == null ? 1 : -1;
+                return ea.compareTo(eb);
+              });
         final toCheck = lots
             .where((l) => confidence(l, scope.now) == Confidence.check)
             .length;
@@ -81,8 +92,19 @@ class KitchenView extends StatelessWidget {
               values: Zone.values,
               selected: zone,
               label: (z) => z.label,
-              onChanged: (z) => _zone.value = z,
+              onChanged: (z) {
+                _zone.value = z;
+                _spot.value = '';
+              },
             ),
+            if (spots.isNotEmpty)
+              ChoiceChips<String>(
+                values: ['', ...spots],
+                selected: spot,
+                label: (s) =>
+                    s.isEmpty ? 'Tout le ${zone.label.toLowerCase()}' : s,
+                onChanged: (s) => _spot.value = s,
+              ),
             if (lots.isEmpty)
               Note('Rien au ${zone.label.toLowerCase()} pour l’instant.')
             else
@@ -422,7 +444,9 @@ class _Mini extends StatelessWidget {
   );
 }
 
-/// Planche 06 · Conservation et vie d'un lot.
+/// Planche 06 · Conservation et vie d'un lot : le calendrier de conservation
+/// (spec 006). En haut l'échéance qui fait foi et pourquoi, puis les gestes en
+/// un appui, les dates, l'historique et « Bien le conserver ».
 class LotDetailView extends StatelessWidget {
   const new({required this.lotId, super.key});
   final String lotId;
@@ -437,17 +461,35 @@ class LotDetailView extends StatelessWidget {
         children: [Note('Ce lot n’est plus dans ta cuisine.')],
       );
     }
-    final status = dateStatus(l, scope.now);
     final ops = l.events
         .where((e) => e.type != LotEventType.achat)
         .toList()
         .reversed
         .toList();
     final reminders = l.events.where((e) => e.reminder != null).toList();
+    DateTime? at(LotEventType t) =>
+        l.events.where((e) => e.type == t).map((e) => e.date).lastOrNull;
+    final openedAt = l.events
+        .where(
+          (e) => const {
+            LotEventType.ouverture,
+            LotEventType.decoupe,
+            LotEventType.transfert,
+          }.contains(e.type),
+        )
+        .map((e) => e.date)
+        .firstOrNull;
+    final frozenAt = at(LotEventType.congelation);
+    final thawedAt = at(LotEventType.decongelation);
+    final openDays = l.care?.opened;
     return AlimoScreen(
       header: 'Détail du lot',
       title: l.name,
-      subtitle: '${fmtQty(l.quantity, l.unit)} · ${l.zone.label}',
+      subtitle: [
+        fmtQty(l.quantity, l.unit),
+        l.zone.label,
+        if (l.spot.isNotEmpty) l.spot,
+      ].join(' · '),
       actions: [
         PrimaryButton(
           'Enregistrer une opération',
@@ -455,36 +497,12 @@ class LotDetailView extends StatelessWidget {
         ),
         OutlineAction(
           'Modifier le lot ou sa date',
-          onPressed: () async {
-            final d = await showLotForm(
-              context,
-              title: 'Modifier le lot',
-              initial: LotDraft(
-                name: l.name,
-                quantity: l.quantity,
-                unit: l.unit,
-                zone: l.zone,
-                dateKind: l.dateKind,
-                expiry: l.expiry,
-                lotNumber: l.lotNumber,
-                gtin: l.gtin,
-              ),
-            );
-            if (d != null) await scope.action.editLot(l.id, d);
-          },
+          onPressed: () => _edit(context, l),
         ),
       ],
       children: [
         _LotPhoto(l),
-        if (effectiveExpiry(l) != null)
-          Note(switch (status) {
-            DateStatus.expired =>
-              'Date dépassée · ${fmtDate(effectiveExpiry(l))}. Ne le consomme pas.',
-            DateStatus.soon when l.dateKind == DateKind.ddm =>
-              'DDM · ${fmtDate(effectiveExpiry(l))}. Encore consommable si l’emballage est intact.',
-            _ =>
-              '${l.opened ? 'Ouvert · à consommer avant le' : l.dateKind.label} ${fmtDate(effectiveExpiry(l))}',
-          }, warm: status == DateStatus.soon || status == DateStatus.expired),
+        DeadlineCard(l, onAddDate: () => _edit(context, l)),
         Row(
           children: [
             Text('Confiance : ', style: AlimoText.small),
@@ -493,14 +511,54 @@ class LotDetailView extends StatelessWidget {
             Text('vu le ${fmtDate(l.lastSeen)}', style: AlimoText.small),
           ],
         ),
-        const GroupTitle('Dates du lot'),
+        const GroupTitle('Ce que tu en fais'),
+        LotGestures(l),
+        GroupTitle(
+          'Dates du lot',
+          trailing: QuietLink(
+            'DLC ou DDM ?',
+            onTap: () => showDatesHelp(context),
+          ),
+        ),
         RowList(
           children: [
             AlimoRow(
               title: 'Date sur l’emballage',
               subtitle: l.expiry == null
-                  ? 'Non renseignée'
-                  : '${l.dateKind.label} · ${fmtDate(l.expiry)}',
+                  ? 'Non renseignée · touche pour l’ajouter'
+                  : '${l.dateKind.label} · ${fmtDate(l.expiry)}'
+                        '${thawedAt != null && l.zone != Zone.congelateur ? ' · ne compte plus après décongélation' : ''}',
+              onTap: () => _edit(context, l),
+            ),
+            if (openedAt != null)
+              AlimoRow(
+                title: 'Ouvert',
+                subtitle:
+                    'Le ${fmtDate(openedAt)}${openDays == null ? '' : ' · ${openDays > 1 ? '$openDays jours' : '1 jour'} une fois ouvert'}',
+              )
+            else if (openDays != null && l.zone != Zone.congelateur)
+              AlimoRow(
+                title: l.expiry == null
+                    ? 'Une fois ouvert ou coupé'
+                    : 'Une fois ouvert',
+                subtitle:
+                    '${openDays > 1 ? '$openDays jours' : '1 jour'} ${l.zone == Zone.frigo ? 'au frigo' : 'environ'}'
+                    '${l.expiry == null ? '' : ', sauf autre consigne sur l’emballage'}',
+              ),
+            if (frozenAt != null)
+              AlimoRow(title: 'Congelé', subtitle: 'Le ${fmtDate(frozenAt)}'),
+            if (thawedAt != null)
+              AlimoRow(
+                title: 'Décongelé',
+                subtitle: 'Le ${fmtDate(thawedAt)} · ne pas recongeler',
+              ),
+            AlimoRow(
+              title: 'Rangé',
+              subtitle: [
+                l.zone.label,
+                if (l.spot.isNotEmpty) l.spot,
+              ].join(' · '),
+              onTap: () => moveLotSheet(context, l),
             ),
             AlimoRow(
               title: 'Numéro de lot',
@@ -516,16 +574,43 @@ class LotDetailView extends StatelessWidget {
           RowList(
             children: [
               for (final e in ops)
-                AlimoRow(title: e.type.label, subtitle: fmtDate(e.date)),
+                AlimoRow(
+                  title: e.type.label,
+                  subtitle: [
+                    fmtDate(e.date),
+                    if (e.note != null && e.note!.isNotEmpty) e.note!,
+                  ].join(' · '),
+                ),
             ],
           ),
         for (final r in reminders)
           Note(
             'Rappel personnel : ${fmtDate(r.reminder)} · Vérifier le lot après l’opération « ${r.type.label.toLowerCase()} »',
           ),
+        CareTipsSection(l),
         _FoodFacts(l.name),
       ],
     );
+  }
+
+  Future<void> _edit(BuildContext context, Lot l) async {
+    final scope = AppScope.of(context);
+    final d = await showLotForm(
+      context,
+      title: 'Modifier le lot',
+      initial: LotDraft(
+        name: l.name,
+        quantity: l.quantity,
+        unit: l.unit,
+        zone: l.zone,
+        dateKind: l.dateKind,
+        expiry: l.expiry,
+        lotNumber: l.lotNumber,
+        gtin: l.gtin,
+        spot: l.spot,
+      ),
+    );
+    if (d != null) await scope.action.editLot(l.id, d);
   }
 
   Future<void> _operation(BuildContext context, Lot l) async {
@@ -535,9 +620,12 @@ class LotDetailView extends StatelessWidget {
     DateTime? reminder;
     const types = [
       LotEventType.ouverture,
+      LotEventType.decoupe,
+      LotEventType.transfert,
       LotEventType.congelation,
       LotEventType.decongelation,
       LotEventType.consommation,
+      LotEventType.don,
       LotEventType.perte,
     ];
     final ok = await showAlimoSheet<bool>(
@@ -567,7 +655,7 @@ class LotDetailView extends StatelessWidget {
             ),
           ),
           Text(
-            'Le rappel personnel utilise la date que tu choisis.',
+            'Pour un geste fait aujourd’hui, les boutons « Ce que tu en fais » vont plus vite.',
             style: AlimoText.small,
           ),
           sheetButtons(context, onSave: () => Navigator.of(context).pop(true)),

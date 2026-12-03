@@ -1,5 +1,6 @@
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
+import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/kitchen.dart';
 import 'package:alimo_core/alimo_core.dart';
@@ -39,7 +40,7 @@ class AlertsView extends StatelessWidget {
                   leading: const RowMark(Icons.schedule, peach: true),
                   title: l.name,
                   subtitle:
-                      '${dateStatus(l, scope.now) == DateStatus.expired ? 'Dépassée' : l.dateKind.label} · ${fmtDate(effectiveExpiry(l))} · ${l.zone.label}',
+                      '${dateStatus(l, scope.now) == DateStatus.expired ? 'Dépassée · ' : ''}${deadlineShort(l)} · ${l.spot.isEmpty ? l.zone.label : l.spot}',
                   onTap: () => push<void>(context, LotDetailView(lotId: l.id)),
                 ),
             ],

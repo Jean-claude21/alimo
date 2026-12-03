@@ -25,6 +25,11 @@ void main() {
           final got = switch (spec['rule']) {
             'dateStatus' => dateStatus(lot, today).name,
             'confidence' => confidence(lot, today).name,
+            'deadline' => switch (deadline(lot)) {
+              null => 'none',
+              final d =>
+                '${d.kind.name} ${d.date.toIso8601String().substring(0, 10)}',
+            },
             _ => throw StateError('règle inconnue'),
           };
           expect(got, m['expect']);

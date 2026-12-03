@@ -19,8 +19,26 @@ export interface Lot {
   dateKind?: DateKind;
   expiry?: string | null;
   opened?: boolean;
+  added?: string;
   lastSeen?: string;
   events?: LotEvent[];
+  care?: Care | null;
+}
+
+/** Repères de conservation appliqués au lot (registre conservation.json, spec 006). */
+export interface Care {
+  id: string;
+  days?: Partial<Record<Zone, number>>;
+  opened?: number;
+  thawed?: number;
+}
+
+export type DeadlineKind = "printed" | "opened" | "frozen" | "thawed" | "estimate";
+export interface Deadline {
+  date: number;
+  kind: DeadlineKind;
+  /** Limite de sécurité : dépassée, on ne consomme pas. */
+  safety: boolean;
 }
 
 export interface Ingredient {
@@ -75,24 +93,61 @@ export function sameFood(lotName: string, ingredient: string): boolean {
   return a === b || wb.every((w) => wa.has(w)) || wa.has(wb[0]!);
 }
 
-export function effectiveExpiry(lot: Lot): number | null {
-  let limit = lot.expiry ? day(lot.expiry) : null;
-  if (lot.opened && lot.zone === "frigo") {
-    const openings = (lot.events ?? []).filter((e) => e.type === "ouverture").map((e) => day(e.date));
-    if (openings.length) {
-      const after = Math.max(...openings) + DAYS_AFTER_OPENING * DAY;
-      if (limit === null || after < limit) limit = after;
-    }
+const OPENING = new Set(["ouverture", "decoupe", "transfert"]);
+
+function lastOf(lot: Lot, type: string): number | null {
+  const d = (lot.events ?? []).filter((e) => e.type === type).map((e) => day(e.date));
+  return d.length ? Math.max(...d) : null;
+}
+
+/** L'échéance qui fait foi : date imprimée et délai après ouverture calculés à part, le plus
+ *  proche gagne ; la congélation ne remet pas l'historique à zéro. Miroir de `deadline` (Dart). */
+export function deadline(lot: Lot): Deadline | null {
+  const frozenAt = lastOf(lot, "congelation");
+  const thawedAt = lastOf(lot, "decongelation");
+  const thawed = thawedAt !== null && (frozenAt === null || thawedAt >= frozenAt) && lot.zone !== "congelateur";
+  const added = day(lot.added ?? "2000-01-01");
+  const printed: Deadline | null = lot.expiry
+    ? { date: day(lot.expiry), kind: "printed", safety: lot.dateKind !== "ddm" }
+    : null;
+
+  if (lot.zone === "congelateur") {
+    const freezer = lot.care?.days?.congelateur;
+    if (frozenAt !== null) return { date: frozenAt + (freezer ?? 90) * DAY, kind: "frozen", safety: false };
+    if (printed) return printed;
+    return freezer == null ? null : { date: added + freezer * DAY, kind: "estimate", safety: false };
   }
-  return limit;
+
+  const candidates: Deadline[] = [];
+  if (thawed) candidates.push({ date: thawedAt! + (lot.care?.thawed ?? 1) * DAY, kind: "thawed", safety: true });
+  else if (printed) candidates.push(printed);
+  const openings = lot.opened
+    ? (lot.events ?? [])
+        .filter((e) => OPENING.has(e.type))
+        .map((e) => day(e.date))
+        .filter((d) => !thawed || d >= thawedAt!)
+    : [];
+  const openDays = lot.care?.opened ?? (lot.zone === "frigo" ? DAYS_AFTER_OPENING : null);
+  if (openings.length && openDays != null) {
+    candidates.push({ date: Math.min(...openings) + openDays * DAY, kind: "opened", safety: lot.zone === "frigo" });
+  }
+  const estimate = lot.care?.days?.[lot.zone];
+  if (!printed && !thawed && estimate != null) candidates.push({ date: added + estimate * DAY, kind: "estimate", safety: false });
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => a.date - b.date || Number(b.safety) - Number(a.safety));
+  return candidates[0]!;
+}
+
+export function effectiveExpiry(lot: Lot): number | null {
+  return deadline(lot)?.date ?? null;
 }
 
 export function dateStatus(lot: Lot, today: string, daysBefore = 2): DateStatus {
-  const limit = effectiveExpiry(lot);
-  if (limit === null) return "none";
+  const d = deadline(lot);
+  if (!d) return "none";
   const t = day(today);
-  if (limit < t) return lot.dateKind === "ddm" ? "soon" : "expired";
-  if (limit <= t + daysBefore * DAY) return "soon";
+  if (d.date < t) return d.safety ? "expired" : "soon";
+  if (d.date <= t + daysBefore * DAY) return "soon";
   return "ok";
 }
 
