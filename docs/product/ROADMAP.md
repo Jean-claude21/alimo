@@ -16,9 +16,9 @@ partie existe) · **à faire**.
 
 | Jalon | Contenu | Specs |
 |---|---|---|
-| **J1 · Boucle stock utilisable** | Saisies, code-barres, inventaire par lots, corrections, règles France de base, recettes sur stock, Reset guidé, Food Action en ligne | 001 à 007, 015, 023 (bases) |
+| **J1 · Boucle stock utilisable** | Saisies, code-barres, lecture des dates, inventaire par lots et emplacements, calendrier de conservation (ouverture, congélation, sans date), conseils de rangement, allergies et préférences, recettes sur stock, Reset guidé, Food Action en ligne | 001 à 007, 015, 017, 023 (bases) |
 | **J2 · Pilote domestique** | Vidéo et ticket, cuisine guidée, restes et transformations, alertes et rappels, coût par portion, Academy, avatar optionnel | 006, 007, 010, 012, 014, 016, 019, 021, 023, 027 |
-| **J3 · Budget, Plan, foyers** | Magic Budget, plan flexible, prix et alternatives, autonomie, partage, monétisation | 008, 009, 013, 017, 018, 020, 024, 026 |
+| **J3 · Budget, Plan, foyers** | Magic Budget, plan flexible, prix et alternatives, autonomie, partage, monétisation | 008, 009, 013, 018, 020, 024, 026 |
 | **J4 · Écosystème** | MCP complet et partenaires par contrat, nutrition, Discover, proactivité | 011, 012, 022, 025 |
 | **J5 · Échelle** | Autres territoires, personnalisation | à spécifier après J4 |
 
@@ -38,11 +38,11 @@ partie existe) · **à faire**.
 | 010 | `010-capture-magique` | Photo et vidéo, FFmpeg, perception IA, revue par ligne, brouillon repris | U01 · Magic Capture | 04, 05 | 02 | J2 | amorcé (repères manuels, vidéo choisie sans analyse) |
 | 011 | `011-equilibre` | Apports estimés, nutrition Ciqual, couverture et sources | U05 | 21 | 09 | J2–J4 | amorcé (repas déclarés) |
 | 012 | `012-compagnon` | IA texte, voix et image, personnalité, mémoire, proactivité réglable, avatar | U09 | 28 | 12 | J2–J4 | amorcé (suggestions du moteur ; IA active sur staging : Cloudflare Workers AI lit dictées et tickets) |
-| 013 | `013-foyer-partage` | Invitations, rôles, profils privés, stock et listes partagés | U11 | 30 | 12 | J3 | amorcé (membres locaux) |
+| 013 | `013-foyer-partage` | Invitations, rôles, profils privés, stock et listes partagés | U11 | 30 | 12 | J3 | amorcé : invitations et foyer synchronisé en ligne (staging) ; rôles et profils privés à faire |
 | 014 | `014-aujourdhui-vivant` | Accueil contextuel, retour après absence, moments, mouvement | — | 16, 32 | 01 | J2 | amorcé |
 | 015 | `015-magic-reset` | Zone choisie, relevé (vidéo, photo ou saisie), écarts, confirmation, zone non vue intacte | U02 · Magic Reset | 32 | 05 | J1–J2 | fait en saisie (relevé, écarts, confirmation, doublons) ; photo et vidéo à faire |
 | 016 | `016-transformations` | Préparations maison, portions et filiation, batch cooking, congélation de portions, substitutions, équipements | U04, U02 | 11, 18, 19, 20 | 08 | J2 | amorcé (restes créés après un repas) |
-| 017 | `017-profils-contraintes` | Allergies, régimes, préférences, objectifs individuels, données sensibles | U05, U11 | 22 | 09, 12 | J2–J3 | à faire |
+| 017 | `017-profils-contraintes` | Allergies, régimes, préférences, objectifs individuels, données sensibles | U05, U11 | 22 | 09, 12 | J1 | à faire (avancé en J1 : note de cadrage) |
 | 018 | `018-prix-market` | Prix observés (Open Prices, tickets), promotions sourcées, comparaison de paniers, alternatives | U06 | 24 | 10, 11 | J3 | à faire |
 | 019 | `019-cout-pertes-autonomie` | Coût par recette et par portion, pertes valorisées, autonomie alimentaire | U07 | 01, 25, 26 | 11 | J2–J3 | à faire |
 | 020 | `020-magic-budget` | Budget, horizon, personnes → plan et achats, hypothèses, plafond irréalisable expliqué | U07, U08 · Magic Budget | 25, 27 | 10, 11 | J3 | à faire |
@@ -53,6 +53,47 @@ partie existe) · **à faire**.
 | 025 | `025-ecosysteme-mcp` | Registre MCP complet, OAuth, propositions confirmées, webhooks, contrats partenaires | U09 | 33 | — | J4 | amorcé (3 outils publics) |
 | 026 | `026-site-commercial` | Site TanStack Start : promesse, offres, inscription | — | 02, 35 | — | J3 | à faire |
 | 027 | `027-exploitation` | Observabilité, sauvegardes et restauration, désactivation par fonctionnalité | transversal | — | — | J2 | à faire |
+
+## Compléments de la note de cadrage (2026-12-03)
+
+La note de cadrage du porteur du projet (privée, `.local/sources/ALIMO_NOTE_DE_CADRAGE.md`)
+confirme le périmètre ci-dessus et ajoute les exigences suivantes. Chaque spec les reprend dans ses
+exigences quand elle est écrite ou reprise.
+
+| Spec | Exigences ajoutées |
+|---|---|
+| Vision | Cible d'abord étudiants, jeunes actifs, personnes seules ; débutant supposé ; promesse « ne plus oublier, mieux conserver, savoir quand et comment utiliser » |
+| 004 / 010 | Lire l'emballage en photo (nom, quantité, DLC, DDM, conservation, consigne après ouverture) ; ne jamais prendre une date de fabrication, de conditionnement ou un numéro de lot pour une péremption ; lecture incertaine → nouvelle photo ou confirmation ; croiser code-barres (référence), photo (date du lot) et ticket (prix) en un seul lot, sans doublon ; dicter une consommation (« j'ai utilisé deux œufs et 150 g de pâtes ») ; origine de chaque champ (emballage, base, personne, estimation) |
+| 003 | Emplacements personnalisés (étagère, bac, panier à fruits, rangement fermé) ; recommander l'emplacement et les conditions (température, contenant, emballage d'origine, lumière, humidité, chaleur) ; règles du frigo (zones froides, cru séparé du cuit, refroidir avant de ranger) ; quantité restante estimée par photo, marquée comme estimation ; lots distincts ouvert / fermé |
+| 006 | Deux échéances suivies séparément (date imprimée, délai après ouverture) ; DLC et DDM expliquées simplement ; produits sans date : estimation selon nature, état (vert, mûr, entamé, tranché), contenant, emplacement, avec fenêtre indicative ou date de réévaluation, mention « estimation, pas une garantie », question plutôt qu'invention ; congélation : surgelé acheté, frais congelé, plat cuisiné congelé, état avant congélation, emballage, historique jamais remis à zéro ; décongélation : méthode, précautions, délai, recongélation déconseillée ; événements découpe, lavage, épluchage, transfert, don ; notifications utiles, regroupées, hiérarchisées |
+| 021 | Conseils au bon moment, liés au produit rangé ; conseils de congélation (portionner, retirer l'air, étiqueter) ; mode débutant progressif |
+| 009 / 018 / 019 | Prix affiché, unitaire, remise, payé, au kilo ou au litre ; conditionnement face à la consommation réelle (personne seule) ; part des achats réellement consommée ; économies dues aux pertes évitées |
+| 007 / 016 / 022 | Trois modes : « Avec ce que j'ai », « Améliorer avec quelques achats » (coût en plus), « Découvrir et varier » ; fiche recette : ce qu'il restera après ; bibliothèque large (petit-déjeuner à dessert) et cuisines du monde, dont ouest-africaines ; recettes personnelles par texte, photo ou voix, structurées par l'IA, privées par défaut, attribuées ; équipements et ustensiles (par photo), méthode de remplacement ; repas répétitifs repérés, variété proposée sans culpabiliser |
+| 011 / 017 | Repères pratiques et mesures de cuisine, pas seulement les calories ; objectifs (équilibre, maintien, prise ou perte de poids) sans diagnostic ; allergie = contrainte de sécurité, vérifiée dans les ingrédients composés, jamais garantie si l'info manque ; préférences par membre |
+| 008 | Achats indispensables, recommandés, facultatifs ; repli simple si l'on rentre tard |
+| 012 | Questions de conservation (« puis-je encore l'utiliser ? », « où ranger ? ») ; ne redemande pas ce qui est connu ; style appris par personne (longueur, détail, ton, voix ou images), sans stéréotype de genre, adapté à la situation, discret ; habitude confirmée ≠ observation ponctuelle ≠ prédiction, corrigeable |
+| 023 | Photos prises dans l'app, jamais dans la galerie ; stockage sécurisé, copies temporaires supprimées, durée définie ; tickets = données personnelles ; collecte minimale expliquée |
+| 027 | Indicateurs de réussite : temps d'enregistrement, fiabilité des dates, corrections, précision des quantités, oublis et pertes évités, économies, usage des recettes, autonomie ressentie |
+
+## Plan pour continuer
+
+Ordre de travail (une branche `NNN-slug` et une PR vers `staging` par lot, CI verte, staging
+redéployé et vérifié à chaque fois) :
+
+1. **006 + 003 · Calendrier de conservation** (cœur de la note) : registre de conservation
+   sourcé (France) ; deux échéances ; produits sans date estimés par état ; gestes en un appui
+   (ouvert, entamé, transvasé, congelé, décongelé, donné, jeté) ; « Bien le conserver » au
+   rangement et dans le lot ; emplacements personnalisés ; DLC/DDM expliquées. Écrans : détail du
+   lot (planche 06), revue de capture (planche 03), Ma cuisine (planche 05).
+2. **017 · Allergies et préférences** : profil par membre, allergènes Open Food Facts,
+   avertissement sur les fiches et les recettes, jamais de garantie si l'info manque.
+3. **004 / 010 · Lire l'étiquette** : photo de la date (ML Kit, puis IA en option), types de
+   dates distingués, consommation dictée.
+4. **006 · Notifications** sur le téléphone, regroupées ; rappels RappelConso par numéro de lot.
+5. **027 · Exploitation** : sauvegardes et restauration, suivi des erreurs, indicateurs de
+   réussite, coupure par fonctionnalité.
+6. **001 · Production** : Neon `alimo`, Coolify `alimo`, PR `staging` → `main`.
+7. Puis J2 : 007 (trois modes, ce qu'il restera), 016, 021, 009/019, 012 (style personnel).
 
 ## Couverture
 
@@ -141,3 +182,6 @@ partie existe) · **à faire**.
 PV-01 à PV-08 du référentiel produit (privé) : périmètre, nom, public prioritaire, offre, prix
 locaux, nutrition et santé, intégrations partenaires, avatar et proactivité. Chaque spec concernée
 les rappelle dans sa section « Questions ».
+
+- **PV-03 public prioritaire : tranché** par la note de cadrage du 2026-12-03 (étudiants, jeunes
+  actifs, personnes seules ; foyers ensuite). Voir `VISION.md`.
