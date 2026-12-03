@@ -5,6 +5,7 @@ import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/product.dart';
+import 'package:alimo/ui/scan.dart';
 import 'package:alimo_capture/alimo_capture.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_design/alimo_design.dart';
@@ -47,7 +48,7 @@ class _CaptureViewState extends State<CaptureView> {
       'Filme tes courses, puis place un repère sur chaque article à ajouter.',
     CaptureMode.photo => 'Prends tes courses en photo, puis touche chaque article pour le repérer.',
     CaptureMode.barcode =>
-      'Saisis les chiffres du code-barres pour retrouver la fiche du produit.',
+      'Scanne le code-barres avec la caméra, ou tape ses chiffres.',
     CaptureMode.ticket =>
       'Recopie ou colle les lignes de ton ticket. Les lignes sont à vérifier.',
     CaptureMode.voice => 'Dicte un aliment avec la dictée de ton clavier, puis relis la transcription.',
@@ -94,6 +95,13 @@ class _CaptureViewState extends State<CaptureView> {
   Future<void> _addManual() async {
     final d = await showLotForm(context, title: 'Ajouter un aliment');
     if (d != null) setState(() => drafts.add(d));
+  }
+
+  Future<void> _scan() async {
+    final c = await push<String>(context, const ScanView());
+    if (c == null || !mounted) return;
+    code.text = c;
+    await _lookup();
   }
 
   Future<void> _lookup() async {
@@ -261,6 +269,12 @@ class _CaptureViewState extends State<CaptureView> {
         ];
       case CaptureMode.barcode:
         return [
+          PrimaryButton(
+            'Scanner avec la caméra',
+            icon: Icons.qr_code_scanner,
+            onPressed: busy ? null : _scan,
+          ),
+          const SizedBox(height: 10),
           FieldLabel(
             'Code-barres',
             TextField(
@@ -270,7 +284,7 @@ class _CaptureViewState extends State<CaptureView> {
               onSubmitted: (_) => _lookup(),
             ),
           ),
-          PrimaryButton(
+          OutlineAction(
             busy ? 'Recherche…' : 'Vérifier ce code',
             onPressed: busy ? null : _lookup,
           ),
