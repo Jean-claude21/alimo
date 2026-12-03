@@ -53,6 +53,10 @@ class TodayView extends StatelessWidget {
       ),
       bottomBar: const AlimoTabBar(),
       children: [
+        if (best != null) ...[
+          TonightCard(fit: best),
+          const SizedBox(height: 14),
+        ],
         const SearchField(),
         const SizedBox(height: 10),
         if (expired.isNotEmpty) ...[
@@ -95,9 +99,7 @@ class TodayView extends StatelessWidget {
           ),
           const SizedBox(height: 8),
         ],
-        if (best != null)
-          TonightCard(fit: best)
-        else ...[
+        if (best == null) ...[
           Note(
             hasStock
                 ? 'Aucune recette de la bibliothèque n’utilise encore ce que tu as. Ajoute tes courses pour avoir des idées.'
@@ -110,30 +112,21 @@ class TodayView extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 10),
-        SizedBox(
-          height: 128,
-          child: Row(
-            children: [
-              Expanded(
-                child: PhotoTile(
-                  'Ajouter',
-                  'assets/images/groceries.jpg',
-                  () => push<void>(context, const CaptureView()),
-                  caption: 'Scanner, photo, ticket',
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: PhotoTile(
-                  'Ma cuisine',
-                  'assets/images/foods/legumes-frigo.jpg',
-                  () => goTab(context, 1),
-                  caption: hasStock
-                      ? '${s.lots.length} aliment${s.lots.length > 1 ? 's' : ''}'
-                      : 'Vide pour l’instant',
-                ),
-              ),
-            ],
+        ActionPair(
+          ActionTile(
+            icon: Icons.qr_code_scanner,
+            label: 'Scanner',
+            caption: 'Code-barres, ticket',
+            peach: true,
+            onTap: () => push<void>(context, const CaptureView()),
+          ),
+          ActionTile(
+            icon: Icons.kitchen_outlined,
+            label: 'Ma cuisine',
+            caption: hasStock
+                ? '${s.lots.length} aliment${s.lots.length > 1 ? 's' : ''}'
+                : 'Voir ce qu’il reste',
+            onTap: () => goTab(context, 1),
           ),
         ),
         if (soon.isNotEmpty) ...[
@@ -156,7 +149,8 @@ class TodayView extends StatelessWidget {
   }
 }
 
-/// Planche 01.3 · le plat du moment : photo ronde, temps, Cuisiner.
+/// Planche 01.3 · le plat du moment, en grand : la photo couvre toute la
+/// largeur de l'écran, le titre et « Cuisiner » posés dessus.
 class TonightCard extends StatelessWidget {
   const new({required this.fit, super.key});
   final RecipeFit fit;
@@ -164,120 +158,146 @@ class TonightCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = fit.recipe;
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AlimoRadius.hero),
-        border: Border.all(color: AlimoColors.line),
-      ),
-      child: Column(
-        children: [
-          Material(
-            color: AlimoColors.sage,
-            child: InkWell(
-              onTap: () => push<void>(context, RecipeView(recipe: r)),
-              child: SizedBox(
-                height: 182,
-                width: double.infinity,
+    final white = AlimoText.label.copyWith(color: Colors.white);
+    return LayoutBuilder(
+      builder: (context, c) => SizedBox(
+        height: 380,
+        child: OverflowBox(
+          // Déborde des marges de l'écran (20 px de chaque côté).
+          maxWidth: c.maxWidth + 40,
+          minWidth: c.maxWidth + 40,
+          maxHeight: 380,
+          minHeight: 380,
+          child: SizedBox(
+            height: 380,
+            child: Material(
+              color: AlimoColors.forest,
+              child: InkWell(
+                onTap: () => push<void>(context, RecipeView(recipe: r)),
                 child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Positioned(
-                      right: -34,
-                      top: 10,
-                      bottom: 10,
-                      child: AspectRatio(
-                        aspectRatio: 1,
-                        child: DecoratedBox(
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Color(0x33152720),
-                                blurRadius: 18,
-                                offset: Offset(0, 8),
-                              ),
-                            ],
-                          ),
-                          child: ClipOval(
-                            child: r.image == null
-                                ? const ColoredBox(color: Colors.white)
-                                : Image.asset(
-                                    r.image!,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) =>
-                                        const ColoredBox(color: Colors.white),
-                                  ),
-                          ),
+                    if (r.image != null)
+                      Image.asset(
+                        r.image!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) =>
+                            const ColoredBox(color: AlimoColors.sageText),
+                      ),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: [0.35, 1],
+                          colors: [Color(0x00152720), Color(0xE6152720)],
                         ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 14, 0, 14),
-                      child: SizedBox(
-                        width: 170,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    Positioned(
+                      left: 20,
+                      top: 16,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.schedule, size: 13),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    '${r.minutes} min',
-                                    style: AlimoText.label.copyWith(
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 8),
+                            const Icon(Icons.schedule, size: 14),
+                            const SizedBox(width: 4),
                             Text(
-                              r.title,
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                              style: AlimoText.screenTitle.copyWith(
-                                fontSize: 24,
-                                height: 1.05,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Pour ${r.servings} personnes',
-                              style: AlimoText.small,
-                            ),
-                            const Spacer(),
-                            SizedBox(
-                              height: 38,
-                              child: FilledButton.icon(
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: AlimoColors.forest,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      AlimoRadius.control,
-                                    ),
-                                  ),
-                                ),
-                                onPressed: () =>
-                                    push<void>(context, CookView(recipe: r)),
-                                iconAlignment: IconAlignment.end,
-                                icon: const Icon(Icons.arrow_forward, size: 16),
-                                label: const Text('Cuisiner'),
-                              ),
+                              '${r.minutes} min',
+                              style: AlimoText.label.copyWith(fontSize: 12),
                             ),
                           ],
                         ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 20,
+                      right: 20,
+                      bottom: 18,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            r.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AlimoText.screenTitle.copyWith(
+                              color: Colors.white,
+                              fontSize: 34,
+                              height: 1.02,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            [
+                              'Pour ${r.servings} personnes',
+                              if (fit.feasible)
+                                'tout est dans ta cuisine'
+                              else
+                                '${fit.missing.length} à compléter',
+                            ].join(' · '),
+                            style: white,
+                          ),
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              SizedBox(
+                                height: 44,
+                                child: FilledButton.icon(
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: Colors.white,
+                                    foregroundColor: AlimoColors.forest,
+                                    textStyle: AlimoText.label.copyWith(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 20,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        AlimoRadius.control,
+                                      ),
+                                    ),
+                                  ),
+                                  onPressed: () =>
+                                      push<void>(context, CookView(recipe: r)),
+                                  iconAlignment: IconAlignment.end,
+                                  icon: const Icon(
+                                    Icons.arrow_forward,
+                                    size: 17,
+                                  ),
+                                  label: const Text('Cuisiner'),
+                                ),
+                              ),
+                              const Spacer(),
+                              TextButton(
+                                onPressed: () =>
+                                    push<void>(context, const DiscoverView()),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text('Autres idées', style: white),
+                                    const Icon(
+                                      Icons.chevron_right,
+                                      size: 18,
+                                      color: Colors.white,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -285,39 +305,7 @@ class TonightCard extends StatelessWidget {
               ),
             ),
           ),
-          InkWell(
-            onTap: () => push<void>(context, const DiscoverView()),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.check,
-                    size: 15,
-                    color: AlimoColors.sageText,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      fit.feasible
-                          ? 'Ingrédients disponibles'
-                          : '${fit.missing.length} à compléter · ${fit.available.length} chez toi',
-                      style: AlimoText.label.copyWith(
-                        fontSize: 11,
-                        color: AlimoColors.sageText,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    'Autres idées',
-                    style: AlimoText.label.copyWith(fontSize: 11),
-                  ),
-                  const Icon(Icons.chevron_right, size: 16),
-                ],
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

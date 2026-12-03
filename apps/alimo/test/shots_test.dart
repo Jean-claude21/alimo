@@ -248,6 +248,7 @@ void main() {
     for (final (name, home) in <(String, Widget)>[
       ('aujourdhui', const TodayView()),
       ('loupe', const SearchView()),
+      ('loupe-lait', const SearchView()),
       ('cuisine', const KitchenView()),
       ('utilise', const UseView()),
     ]) {
@@ -268,7 +269,7 @@ void main() {
           ),
         ),
       );
-      if (name == 'loupe') {
+      if (name == 'loupe-lait') {
         await tester.enterText(find.byType(TextField), 'lait');
       }
       if (name == 'utilise') {

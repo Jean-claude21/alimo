@@ -55,3 +55,61 @@ class FoodThumb extends StatelessWidget {
     return ProductPhoto(photo, size: size, fallback: asset);
   }
 }
+
+/// Tuile d'action (planche 01.3) : une icône dans sa pastille, jamais une
+/// photo de produit.
+class ActionTile extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.label,
+    required this.caption,
+    required this.onTap,
+    this.peach = false,
+    super.key,
+  });
+  final IconData icon;
+  final String label;
+  final String caption;
+  final VoidCallback onTap;
+  final bool peach;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    child: Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AlimoRadius.list),
+        side: const BorderSide(color: AlimoColors.line),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AlimoRadius.list),
+        child: Padding(
+          padding: const EdgeInsets.all(11),
+          child: Row(
+            children: [
+              RowMark(icon, peach: peach),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: AlimoText.rowTitle),
+                    Text(
+                      caption,
+                      style: AlimoText.rowSub,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}

@@ -24,11 +24,21 @@ import 'package:flutter/material.dart';
 
 /// Un écran atteignable par ses mots.
 class Destination {
-  const new(this.title, this.subtitle, this.words, this.open, {this.image});
+  const new(
+    this.title,
+    this.subtitle,
+    this.words,
+    this.open, {
+    required this.icon,
+    this.shortcut = false,
+  });
   final String title;
   final String subtitle;
   final String words;
-  final String? image;
+  final IconData icon;
+
+  /// Affiché en tuile quand la loupe est vide.
+  final bool shortcut;
   final void Function(BuildContext context) open;
 }
 
@@ -50,101 +60,118 @@ final List<Destination> destinations = [
     'Scanner, photo, ticket ou saisie',
     'ajouter scanner code barre photo ticket ranger acheter capture',
     _push(CaptureView.new),
-    image: 'assets/images/groceries.jpg',
+    icon: Icons.qr_code_scanner,
+    shortcut: true,
   ),
   Destination(
     'J’ai utilisé…',
     'Dire ce que tu as mangé, fini, jeté',
     'utilisé mangé fini jeté donné consommé bu dicter',
     _push(UseView.new),
+    icon: Icons.mic_none,
+    shortcut: true,
   ),
   Destination(
     'Frigo',
     'Ce qu’il y a au frigo',
     'frigo réfrigérateur cuisine stock',
     _zone(Zone.frigo),
-    image: 'assets/images/foods/legumes-frigo.jpg',
+    icon: Icons.kitchen_outlined,
+    shortcut: true,
   ),
   Destination(
     'Placard',
     'Ce qu’il y a au placard',
     'placard épicerie stock cuisine',
     _zone(Zone.placard),
-    image: 'assets/images/foods/epicerie-seche.jpg',
+    icon: Icons.inventory_2_outlined,
+    shortcut: true,
   ),
   Destination(
     'Congélateur',
     'Ce qu’il y a au congélateur',
     'congélateur congelé surgelé stock',
     _zone(Zone.congelateur),
-    image: 'assets/images/foods/surgele.jpg',
+    icon: Icons.ac_unit,
+    shortcut: true,
   ),
   Destination(
     'Recettes',
     'Avec ce que tu as, ou pour varier',
     'recettes cuisiner idée repas manger découvrir',
     _push(DiscoverView.new),
-    image: 'assets/images/tomato-pasta-b.jpg',
+    icon: Icons.restaurant_menu,
+    shortcut: true,
   ),
   Destination(
     'Cette semaine',
     'Prévoir les repas',
     'planning semaine prévoir menu repas',
     _push(PlanningView.new),
+    icon: Icons.calendar_today_outlined,
   ),
   Destination(
     'Liste de courses',
     'Ce qu’il faut acheter',
     'liste courses acheter',
     _tab(3),
+    icon: Icons.shopping_basket_outlined,
   ),
   Destination(
     'Budget',
     'Dépenses de la semaine',
     'budget dépenses argent prix coût plafond',
     _push(BudgetView.new),
+    icon: Icons.savings_outlined,
   ),
   Destination(
     'Mon équilibre',
     'Repas déclarés',
     'équilibre nutrition santé repas déclarés',
     _push(BalanceView.new),
+    icon: Icons.eco_outlined,
   ),
   Destination(
     'Gestes de cuisine',
     'Techniques pas à pas',
     'techniques gestes apprendre conseils cuisine',
     _push(TechniquesView.new),
+    icon: Icons.menu_book_outlined,
   ),
   Destination(
     'Dates et alertes',
     'À utiliser bientôt, dates dépassées',
     'alertes dates périmé dlc ddm bientôt rappels notifications',
     _push(AlertsView.new),
+    icon: Icons.schedule,
   ),
   Destination(
     'Rappels de produits',
     'Avis officiels RappelConso',
     'rappel rappelconso lot avis officiel',
     _push(RecallsView.new),
+    icon: Icons.report_gmailerrorred_outlined,
   ),
   Destination(
     'Mon foyer',
     'Membres, invitations, allergies',
     'foyer famille membres inviter partager allergies régime',
     _push(HouseholdView.new),
+    icon: Icons.group_outlined,
   ),
   Destination(
     'Mon compte',
     'Connexion, export, suppression',
     'compte connexion email données rgpd exporter supprimer',
     _push(AccountView.new),
+    icon: Icons.person_outline,
   ),
   Destination(
     'Demander à Alimo',
     'Une question, une idée',
     'demander question compagnon aide alimo',
     _push(CompanionView.new),
+    icon: Icons.chat_bubble_outline,
   ),
 ];
 
@@ -266,11 +293,11 @@ class _SearchViewState extends State<SearchView> {
         ),
         if (q.isEmpty) ...[
           const GroupTitle('Aller à'),
-          _Shortcuts(destinations.where((d) => d.image != null).toList()),
+          _Shortcuts(destinations.where((d) => d.shortcut).toList()),
           const SizedBox(height: 8),
           RowList(
             children: [
-              for (final d in destinations.where((d) => d.image == null))
+              for (final d in destinations.where((d) => !d.shortcut))
                 _destRow(context, d),
             ],
           ),
@@ -355,87 +382,41 @@ class _SearchViewState extends State<SearchView> {
   }
 
   Widget _destRow(BuildContext context, Destination d) => AlimoRow(
-    leading: d.image == null
-        ? const RowMark(Icons.arrow_forward)
-        : PhotoThumb(d.image),
+    leading: RowMark(d.icon),
     title: d.title,
     subtitle: d.subtitle,
     onTap: () => d.open(context),
   );
 }
 
-/// Raccourcis en photos, deux par ligne.
+/// Raccourcis, deux par ligne : une icône, jamais une photo de produit.
 class _Shortcuts extends StatelessWidget {
   const new(this.items);
   final List<Destination> items;
 
   @override
-  Widget build(BuildContext context) => GridView.count(
-    crossAxisCount: 2,
-    shrinkWrap: true,
-    physics: const NeverScrollableScrollPhysics(),
-    mainAxisSpacing: 8,
-    crossAxisSpacing: 8,
-    childAspectRatio: 1.35,
+  Widget build(BuildContext context) => Column(
     children: [
-      for (final d in items)
-        PhotoTile(d.title, d.image!, () => d.open(context)),
-    ],
-  );
-}
-
-/// Tuile photo avec un libellé en bas.
-class PhotoTile extends StatelessWidget {
-  const new(this.label, this.image, this.onTap, {this.caption, super.key});
-  final String label;
-  final String image;
-  final String? caption;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    child: Material(
-      color: Colors.white,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AlimoRadius.card),
-        side: const BorderSide(color: AlimoColors.line),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      for (var i = 0; i < items.length; i += 2) ...[
+        if (i > 0) const SizedBox(height: 8),
+        Row(
           children: [
-            Expanded(
-              child: Image.asset(
-                image,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) =>
-                    const ColoredBox(color: AlimoColors.sage),
+            for (final d in items.skip(i).take(2)) ...[
+              if (d != items[i]) const SizedBox(width: 8),
+              Expanded(
+                child: ActionTile(
+                  icon: d.icon,
+                  label: d.title,
+                  caption: d.subtitle,
+                  peach: d.icon == Icons.qr_code_scanner,
+                  onTap: () => d.open(context),
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: AlimoText.rowTitle),
-                  if (caption != null)
-                    Text(
-                      caption!,
-                      style: AlimoText.rowSub,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                ],
-              ),
-            ),
+            ],
           ],
         ),
-      ),
-    ),
+      ],
+    ],
   );
 }
 
