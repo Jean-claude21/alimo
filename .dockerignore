@@ -1,0 +1,12 @@
+**/node_modules
+**/.dart_tool
+**/build
+**/dist
+.git
+.local
+.secrets
+.env
+.env.*
+site
+docs
+specs
