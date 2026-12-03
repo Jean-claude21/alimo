@@ -228,12 +228,22 @@ class _CaptureViewState extends State<CaptureView> {
     }
   }
 
-  void _prepareLines() {
-    final lines = parseLines(text.text);
+  Future<void> _prepareLines() async {
+    final raw = text.text.trim();
+    if (raw.isEmpty) return;
+    final account = AppScope.of(context).account;
+    setState(() => busy = true);
+    // L'IA de l'API d'abord quand elle est là, sinon les règles locales.
+    final ai = await account.aiShoppingLines(raw);
+    if (!mounted) return;
+    final lines = (ai == null || ai.isEmpty) ? parseLines(raw) : ai;
     setState(() {
+      busy = false;
       drafts.addAll(lines);
       message = lines.isEmpty
           ? 'Aucune ligne reconnue.'
+          : ai != null && ai.isNotEmpty
+          ? 'Lignes proposées par l’IA. Relis noms, quantités et rangement avant d’ajouter.'
           : 'Lignes préparées. Corrige les quantités avant d’ajouter.';
       text.clear();
     });
@@ -417,7 +427,10 @@ class _CaptureViewState extends State<CaptureView> {
                 : 'Transcription à relire',
             TextField(controller: text, minLines: 3, maxLines: 6),
           ),
-          OutlineAction('Préparer les lignes', onPressed: _prepareLines),
+          OutlineAction(
+            busy ? 'Préparation…' : 'Préparer les lignes',
+            onPressed: busy ? null : _prepareLines,
+          ),
         ];
       case CaptureMode.manual:
         return [

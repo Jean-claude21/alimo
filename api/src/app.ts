@@ -6,6 +6,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
 import type pg from "pg";
 import { z } from "zod";
+import { aiRoutes, type AiConfig } from "./ai.js";
 import { authRoutes, requireUser, type AuthVariables } from "./auth.js";
 import { confidence, dateStatus, rankRecipes, type Lot, type Recipe } from "./engine/engine.js";
 import { householdRoutes } from "./household.js";
@@ -24,6 +25,8 @@ export interface Config {
   webDir?: string;
   pool?: pg.Pool;
   fetcher?: typeof fetch;
+  /** Fournisseur IA compatible OpenAI ; absent = IA coupée (503). */
+  ai?: AiConfig;
 }
 
 const lotSchema = z.object({
@@ -189,6 +192,8 @@ export function createApp(config: Config) {
   app.use("/v1/me", user);
   app.use("/v1/households/*", user);
   app.use("/v1/invitations/*", user);
+  app.use("/v1/ai/*", user);
+  app.route("/v1/ai", aiRoutes({ ...config.ai, fetcher: config.ai?.fetcher ?? config.fetcher }));
   app.get("/v1/me", (c) => c.json(c.get("user")));
   app.route("/v1", householdRoutes(pool));
 

@@ -17,6 +17,7 @@ const app = createApp({
   contentDir: env.ALIMO_CONTENT_DIR ?? fileURLToPath(new URL("../../apps/alimo/assets/content", import.meta.url)),
   webDir: env.ALIMO_WEB_DIR,
   pool,
+  ai: { baseUrl: env.AI_BASE_URL, apiKey: env.AI_API_KEY, model: env.AI_MODEL },
 });
 
 serve({ fetch: app.fetch, port }, () => console.log(`alimo-api sur :${port}`));
