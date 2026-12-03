@@ -183,6 +183,8 @@ class Lot {
     this.photo = '',
     this.spot = '',
     this.care,
+    this.allergens = const [],
+    this.traces = const [],
   });
 
   factory fromJson(Map<String, Object?> j) => Lot(
@@ -200,6 +202,13 @@ class Lot {
     opened: j['opened'] as bool? ?? false,
     photo: j['photo'] as String? ?? '',
     spot: j['spot'] as String? ?? '',
+    allergens: [
+      for (final a in (j['allergens'] as List<Object?>? ?? const []))
+        a! as String,
+    ],
+    traces: [
+      for (final a in (j['traces'] as List<Object?>? ?? const [])) a! as String,
+    ],
     care: j['care'] is Map
         ? Care.fromJson((j['care']! as Map).cast<String, Object?>())
         : null,
@@ -232,6 +241,13 @@ class Lot {
 
   /// Repères de conservation appliqués (null : aucune catégorie reconnue).
   final Care? care;
+
+  /// Allergènes déclarés par la source (étiquette, Open Food Facts) :
+  /// identifiants de `contraintes.json` (« lait », « gluten »).
+  final List<String> allergens;
+
+  /// « Peut contenir des traces de » déclarés par la source.
+  final List<String> traces;
 
   Lot copyWith({
     String? name,
@@ -267,6 +283,8 @@ class Lot {
     photo: photo ?? this.photo,
     spot: spot ?? this.spot,
     care: clearCare ? null : (care ?? this.care),
+    allergens: allergens,
+    traces: traces,
   );
 
   Map<String, Object?> toJson() => {
@@ -286,6 +304,8 @@ class Lot {
     if (photo.isNotEmpty) 'photo': photo,
     if (spot.isNotEmpty) 'spot': spot,
     if (care != null) 'care': care!.toJson(),
+    if (allergens.isNotEmpty) 'allergens': allergens,
+    if (traces.isNotEmpty) 'traces': traces,
   };
 }
 
@@ -304,6 +324,8 @@ class LotDraft {
     this.selected = true,
     this.photo = '',
     this.spot = '',
+    this.allergens = const [],
+    this.traces = const [],
   });
 
   final String name;
@@ -317,6 +339,8 @@ class LotDraft {
   final bool selected;
   final String photo;
   final String spot;
+  final List<String> allergens;
+  final List<String> traces;
 
   LotDraft copyWith({
     String? name,
@@ -343,6 +367,8 @@ class LotDraft {
     selected: selected ?? this.selected,
     photo: photo ?? this.photo,
     spot: spot ?? this.spot,
+    allergens: allergens,
+    traces: traces,
   );
 }
 
@@ -579,23 +605,121 @@ class MealLog {
   };
 }
 
+/// Profil alimentaire d'un membre (spec 017). Les allergies sont des
+/// contraintes de sécurité ; régimes et « à éviter » sont des préférences.
+/// Données de santé : enregistrées seulement après consentement ([consentAt]).
+class FoodProfile {
+  const new({
+    this.allergies = const {},
+    this.otherAllergies = const [],
+    this.diets = const {},
+    this.avoid = const [],
+    this.goal = '',
+    this.consentAt,
+    this.reviewed = false,
+  });
+
+  factory fromJson(Map<String, Object?> j) {
+    List<String> strings(String k) => [
+      for (final v in (j[k] as List<Object?>? ?? const [])) v! as String,
+    ];
+    return FoodProfile(
+      allergies: strings('allergies').toSet(),
+      otherAllergies: strings('otherAllergies'),
+      diets: strings('diets').toSet(),
+      avoid: strings('avoid'),
+      goal: j['goal'] as String? ?? '',
+      consentAt: j['consentAt'] is String
+          ? DateTime.tryParse(j['consentAt']! as String)
+          : null,
+      reviewed: j['reviewed'] as bool? ?? false,
+    );
+  }
+
+  /// Allergènes réglementaires (identifiants de `contraintes.json`).
+  final Set<String> allergies;
+
+  /// Autres allergies, en clair (« kiwi »).
+  final List<String> otherAllergies;
+  final Set<String> diets;
+
+  /// Intolérances, aliments refusés, goûts (« coriandre »).
+  final List<String> avoid;
+
+  /// Objectif déclaré (« equilibre », « perte »…), vide sinon.
+  final String goal;
+  final DateTime? consentAt;
+
+  /// La personne a vu et rempli (ou passé) son profil.
+  final bool reviewed;
+
+  bool get hasSafety => allergies.isNotEmpty || otherAllergies.isNotEmpty;
+  bool get isEmpty =>
+      !hasSafety && diets.isEmpty && avoid.isEmpty && goal.isEmpty;
+
+  FoodProfile copyWith({
+    Set<String>? allergies,
+    List<String>? otherAllergies,
+    Set<String>? diets,
+    List<String>? avoid,
+    String? goal,
+    DateTime? consentAt,
+    bool? reviewed,
+  }) => FoodProfile(
+    allergies: allergies ?? this.allergies,
+    otherAllergies: otherAllergies ?? this.otherAllergies,
+    diets: diets ?? this.diets,
+    avoid: avoid ?? this.avoid,
+    goal: goal ?? this.goal,
+    consentAt: consentAt ?? this.consentAt,
+    reviewed: reviewed ?? this.reviewed,
+  );
+
+  Map<String, Object?> toJson() => {
+    if (allergies.isNotEmpty) 'allergies': allergies.toList(),
+    if (otherAllergies.isNotEmpty) 'otherAllergies': otherAllergies,
+    if (diets.isNotEmpty) 'diets': diets.toList(),
+    if (avoid.isNotEmpty) 'avoid': avoid,
+    if (goal.isNotEmpty) 'goal': goal,
+    if (consentAt != null) 'consentAt': consentAt!.toIso8601String(),
+    if (reviewed) 'reviewed': true,
+  };
+}
+
 class Member {
-  const new({required this.id, required this.name, this.organizer = false});
+  const new({
+    required this.id,
+    required this.name,
+    this.organizer = false,
+    this.profile = const FoodProfile(),
+  });
 
   factory fromJson(Map<String, Object?> j) => Member(
     id: j['id']! as String,
     name: j['name']! as String,
     organizer: j['organizer'] as bool? ?? false,
+    profile: j['profile'] is Map
+        ? FoodProfile.fromJson((j['profile']! as Map).cast<String, Object?>())
+        : const FoodProfile(),
   );
 
   final String id;
   final String name;
   final bool organizer;
+  final FoodProfile profile;
+
+  Member copyWith({String? name, FoodProfile? profile}) => Member(
+    id: id,
+    name: name ?? this.name,
+    organizer: organizer,
+    profile: profile ?? this.profile,
+  );
 
   Map<String, Object?> toJson() => {
     'id': id,
     'name': name,
     'organizer': organizer,
+    if (!profile.isEmpty || profile.reviewed) 'profile': profile.toJson(),
   };
 }
 

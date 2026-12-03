@@ -12,6 +12,7 @@ class ProductInfo {
     this.quantity = '',
     this.ingredients = '',
     this.allergens = const [],
+    this.traces = const [],
     this.imageUrl,
     this.per100g = const {},
     this.nutriScore,
@@ -23,7 +24,12 @@ class ProductInfo {
   final String brand;
   final String quantity;
   final String ingredients;
+
+  /// Allergènes déclarés, étiquettes Open Food Facts (« en:milk »).
   final List<String> allergens;
+
+  /// « Peut contenir des traces de », étiquettes Open Food Facts.
+  final List<String> traces;
   final String? imageUrl;
 
   /// Clés Open Food Facts : energy-kcal, carbohydrates, sugars, fat,
@@ -55,7 +61,7 @@ class ProductCatalog {
       {
         'fields':
             'product_name_fr,product_name,brands,quantity,ingredients_text_fr,'
-            'ingredients_text,allergens_tags,image_front_url,nutriments,'
+            'ingredients_text,allergens_tags,traces_tags,image_front_url,nutriments,'
             'nutriscore_grade,nova_group',
       },
     );
@@ -80,7 +86,11 @@ class ProductCatalog {
           : s('ingredients_text'),
       allergens: [
         for (final a in (p['allergens_tags'] as List<Object?>? ?? const []))
-          (a! as String).split(':').last.replaceAll('-', ' '),
+          a! as String,
+      ],
+      traces: [
+        for (final a in (p['traces_tags'] as List<Object?>? ?? const []))
+          a! as String,
       ],
       imageUrl: p['image_front_url'] as String?,
       per100g: {

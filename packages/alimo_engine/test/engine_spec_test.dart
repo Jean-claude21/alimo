@@ -11,6 +11,10 @@ void main() {
   for (final file in dir.listSync().whereType<File>()) {
     final spec = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
     final today = DateTime.parse(spec['today']! as String);
+    if (spec['rule'] == 'constraints') {
+      _constraints(spec);
+      continue;
+    }
     group(spec['rule'], () {
       for (final c in spec['cases']! as List<Object?>) {
         final m = (c! as Map).cast<String, Object?>();
@@ -42,5 +46,48 @@ void main() {
     expect(sameFood('Tomates en grappe', 'tomate'), isTrue);
     expect(sameFood('Œufs', 'oeuf'), isTrue);
     expect(sameFood('Pâtes', 'tomate'), isFalse);
+  });
+}
+
+void _constraints(Map<String, Object?> spec) {
+  final rules = ConstraintRules.fromJson(
+    (jsonDecode(
+      File('../../apps/alimo/assets/content/contraintes.json')
+          .readAsStringSync(),
+    ) as Map).cast<String, Object?>(),
+  );
+  List<String> l(Object? v) => [
+    for (final e in (v as List<Object?>? ?? const [])) e! as String,
+  ];
+  group('constraints', () {
+    for (final c in spec['cases']! as List<Object?>) {
+      final m = (c! as Map).cast<String, Object?>();
+      test(m['name'], () {
+        final r = checkFood(
+          rules,
+          names: l(m['names']),
+          members: [
+            Member(
+              id: 'x',
+              name: 'X',
+              profile: FoodProfile.fromJson(
+                (m['profile']! as Map).cast<String, Object?>(),
+              ),
+            ),
+          ],
+          declared: l(m['declared']).toSet(),
+          traces: l(m['traces']).toSet(),
+          known: m['known'] as bool? ?? true,
+        );
+        final got = !r.checked
+            ? 'none'
+            : r.hits.isEmpty
+            ? 'ok'
+            : ([
+                for (final h in r.hits) '${h.verdict.name}:${h.id}',
+              ]..sort()).join(',');
+        expect(got, m['expect']);
+      });
+    }
   });
 }

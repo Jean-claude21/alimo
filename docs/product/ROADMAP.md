@@ -42,7 +42,7 @@ partie existe) · **à faire**.
 | 014 | `014-aujourdhui-vivant` | Accueil contextuel, retour après absence, moments, mouvement | — | 16, 32 | 01 | J2 | amorcé |
 | 015 | `015-magic-reset` | Zone choisie, relevé (vidéo, photo ou saisie), écarts, confirmation, zone non vue intacte | U02 · Magic Reset | 32 | 05 | J1–J2 | fait en saisie (relevé, écarts, confirmation, doublons) ; photo et vidéo à faire |
 | 016 | `016-transformations` | Préparations maison, portions et filiation, batch cooking, congélation de portions, substitutions, équipements | U04, U02 | 11, 18, 19, 20 | 08 | J2 | amorcé (restes créés après un repas) |
-| 017 | `017-profils-contraintes` | Allergies, régimes, préférences, objectifs individuels, données sensibles | U05, U11 | 22 | 09, 12 | J1 | à faire (avancé en J1 : note de cadrage) |
+| 017 | `017-profils-contraintes` | Allergies, régimes, préférences, objectifs individuels, données sensibles | U05, U11 | 22 | 09, 12 | J1 | partie 1 faite : profils par membre, fiches, lots, recettes, MCP ; objectifs avec 016 |
 | 018 | `018-prix-market` | Prix observés (Open Prices, tickets), promotions sourcées, comparaison de paniers, alternatives | U06 | 24 | 10, 11 | J3 | à faire |
 | 019 | `019-cout-pertes-autonomie` | Coût par recette et par portion, pertes valorisées, autonomie alimentaire | U07 | 01, 25, 26 | 11 | J2–J3 | à faire |
 | 020 | `020-magic-budget` | Budget, horizon, personnes → plan et achats, hypothèses, plafond irréalisable expliqué | U07, U08 · Magic Budget | 25, 27 | 10, 11 | J3 | à faire |
@@ -85,7 +85,7 @@ redéployé et vérifié à chaque fois) :
    (ouvert, entamé, transvasé, congelé, décongelé, donné, jeté) ; « Bien le conserver » au
    rangement et dans le lot ; emplacements personnalisés ; DLC/DDM expliquées. Écrans : détail du
    lot (planche 06), revue de capture (planche 03), Ma cuisine (planche 05).
-2. **017 · Allergies et préférences** : profil par membre, allergènes Open Food Facts,
+2. **017 · Allergies et préférences** (fait, partie 1) : profil par membre, allergènes Open Food Facts,
    avertissement sur les fiches et les recettes, jamais de garantie si l'info manque.
 3. **004 / 010 · Lire l'étiquette** : photo de la date (ML Kit, puis IA en option), types de
    dates distingués, consommation dictée.

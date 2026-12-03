@@ -4,6 +4,7 @@ import 'package:alimo/ui/account.dart';
 import 'package:alimo/ui/alerts.dart';
 import 'package:alimo/ui/capture.dart';
 import 'package:alimo/ui/companion.dart';
+import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/household.dart';
 import 'package:alimo/ui/kitchen.dart';
 import 'package:alimo/ui/meals.dart';
@@ -20,7 +21,9 @@ class TodayView extends StatelessWidget {
     final scope = AppScope.of(context);
     // Une proposition n'a de sens que si elle utilise au moins un aliment
     // présent : sinon on invite à ajouter des courses.
-    final best = scope.ranked.where((f) => f.available.isNotEmpty).firstOrNull;
+    final best = scope.suggested
+        .where((f) => f.available.isNotEmpty)
+        .firstOrNull;
     final soon = scope.soon;
     final hasStock = scope.state.lots.isNotEmpty;
     final hour = scope.now.hour;
@@ -58,6 +61,25 @@ class TodayView extends StatelessWidget {
               ),
             ],
           ),
+        if (profilesToAsk(scope.state) && scope.rules != null) ...[
+          const SizedBox(height: 8),
+          RowList(
+            children: [
+              AlimoRow(
+                leading: const RowMark(Icons.no_food_outlined),
+                title: 'Des allergies dans le foyer ?',
+                subtitle:
+                    'Alimo signalera les recettes et les produits à éviter',
+                onTap: () => push<void>(
+                  context,
+                  scope.state.members.length > 1
+                      ? const HouseholdView()
+                      : FoodProfileView(memberId: scope.state.members.first.id),
+                ),
+              ),
+            ],
+          ),
+        ],
         if (best != null) ...[
           const SizedBox(height: 8),
           RecipeCard(

@@ -1,6 +1,7 @@
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/account.dart';
+import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_data/alimo_data.dart';
@@ -19,11 +20,16 @@ class HouseholdView extends StatelessWidget {
     final account = scope.account;
     return ListenableBuilder(
       listenable: account,
-      builder: (context, _) => _build(context, s, account),
+      builder: (context, _) => _build(context, scope, s, account),
     );
   }
 
-  Widget _build(BuildContext context, Household s, AccountService account) {
+  Widget _build(
+    BuildContext context,
+    AppScope scope,
+    Household s,
+    AccountService account,
+  ) {
     final online = account.signedIn && account.householdId != null;
     return AlimoScreen(
       header: 'Mon foyer',
@@ -57,14 +63,17 @@ class HouseholdView extends StatelessWidget {
             ],
           ),
         ],
-        const GroupTitle('Membres'),
+        const GroupTitle('Membres et allergies'),
         RowList(
           children: [
             for (final m in s.members)
               AlimoRow(
                 leading: const RowMark(Icons.person_outline),
                 title: m.name,
-                subtitle: m.organizer ? 'Organisateur' : 'Membre',
+                subtitle:
+                    '${m.organizer ? 'Organisateur' : 'Membre'} · ${profileSummary(m.profile, scope.rules)}',
+                onTap: () =>
+                    push<void>(context, FoodProfileView(memberId: m.id)),
               ),
           ],
         ),

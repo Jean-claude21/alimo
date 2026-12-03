@@ -31,8 +31,7 @@ class _CompanionViewState extends State<CompanionView> {
         .split(' ')
         .where((w) => w.length > 2)
         .toSet();
-    final ranked = scope.ranked;
-    final mentioned = ranked
+    final mentioned = scope.suggested
         .where(
           (f) => f.recipe.ingredients.any(
             (i) => normalize(i.name).split(' ').any(words.contains),
@@ -41,7 +40,9 @@ class _CompanionViewState extends State<CompanionView> {
         .toList();
     setState(() {
       error = null;
-      answer = (mentioned.isEmpty ? ranked : mentioned).take(2).toList();
+      answer = (mentioned.isEmpty ? scope.suggested : mentioned)
+          .take(2)
+          .toList();
     });
   }
 

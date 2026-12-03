@@ -1,0 +1,25 @@
+{
+  "rule": "constraints",
+  "description": "Allergies, régimes, à éviter (spec 017). Règles : apps/alimo/assets/content/contraintes.json. Attendu : « verdict:id » triés, « ok » si rien, « none » si aucun profil.",
+  "today": "2026-12-03",
+  "cases": [
+    { "name": "allergie au lait : beurre", "profile": { "allergies": ["lait"] }, "names": ["Beurre doux"], "expect": "blocked:lait" },
+    { "name": "allergie au lait : lait de coco n'en est pas", "profile": { "allergies": ["lait"] }, "names": ["Lait de coco"], "expect": "ok" },
+    { "name": "fruits à coque : noix de coco n'en est pas", "profile": { "allergies": ["fruits-a-coque"] }, "names": ["Noix de coco râpée"], "expect": "ok" },
+    { "name": "fruits à coque : noix de cajou", "profile": { "allergies": ["fruits-a-coque"] }, "names": ["Noix de cajou"], "expect": "blocked:fruits-a-coque" },
+    { "name": "allergène déclaré par la source", "profile": { "allergies": ["oeufs"] }, "names": ["Pâtes fraîches"], "declared": ["oeufs"], "expect": "blocked:oeufs" },
+    { "name": "traces déclarées", "profile": { "allergies": ["arachides"] }, "names": ["Chocolat noir"], "traces": ["arachides"], "expect": "traces:arachides" },
+    { "name": "ingrédients inconnus : rien n'est écarté", "profile": { "allergies": ["gluten"] }, "names": ["Plat cuisiné"], "known": false, "expect": "unknown:" },
+    { "name": "mollusques : fruits à coque n'en sont pas", "profile": { "allergies": ["mollusques"] }, "names": ["Mélange fruits à coque"], "expect": "ok" },
+    { "name": "autre allergie en clair", "profile": { "otherAllergies": ["kiwi"] }, "names": ["Kiwis"], "expect": "blocked:kiwi" },
+    { "name": "végétarien : des pâtes, oui", "profile": { "diets": ["vegetarien"] }, "names": ["Pâtes", "Tomates"], "expect": "ok" },
+    { "name": "végétarien : pâté, non", "profile": { "diets": ["vegetarien"] }, "names": ["Pâté de campagne"], "expect": "conflict:vegetarien" },
+    { "name": "végétarien : poisson, non", "profile": { "diets": ["vegetarien"] }, "names": ["Saumon fumé"], "expect": "conflict:vegetarien" },
+    { "name": "végétalien : œufs, non", "profile": { "diets": ["vegetalien"] }, "names": ["Œufs", "Ciboulette"], "expect": "conflict:vegetalien" },
+    { "name": "sans porc : jambon de dinde, oui", "profile": { "diets": ["sans-porc"] }, "names": ["Jambon de dinde"], "expect": "ok" },
+    { "name": "halal : viande à vérifier", "profile": { "diets": ["halal"] }, "names": ["Steak haché"], "expect": "verify:halal" },
+    { "name": "halal : porc, non", "profile": { "diets": ["halal"] }, "names": ["Lardons"], "expect": "conflict:sans-porc" },
+    { "name": "à éviter : coriandre", "profile": { "avoid": ["coriandre"] }, "names": ["Coriandre fraîche"], "expect": "conflict:coriandre" },
+    { "name": "aucun profil : pas de vérification", "profile": {}, "names": ["Beurre"], "expect": "none" }
+  ]
+}

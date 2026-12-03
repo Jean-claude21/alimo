@@ -38,6 +38,16 @@ class Content {
 
 Future<FoodTable>? _foods;
 Future<CareGuide>? _guide;
+Future<ConstraintRules>? _rules;
+
+/// Allergènes et régimes (spec 017).
+Future<ConstraintRules> loadConstraintRules() => _rules ??= rootBundle
+    .loadString('assets/content/contraintes.json')
+    .then(
+      (s) => ConstraintRules.fromJson(
+        (jsonDecode(s) as Map).cast<String, Object?>(),
+      ),
+    );
 
 /// Registre de conservation (spec 006).
 Future<CareGuide> loadCareGuide() => _guide ??= rootBundle
@@ -73,7 +83,31 @@ class AppScope extends InheritedNotifier<FoodAction> {
   Household get state => notifier!.state;
   DateTime get now => notifier!.now;
 
-  List<RecipeFit> get ranked => rankRecipes(content.recipes, state.lots, now);
+  ConstraintRules? get rules => notifier!.rules;
+
+  /// Vérification d'une recette pour le foyer (spec 017) ; null si personne
+  /// n'a rien déclaré ou sans règles.
+  ConstraintCheck? checkRecipeFor(Recipe r) {
+    final x = rules;
+    if (x == null || state.members.every((m) => m.profile.isEmpty)) return null;
+    return checkRecipe(x, r, state.members, lots: state.lots);
+  }
+
+  bool _risky(RecipeFit f) => switch (checkRecipeFor(f.recipe)?.verdict) {
+    Verdict.blocked || Verdict.traces => true,
+    _ => false,
+  };
+
+  /// Toutes les recettes, les plus faisables d'abord ; celles qui contiennent
+  /// un allergène d'un membre passent en dernier.
+  List<RecipeFit> get ranked {
+    final all = rankRecipes(content.recipes, state.lots, now);
+    final risky = all.where(_risky).toSet();
+    return [...all.where((f) => !risky.contains(f)), ...risky];
+  }
+
+  /// Ce qu'Alimo propose de lui-même : jamais une recette à allergène.
+  List<RecipeFit> get suggested => ranked.where((f) => !_risky(f)).toList();
   List<Lot> get soon =>
       useSoon(state.lots, now, daysBefore: state.alerts.daysBefore);
 }

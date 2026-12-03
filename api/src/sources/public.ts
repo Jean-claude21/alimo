@@ -8,6 +8,9 @@ export interface Product {
   quantity: string;
   ingredients: string;
   allergens: string[];
+  /** Étiquettes Open Food Facts brutes (« en:milk ») des allergènes et des traces déclarés. */
+  allergenTags: string[];
+  traceTags: string[];
   imageUrl: string | null;
   per100g: Record<string, number>;
   nutriScore: string | null;
@@ -36,7 +39,7 @@ export async function productByGtin(gtin: string, fetcher: typeof fetch = fetch)
   const hit = productCache.get(code);
   if (hit && Date.now() - hit.at < 24 * HOUR) return hit.value;
   const fields =
-    "product_name_fr,product_name,brands,quantity,ingredients_text_fr,ingredients_text,allergens_tags,image_front_url,nutriments,nutriscore_grade,nova_group";
+    "product_name_fr,product_name,brands,quantity,ingredients_text_fr,ingredients_text,allergens_tags,traces_tags,image_front_url,nutriments,nutriscore_grade,nova_group";
   const res = await fetcher(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=${fields}`, {
     headers: { "User-Agent": UA },
     signal: AbortSignal.timeout(10_000),
@@ -60,6 +63,8 @@ export async function productByGtin(gtin: string, fetcher: typeof fetch = fetch)
       quantity: s("quantity"),
       ingredients: s("ingredients_text_fr") || s("ingredients_text"),
       allergens: ((p.allergens_tags as string[] | undefined) ?? []).map((a) => a.split(":").pop()!.replaceAll("-", " ")),
+      allergenTags: (p.allergens_tags as string[] | undefined) ?? [],
+      traceTags: (p.traces_tags as string[] | undefined) ?? [],
       imageUrl: typeof p.image_front_url === "string" ? p.image_front_url : null,
       per100g,
       nutriScore: /^[a-e]$/.test(s("nutriscore_grade")) ? s("nutriscore_grade") : null,

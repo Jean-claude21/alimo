@@ -13,7 +13,9 @@ Future<void> main() async {
   await initializeDateFormatting('fr_FR');
   final action = FoodAction(PrefsHouseholdStore());
   final content = await Content.load();
-  action.guide = await loadCareGuide();
+  action
+    ..guide = await loadCareGuide()
+    ..rules = await loadConstraintRules();
   await action.init();
   await action.applyCareToAll();
   final account = AccountService(action, apiUrl: apiUrl());

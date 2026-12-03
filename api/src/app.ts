@@ -8,6 +8,7 @@ import type pg from "pg";
 import { z } from "zod";
 import { aiRoutes, type AiConfig } from "./ai.js";
 import { authRoutes, requireUser, type AuthVariables } from "./auth.js";
+import { checkFood, loadConstraintRules, type ConstraintRules } from "./engine/constraints.js";
 import { confidence, dateStatus, rankRecipes, type Lot, type Recipe } from "./engine/engine.js";
 import { householdRoutes } from "./household.js";
 import { privacyRoutes, type NeonAdmin } from "./privacy.js";
@@ -40,7 +41,29 @@ const lotSchema = z.object({
   dateKind: z.enum(["none", "dlc", "ddm"]).optional(),
   expiry: z.string().nullable().optional(),
   opened: z.boolean().optional(),
+  added: z.string().optional(),
   lastSeen: z.string().optional(),
+  events: z.array(z.object({ type: z.string(), date: z.string() })).optional(),
+  care: z
+    .object({
+      id: z.string(),
+      days: z.record(z.string(), z.number()).optional(),
+      opened: z.number().optional(),
+      thawed: z.number().optional(),
+    })
+    .nullable()
+    .optional(),
+  allergens: z.array(z.string()).optional(),
+  traces: z.array(z.string()).optional(),
+});
+
+// Profil alimentaire transmis par l'appelant (spec 017) : jamais stocké ici.
+const profileSchema = z.object({
+  name: z.string().default("Quelqu'un"),
+  allergies: z.array(z.string()).optional(),
+  otherAllergies: z.array(z.string()).optional(),
+  diets: z.array(z.string()).optional(),
+  avoid: z.array(z.string()).optional(),
 });
 
 function today() {
@@ -73,7 +96,7 @@ function loadFoods(dir: string) {
   };
 }
 
-export function buildMcp(recipes: Recipe[]) {
+export function buildMcp(recipes: Recipe[], rules: ConstraintRules) {
   const server = new McpServer({ name: "alimo", version: "0.1.0" });
   server.registerTool(
     "product_by_barcode",
@@ -104,17 +127,36 @@ export function buildMcp(recipes: Recipe[]) {
     {
       title: "Quoi cuisiner",
       description:
-        "Classe les recettes Alimo selon un stock donné : faisables d'abord, puis celles qui utilisent ce qui presse. Ne modifie rien.",
-      inputSchema: { lots: z.array(lotSchema), today: z.string().optional() },
+        "Classe les recettes Alimo selon un stock donné : faisables d'abord, puis celles qui utilisent ce qui presse. " +
+        "Avec des profils (allergies, régimes), écarte les recettes qui contiennent un allergène et signale les conflits ; " +
+        "ne garantit jamais qu'une recette est sans risque. Ne modifie rien.",
+      inputSchema: {
+        lots: z.array(lotSchema),
+        today: z.string().optional(),
+        profiles: z.array(profileSchema).optional(),
+      },
     },
-    async ({ lots, today: t }) => {
-      const ranked = rankRecipes(recipes, lots as Lot[], t ?? today()).slice(0, 5);
-      const text = ranked.map((f) => ({
-        recipe: f.recipe.title,
-        minutes: f.recipe.minutes,
-        missing: f.missing.map((i) => i.name),
-        usesSoon: f.usesSoon,
-      }));
+    async ({ lots, today: t, profiles }) => {
+      const members = (profiles ?? []).map(({ name, ...profile }) => ({ name, profile }));
+      const ranked = rankRecipes(recipes, lots as Lot[], t ?? today())
+        .map((f) => ({
+          f,
+          check: checkFood(rules, { names: f.recipe.ingredients.map((i) => i.name), members }),
+        }))
+        .filter(({ check }) => check.verdict !== "blocked" && check.verdict !== "traces")
+        .slice(0, 5);
+      const text = {
+        notice: members.length ? rules.notice : undefined,
+        recipes: ranked.map(({ f, check }) => ({
+          recipe: f.recipe.title,
+          minutes: f.recipe.minutes,
+          missing: f.missing.map((i) => i.name),
+          usesSoon: f.usesSoon,
+          ...(check.hits.length
+            ? { warnings: check.hits.map((h) => `${h.member} · ${h.label} : ${h.found}`) }
+            : {}),
+        })),
+      };
       return { content: [{ type: "text", text: JSON.stringify(text) }] };
     },
   );
@@ -124,6 +166,7 @@ export function buildMcp(recipes: Recipe[]) {
 export function createApp(config: Config) {
   const app = new Hono<{ Variables: AuthVariables }>();
   const recipes = loadRecipes(config.contentDir);
+  const rules = loadConstraintRules(config.contentDir);
   const pool = config.pool;
 
   // /health ne touche jamais la base (règle d'exploitation) ; /health/db la vérifie.
@@ -205,7 +248,7 @@ export function createApp(config: Config) {
   // MCP (Streamable HTTP, sans état).
   app.all("/mcp", async (c) => {
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined });
-    await buildMcp(recipes).connect(transport);
+    await buildMcp(recipes, rules).connect(transport);
     return transport.handleRequest(c.req.raw);
   });
 

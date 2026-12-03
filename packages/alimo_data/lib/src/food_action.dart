@@ -62,6 +62,10 @@ class FoodAction extends ChangeNotifier {
   /// Null tant qu'il n'est pas chargé : les lots restent sans repères.
   CareGuide? guide;
 
+  /// Allergènes et régimes (spec 017). Null tant qu'ils ne sont pas chargés :
+  /// aucune vérification n'est alors affichée.
+  ConstraintRules? rules;
+
   Household get state => _state;
   bool get ready => _ready;
   DateTime get now => _clock();
@@ -134,6 +138,8 @@ class FoodAction extends ChangeNotifier {
           photo: d.photo,
           spot: d.spot,
           care: guide?.careFor(d.name),
+          allergens: d.allergens,
+          traces: d.traces,
           events: [LotEvent(type: LotEventType.achat, date: today)],
         ),
     ];
@@ -570,6 +576,23 @@ class FoodAction extends ChangeNotifier {
       ],
     ),
   );
+
+  /// Profil alimentaire d'un membre (spec 017). Les allergies sont des
+  /// données de santé : l'écran demande le consentement avant (consentAt).
+  Future<void> saveProfile(String memberId, FoodProfile profile) => _commit(
+    _state.copyWith(
+      members: [
+        for (final m in _state.members)
+          if (m.id == memberId) m.copyWith(profile: profile) else m,
+      ],
+    ),
+  );
+
+  /// Vérifie un aliment pour tout le foyer ; null sans règles chargées.
+  ConstraintCheck? checkLotFor(Lot lot) {
+    final r = rules;
+    return r == null ? null : checkLot(r, lot, _state.members);
+  }
 
   Future<void> saveAlertSettings(AlertSettings settings) =>
       _commit(_state.copyWith(alerts: settings));

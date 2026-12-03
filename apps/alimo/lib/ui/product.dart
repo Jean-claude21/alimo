@@ -1,11 +1,13 @@
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/capture.dart';
+import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo_capture/alimo_capture.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_data/alimo_data.dart';
 import 'package:alimo_design/alimo_design.dart';
+import 'package:alimo_engine/alimo_engine.dart';
 import 'package:flutter/material.dart';
 
 /// Planche 04 · Fiche produit et nutrition, sourcée Open Food Facts.
@@ -28,6 +30,29 @@ class ProductView extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = product;
     final scope = AppScope.of(context);
+    final rules = scope.rules;
+    // Étiquettes Open Food Facts → identifiants des 14 allergènes.
+    List<String> ids(List<String> tags) => [
+      for (final t in tags) ?rules?.fromOff(t),
+    ];
+    final allergens = ids(p.allergens);
+    final traces = [
+      for (final id in ids(p.traces))
+        if (!allergens.contains(id)) id,
+    ];
+    String labels(List<String> l) => l
+        .map((id) => rules?.allergen(id)?.label.toLowerCase() ?? id)
+        .join(', ');
+    final check = rules == null
+        ? null
+        : checkFood(
+            rules,
+            names: [p.name, if (p.ingredients.isNotEmpty) p.ingredients],
+            members: scope.state.members,
+            declared: allergens.toSet(),
+            traces: traces.toSet(),
+            known: p.ingredients.isNotEmpty,
+          );
     return AlimoScreen(
       header: 'Fiche produit',
       actions: [
@@ -56,6 +81,8 @@ class ProductView extends StatelessWidget {
                 gtin: p.gtin,
                 zone: guessZone(p.name, fallback: Zone.placard),
                 photo: photo,
+                allergens: allergens,
+                traces: traces,
               ),
             );
             if (d == null || !context.mounted) return;
@@ -120,6 +147,14 @@ class ProductView extends StatelessWidget {
             ],
           ),
         ],
+        const SizedBox(height: 8),
+        ConstraintNotice(
+          check,
+          showOk: scope.state.members.any((m) => m.profile.hasSafety),
+          okLine:
+              'Aucun allergène de ton foyer dans ce que la source déclare. '
+              'L’emballage fait foi.',
+        ),
         const Divider(height: 22, color: AlimoColors.line),
         Text('Ingrédients', style: AlimoText.rowTitle),
         const SizedBox(height: 4),
@@ -178,11 +213,18 @@ class ProductView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  p.allergens.isEmpty
+                  allergens.isEmpty
                       ? 'Aucun allergène déclaré par la source.'
-                      : 'Allergènes déclarés : ${p.allergens.join(', ')}.',
+                      : 'Contient : ${labels(allergens)}.',
                   style: AlimoText.body,
                 ),
+                if (traces.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    'Peut contenir des traces de : ${labels(traces)}.',
+                    style: AlimoText.body,
+                  ),
+                ],
                 const SizedBox(height: 8),
                 Text(
                   'Source : ${p.source}. Vérifie toujours l’emballage, qui fait foi.',
