@@ -5,6 +5,7 @@ import 'package:alimo/ui/capture.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo_capture/alimo_capture.dart';
 import 'package:alimo_core/alimo_core.dart';
+import 'package:alimo_data/alimo_data.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:alimo_engine/alimo_engine.dart';
 import 'package:flutter/material.dart';
@@ -68,8 +69,8 @@ class KitchenView extends StatelessWidget {
           actions: [
             PrimaryButton(
               toCheck > 0
-                  ? 'Vérifier cette zone · $toCheck à revoir'
-                  : 'Vérifier cette zone',
+                  ? 'Faire le point · $toCheck à revoir'
+                  : 'Faire le point de cette zone',
               onPressed: lots.isEmpty
                   ? null
                   : () => push<void>(context, ReconcileView(zone: zone)),
@@ -132,10 +133,126 @@ IconData _iconFor(String name) {
   return Icons.eco_outlined;
 }
 
-/// Planche 05.4 · Réconcilier : seulement ce qui demande une vérification.
-class ReconcileView extends StatelessWidget {
+/// Planche 05.4 · Magic Reset d'une zone (spec 015) : un relevé rapide,
+/// confirmé en une fois. Ce qui n'est pas relevé et les autres zones restent
+/// intacts.
+class ReconcileView extends StatefulWidget {
   const new({required this.zone, super.key});
   final Zone zone;
+
+  @override
+  State<ReconcileView> createState() => _ReconcileViewState();
+}
+
+class _ReconcileViewState extends State<ReconcileView> {
+  final entries = <String, ResetEntry>{};
+  final merges = <String>{}; // ids du premier lot de chaque groupe choisi
+  bool busy = false;
+
+  Zone get zone => widget.zone;
+
+  void _mark(String id, {required bool present}) => setState(() {
+    final e = entries[id];
+    entries[id] = ResetEntry(present: present, quantity: e?.quantity);
+    if (e != null && e.present == present && e.quantity == null) {
+      entries.remove(id); // second appui : on annule le relevé
+    }
+  });
+
+  Future<void> _quantity(Lot l) async {
+    final ctrl = TextEditingController(
+      text: fmtQty(entries[l.id]?.quantity ?? l.quantity, '').trim(),
+    );
+    final q = await showAlimoSheet<double>(
+      context,
+      title: 'Combien reste-t-il ?',
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FieldLabel(
+            '${l.name} (${l.unit})',
+            TextField(
+              controller: ctrl,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+            ),
+          ),
+          sheetButtons(
+            context,
+            save: 'Valider',
+            onSave: () => Navigator.of(context)
+                .pop(double.tryParse(ctrl.text.replaceAll(',', '.').trim())),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (q == null || !mounted) return;
+    setState(
+      () => entries[l.id] = q <= 0
+          ? const ResetEntry(present: false)
+          : ResetEntry(present: true, quantity: q),
+    );
+  }
+
+  Future<void> _validate(List<Lot> lots, List<List<Lot>> groups) async {
+    final scope = AppScope.of(context);
+    final chosen = [
+      for (final g in groups)
+        if (merges.contains(g.first.id)) [for (final l in g) l.id],
+    ];
+    final here = entries.values.where((e) => e.present).length;
+    final gone = entries.length - here;
+    final untouched = lots.where((l) => !entries.containsKey(l.id)).length;
+    final ok = await showAlimoSheet<bool>(
+      context,
+      title: 'Valider le relevé ?',
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            [
+              if (here > 0)
+                '$here aliment${here > 1 ? 's' : ''} confirmé${here > 1 ? 's' : ''}',
+              if (gone > 0) '$gone retiré${gone > 1 ? 's' : ''}',
+              if (chosen.isNotEmpty)
+                '${chosen.length} regroupement${chosen.length > 1 ? 's' : ''}',
+            ].join(' · '),
+            style: AlimoText.body,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            untouched == 0
+                ? 'Tout le ${zone.label.toLowerCase()} a été relevé.'
+                : '$untouched aliment${untouched > 1 ? 's' : ''} non relevé${untouched > 1 ? 's' : ''} : ${untouched > 1 ? 'ils restent' : 'il reste'} tel${untouched > 1 ? 's' : ''} quel${untouched > 1 ? 's' : ''}.',
+            style: AlimoText.small,
+          ),
+          const SizedBox(height: 12),
+          sheetButtons(
+            context,
+            save: 'Valider',
+            onSave: () => Navigator.of(context).pop(true),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => busy = true);
+    final s = await scope.action.resetZone(zone, entries, merge: chosen);
+    if (!mounted) return;
+    toast(
+      context,
+      [
+        '${zone.label} à jour',
+        if (s.removed > 0) '${s.removed} retiré${s.removed > 1 ? 's' : ''}',
+        if (s.merged > 0)
+          '${s.merged} doublon${s.merged > 1 ? 's' : ''} regroupé${s.merged > 1 ? 's' : ''}',
+      ].join(' · '),
+    );
+    Navigator.of(context).maybePop();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -147,60 +264,126 @@ class ReconcileView extends StatelessWidget {
           scope.now,
         ).index.compareTo(confidence(a, scope.now).index),
       );
+    // Un lot retiré pendant le relevé ne se regroupe plus.
+    final groups = duplicateGroups(
+      lots.where((l) => entries[l.id]?.present ?? true),
+    );
+    final count = entries.length + merges.length;
     final pending = lots
         .where((l) => confidence(l, scope.now) != Confidence.seen)
-        .toList();
+        .length;
     return AlimoScreen(
-      header: 'Réconcilier · ${zone.label}',
-      title: 'Vérifier le ${zone.label.toLowerCase()}',
-      subtitle: pending.isEmpty
-          ? 'Tout a été vu récemment. Rien à revoir.'
-          : 'Dis-nous seulement ce qui est encore là. ${pending.length} aliment${pending.length > 1 ? 's' : ''} à revoir.',
+      header: 'Magic Reset · ${zone.label}',
+      title: 'Faire le point du ${zone.label.toLowerCase()}',
+      subtitle: pending == 0
+          ? 'Tout a été vu récemment. Relève seulement ce qui a changé.'
+          : 'Ouvre le ${zone.label.toLowerCase()} et dis ce qui est là. $pending aliment${pending > 1 ? 's' : ''} à revoir en premier.',
       actions: [
+        PrimaryButton(
+          count == 0 ? 'Valider le relevé' : 'Valider le relevé · $count',
+          onPressed: count == 0 || busy ? null : () => _validate(lots, groups),
+        ),
         OutlineAction(
-          'Vérifier avec la caméra',
-          icon: Icons.photo_camera_outlined,
-          onPressed: () =>
-              push<void>(context, const CaptureView(mode: CaptureMode.photo)),
+          'Tout le reste est là',
+          onPressed: lots.every((l) => entries.containsKey(l.id))
+              ? null
+              : () => setState(() {
+                  for (final l in lots) {
+                    entries.putIfAbsent(
+                      l.id,
+                      () => const ResetEntry(present: true),
+                    );
+                  }
+                }),
         ),
       ],
       children: [
+        if (lots.isEmpty)
+          Note('Rien au ${zone.label.toLowerCase()} pour l’instant.'),
         RowList(
           children: [
-            for (final l in pending)
+            for (final l in lots)
               AlimoRow(
                 title: l.name,
-                subtitle:
-                    '${fmtQty(l.quantity, l.unit)} · ${confidence(l, scope.now).label}',
+                subtitle: _line(l, scope.now),
+                chevron: false,
+                onTap: () => _quantity(l),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _Mini('Plus là', () async {
-                      await scope.action.verifyLot(l.id, present: false);
-                      if (context.mounted) toast(context, '${l.name} retiré');
-                    }),
+                    _Mini(
+                      'Plus là',
+                      () => _mark(l.id, present: false),
+                      filled: entries[l.id]?.present == false,
+                      warm: true,
+                    ),
                     const SizedBox(width: 5),
                     _Mini(
                       'Là',
-                      () => scope.action.verifyLot(l.id, present: true),
-                      filled: true,
+                      () => _mark(l.id, present: true),
+                      filled: entries[l.id]?.present ?? false,
                     ),
                   ],
                 ),
               ),
           ],
         ),
-        if (pending.isEmpty) const Note('Ta cuisine est à jour.'),
+        if (groups.isNotEmpty) ...[
+          const GroupTitle('Doublons à regrouper'),
+          RowList(
+            children: [
+              for (final g in groups)
+                AlimoRow(
+                  leading: const RowMark(Icons.merge_type),
+                  title: '${g.first.name} · ${g.length} lots',
+                  subtitle:
+                      '${g.first.expiry == null ? 'Sans date' : 'Même date'} : un seul lot de ${fmtQty(g.fold<double>(0, (s, l) => s + (entries[l.id]?.quantity ?? l.quantity)), g.first.unit)}',
+                  chevron: false,
+                  trailing: _Mini(
+                    merges.contains(g.first.id) ? 'Regroupé' : 'Regrouper',
+                    () => setState(() {
+                      merges.contains(g.first.id)
+                          ? merges.remove(g.first.id)
+                          : merges.add(g.first.id);
+                    }),
+                    filled: merges.contains(g.first.id),
+                  ),
+                ),
+            ],
+          ),
+          const Note(
+            'Deux dates différentes restent deux lots : on ne mélange jamais une date courte avec une plus longue.',
+          ),
+        ],
+        const SizedBox(height: 4),
+        QuietLink(
+          'Vérifier avec la caméra',
+          onTap: () =>
+              push<void>(context, const CaptureView(mode: CaptureMode.photo)),
+        ),
       ],
     );
+  }
+
+  String _line(Lot l, DateTime now) {
+    final e = entries[l.id];
+    if (e == null) {
+      return '${fmtQty(l.quantity, l.unit)} · ${confidence(l, now).label}';
+    }
+    if (!e.present) return 'Plus là : sera retiré';
+    if (e.quantity != null && e.quantity != l.quantity) {
+      return '${fmtQty(e.quantity!, l.unit)} (avant ${fmtQty(l.quantity, l.unit)})';
+    }
+    return '${fmtQty(l.quantity, l.unit)} · là';
   }
 }
 
 class _Mini extends StatelessWidget {
-  const new(this.label, this.onTap, {this.filled = false});
+  const new(this.label, this.onTap, {this.filled = false, this.warm = false});
   final String label;
   final VoidCallback onTap;
   final bool filled;
+  final bool warm;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -209,7 +392,9 @@ class _Mini extends StatelessWidget {
         ? FilledButton(
             onPressed: onTap,
             style: FilledButton.styleFrom(
-              backgroundColor: AlimoColors.forest,
+              backgroundColor: warm
+                  ? AlimoColors.peachText
+                  : AlimoColors.forest,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(7),
