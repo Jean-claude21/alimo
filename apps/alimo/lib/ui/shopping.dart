@@ -181,7 +181,7 @@ class BudgetView extends StatelessWidget {
     final cap = scope.state.weeklyBudgetCents;
     final spent = scope.action.spentThisWeekCents();
     final left = cap - spent;
-    final withStock = scope.ranked.take(3).toList();
+    final withStock = scope.suggested.take(3).toList();
     return AlimoScreen(
       header: 'Courses',
       title: 'Mon budget',

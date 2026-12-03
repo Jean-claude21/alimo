@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
+import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/planning.dart';
 import 'package:alimo_core/alimo_core.dart';
@@ -20,7 +21,7 @@ class MealsMenuView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
-    final best = scope.ranked.first;
+    final best = scope.suggested.firstOrNull ?? scope.ranked.first;
     return AlimoScreen(
       header: 'Repas',
       title: 'Repas',
@@ -94,6 +95,7 @@ class RecipeView extends StatelessWidget {
       ],
       children: [
         HeroPhoto(asset: recipe.image),
+        ConstraintNotice(scope.checkRecipeFor(recipe), showOk: true),
         const GroupTitle('Ingrédients'),
         _IngredientList(recipe: recipe, fit: f),
         if (f.missing.isNotEmpty) ...[
@@ -459,7 +461,9 @@ class DiscoverView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ranked = AppScope.of(context).ranked;
+    final scope = AppScope.of(context);
+    final ranked = scope.ranked;
+    final named = scope.state.members.where((m) => !m.profile.isEmpty).length;
     return AlimoScreen(
       header: 'Repas',
       title: 'Découvrir',
@@ -469,7 +473,13 @@ class DiscoverView extends StatelessWidget {
           RecipeCard(
             title: f.recipe.title,
             image: f.recipe.image,
-            caption: fitCaption(f),
+            caption: switch (constraintCaption(
+              scope.checkRecipeFor(f.recipe),
+              named,
+            )) {
+              final w? => '${fitCaption(f)} · $w',
+              null => fitCaption(f),
+            },
             onTap: () => push<void>(context, RecipeView(recipe: f.recipe)),
           ),
       ],

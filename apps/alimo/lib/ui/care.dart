@@ -93,7 +93,7 @@ class DeadlineCard extends StatelessWidget {
           .toList();
       // Rangé là où il se garde mal : on le dit au lieu d'estimer.
       if (category != null && where!.isNotEmpty) {
-        return _Panel(
+        return InfoPanel(
           warm: true,
           title: 'Pas d’estimation ${_inZone(lot.zone)}',
           badge: null,
@@ -112,7 +112,7 @@ class DeadlineCard extends StatelessWidget {
           ),
         );
       }
-      return _Panel(
+      return InfoPanel(
         warm: false,
         title: 'Pas encore de date',
         badge: null,
@@ -196,7 +196,7 @@ class DeadlineCard extends StatelessWidget {
       DeadlineKind.thawed => 'Décongélation',
       DeadlineKind.estimate => 'Estimation',
     };
-    return _Panel(
+    return InfoPanel(
       warm: soon,
       title: title,
       badge: badge,
@@ -214,13 +214,14 @@ String _lowerFirst(String s) =>
 String? _stateLabel(CareCategory? c, String? state) =>
     c?.states.where((s) => s.id == state).firstOrNull?.label;
 
-class _Panel extends StatelessWidget {
+class InfoPanel extends StatelessWidget {
   const new({
     required this.warm,
     required this.title,
     required this.badge,
     required this.lines,
     this.footer,
+    super.key,
   });
   final bool warm;
   final String title;
@@ -320,7 +321,7 @@ class _States extends StatelessWidget {
           runSpacing: 6,
           children: [
             for (final s in states)
-              _Pill(
+              ChoicePill(
                 s.label,
                 selected: lot.care?.state == s.id,
                 onTap: () => action.setLotState(lot.id, s.id),
@@ -332,8 +333,13 @@ class _States extends StatelessWidget {
   }
 }
 
-class _Pill extends StatelessWidget {
-  const new(this.label, {required this.onTap, this.selected = false});
+class ChoicePill extends StatelessWidget {
+  const new(
+    this.label, {
+    required this.onTap,
+    this.selected = false,
+    super.key,
+  });
   final String label;
   final VoidCallback onTap;
   final bool selected;
@@ -513,7 +519,7 @@ class LotGestures extends StatelessWidget {
                   ('La moitié', lot.quantity / 2),
                   if (lot.unit == 'pièces' || lot.unit == 'pots') ('1', 1.0),
                 ])
-                  _Pill(label, onTap: () => Navigator.of(context).pop(q)),
+                  ChoicePill(label, onTap: () => Navigator.of(context).pop(q)),
               ],
             ),
           if (error != null) Note(error!, warm: true),
@@ -629,7 +635,7 @@ Future<void> moveLotSheet(BuildContext context, Lot lot) async {
             runSpacing: 6,
             children: [
               for (final s in spots)
-                _Pill(
+                ChoicePill(
                   s,
                   selected: spot == s,
                   onTap: () => setState(() => spot = spot == s ? '' : s),
@@ -717,7 +723,7 @@ class CareTipsSection extends StatelessWidget {
                 leading: const RowMark(Icons.swap_horiz),
                 title: 'Plutôt ${_inZone(c.zone)}',
                 subtitle: t.why ?? t.where,
-                trailing: _Pill(
+                trailing: ChoicePill(
                   'Déplacer',
                   onTap: () => scope.action.moveLot(lot.id, c.zone),
                 ),

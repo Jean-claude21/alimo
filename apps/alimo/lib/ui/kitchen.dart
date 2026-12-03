@@ -3,6 +3,7 @@ import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/alerts.dart';
 import 'package:alimo/ui/capture.dart';
 import 'package:alimo/ui/care.dart';
+import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo_capture/alimo_capture.dart';
 import 'package:alimo_core/alimo_core.dart';
@@ -503,6 +504,7 @@ class LotDetailView extends StatelessWidget {
       children: [
         _LotPhoto(l),
         DeadlineCard(l, onAddDate: () => _edit(context, l)),
+        ConstraintNotice(AppScope.of(context).action.checkLotFor(l)),
         Row(
           children: [
             Text('Confiance : ', style: AlimoText.small),
@@ -565,6 +567,15 @@ class LotDetailView extends StatelessWidget {
               subtitle: l.lotNumber.isEmpty ? 'Non renseigné' : l.lotNumber,
             ),
             AlimoRow(title: 'Ajouté', subtitle: fmtDate(l.added)),
+            if (l.allergens.isNotEmpty || l.traces.isNotEmpty)
+              AlimoRow(
+                title: 'Allergènes déclarés',
+                subtitle: [
+                  if (l.allergens.isNotEmpty) _allergens(context, l.allergens),
+                  if (l.traces.isNotEmpty)
+                    'traces : ${_allergens(context, l.traces).toLowerCase()}',
+                ].join(' · '),
+              ),
           ],
         ),
         const GroupTitle('Dates d’opération'),
@@ -821,4 +832,10 @@ class _LotPhoto extends StatelessWidget {
       ],
     );
   }
+}
+
+String _allergens(BuildContext context, List<String> ids) {
+  final rules = AppScope.of(context).rules;
+  final l = [for (final id in ids) rules?.allergen(id)?.label ?? id].join(', ');
+  return l.isEmpty ? l : l[0].toUpperCase() + l.substring(1).toLowerCase();
 }

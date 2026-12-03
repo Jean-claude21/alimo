@@ -42,6 +42,31 @@ it("MCP expose les trois outils", async () => {
   for (const name of ["product_by_barcode", "food_recalls", "what_to_cook"]) expect(text).toContain(name);
 });
 
+it("MCP « quoi cuisiner » écarte les recettes qui contiennent un allergène", async () => {
+  const res = await app.request("/mcp", {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 2,
+      method: "tools/call",
+      params: {
+        name: "what_to_cook",
+        arguments: {
+          today: "2026-12-03",
+          lots: [{ name: "Œufs", quantity: 6, unit: "pièces", zone: "frigo" }],
+          profiles: [{ name: "Lina", allergies: ["oeufs"] }],
+        },
+      },
+    }),
+  });
+  const text = await res.text();
+  expect(text).not.toContain("Omelette");
+  expect(text).not.toContain("Chakchouka");
+  expect(text).toContain("Soupe de légumes");
+  expect(text).toContain("garantit");
+});
+
 describe("repères Ciqual", () => {
   it("trouve un aliment brut et cite la source", async () => {
     const res = await app.request("/v1/foods?q=tomate%20crue");

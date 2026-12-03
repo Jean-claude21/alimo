@@ -1,0 +1,556 @@
+{
+ "version": "2026-12-03",
+ "status": "v1 : 14 allergènes à déclaration obligatoire (règlement UE 1169/2011, annexe II) et régimes courants. Mots-clés à relire par un référent avant la bêta (spec 017).",
+ "notice": "Alimo cherche dans les ingrédients connus et les allergènes déclarés. Il ne garantit jamais qu'un plat est sans risque : l'étiquette fait foi.",
+ "sources": [
+  {
+   "title": "Règlement (UE) n° 1169/2011, annexe II",
+   "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32011R1169"
+  },
+  {
+   "title": "Anses · Allergies alimentaires",
+   "url": "https://www.anses.fr/fr/content/les-allergies-alimentaires"
+  },
+  {
+   "title": "Open Food Facts · allergènes et traces déclarés (ODbL)",
+   "url": "https://world.openfoodfacts.org"
+  }
+ ],
+ "allergens": [
+  {
+   "id": "gluten",
+   "label": "Gluten",
+   "off": [
+    "en:gluten"
+   ],
+   "words": [
+    "gluten",
+    "blé",
+    "froment",
+    "épeautre",
+    "seigle",
+    "orge",
+    "avoine",
+    "kamut",
+    "farine",
+    "pâtes",
+    "spaghetti",
+    "penne",
+    "tagliatelle",
+    "lasagne",
+    "nouilles",
+    "pain",
+    "baguette",
+    "brioche",
+    "croissant",
+    "viennoiserie",
+    "biscuit",
+    "gâteau",
+    "semoule",
+    "couscous",
+    "boulgour",
+    "chapelure",
+    "panure",
+    "pané",
+    "croûton",
+    "sauce soja",
+    "bière",
+    "seitan",
+    "pâte feuilletée",
+    "pâte brisée",
+    "pâte sablée",
+    "pâte à pizza",
+    "pizza",
+    "crêpe",
+    "gnocchi",
+    "ravioli",
+    "tortilla",
+    "wrap",
+    "pain de mie",
+    "quiche",
+    "tarte",
+    "madeleine",
+    "muesli",
+    "céréales"
+   ],
+   "except": [
+    "farine de riz",
+    "farine de maïs",
+    "farine de sarrasin",
+    "farine de manioc",
+    "nouilles de riz",
+    "pain sans gluten",
+    "pâtes sans gluten",
+    "galette de riz",
+    "tortilla de maïs"
+   ]
+  },
+  {
+   "id": "crustaces",
+   "label": "Crustacés",
+   "off": [
+    "en:crustaceans"
+   ],
+   "words": [
+    "crustacé",
+    "crevette",
+    "gambas",
+    "crabe",
+    "homard",
+    "langouste",
+    "langoustine",
+    "écrevisse",
+    "surimi"
+   ]
+  },
+  {
+   "id": "oeufs",
+   "label": "Œufs",
+   "off": [
+    "en:eggs"
+   ],
+   "words": [
+    "œuf",
+    "jaune d'œuf",
+    "blanc d'œuf",
+    "mayonnaise",
+    "aïoli",
+    "meringue",
+    "omelette",
+    "brioche",
+    "quiche",
+    "crêpe",
+    "madeleine",
+    "gâteau",
+    "pâtes aux œufs",
+    "tagliatelle",
+    "flan",
+    "génoise",
+    "béarnaise"
+   ]
+  },
+  {
+   "id": "poissons",
+   "label": "Poissons",
+   "off": [
+    "en:fish"
+   ],
+   "words": [
+    "poisson",
+    "saumon",
+    "thon",
+    "cabillaud",
+    "colin",
+    "merlu",
+    "lieu",
+    "sardine",
+    "maquereau",
+    "anchois",
+    "truite",
+    "dorade",
+    "bar",
+    "hareng",
+    "sole",
+    "tilapia",
+    "surimi",
+    "nuoc mâm",
+    "sauce poisson",
+    "sauce worcestershire",
+    "tarama"
+   ]
+  },
+  {
+   "id": "arachides",
+   "label": "Arachides",
+   "off": [
+    "en:peanuts"
+   ],
+   "words": [
+    "arachide",
+    "cacahuète",
+    "beurre de cacahuète",
+    "pâte d'arachide",
+    "huile d'arachide",
+    "mafé",
+    "sauce satay",
+    "sauce arachide"
+   ]
+  },
+  {
+   "id": "soja",
+   "label": "Soja",
+   "off": [
+    "en:soybeans"
+   ],
+   "words": [
+    "soja",
+    "sauce soja",
+    "tofu",
+    "tempeh",
+    "edamame",
+    "miso",
+    "lécithine de soja",
+    "lait de soja",
+    "tamari"
+   ]
+  },
+  {
+   "id": "lait",
+   "label": "Lait",
+   "off": [
+    "en:milk"
+   ],
+   "words": [
+    "lait",
+    "lactose",
+    "beurre",
+    "crème",
+    "crème fraîche",
+    "fromage",
+    "yaourt",
+    "fromage blanc",
+    "petit-suisse",
+    "lactosérum",
+    "petit-lait",
+    "babeurre",
+    "caséine",
+    "ghee",
+    "mozzarella",
+    "parmesan",
+    "comté",
+    "emmental",
+    "gruyère",
+    "feta",
+    "ricotta",
+    "mascarpone",
+    "camembert",
+    "brie",
+    "chèvre",
+    "raclette",
+    "béchamel",
+    "glace",
+    "chocolat au lait",
+    "skyr"
+   ],
+   "except": [
+    "lait de coco",
+    "lait d'amande",
+    "lait de soja",
+    "lait d'avoine",
+    "lait de riz",
+    "boisson végétale",
+    "beurre de cacahuète",
+    "beurre de karité",
+    "crème de coco",
+    "crème de soja",
+    "crème d'avoine",
+    "crème de marrons"
+   ]
+  },
+  {
+   "id": "fruits-a-coque",
+   "label": "Fruits à coque",
+   "off": [
+    "en:nuts"
+   ],
+   "words": [
+    "fruits à coque",
+    "amande",
+    "noisette",
+    "noix",
+    "noix de cajou",
+    "cajou",
+    "pistache",
+    "noix de pécan",
+    "noix du brésil",
+    "noix de macadamia",
+    "pralin",
+    "praliné",
+    "frangipane",
+    "massepain",
+    "pâte à tartiner",
+    "nougat",
+    "pesto",
+    "lait d'amande"
+   ],
+   "except": [
+    "noix de coco",
+    "noix de muscade",
+    "noix de saint-jacques",
+    "noix de veau",
+    "noix de beurre"
+   ]
+  },
+  {
+   "id": "celeri",
+   "label": "Céleri",
+   "off": [
+    "en:celery"
+   ],
+   "words": [
+    "céleri",
+    "céleri-rave",
+    "sel de céleri",
+    "bouillon de légumes"
+   ]
+  },
+  {
+   "id": "moutarde",
+   "label": "Moutarde",
+   "off": [
+    "en:mustard"
+   ],
+   "words": [
+    "moutarde",
+    "vinaigrette",
+    "mayonnaise",
+    "graines de moutarde"
+   ]
+  },
+  {
+   "id": "sesame",
+   "label": "Sésame",
+   "off": [
+    "en:sesame-seeds"
+   ],
+   "words": [
+    "sésame",
+    "tahini",
+    "tahin",
+    "houmous",
+    "hummus",
+    "gomasio",
+    "huile de sésame",
+    "halva"
+   ]
+  },
+  {
+   "id": "sulfites",
+   "label": "Sulfites",
+   "off": [
+    "en:sulphur-dioxide-and-sulphites"
+   ],
+   "words": [
+    "sulfite",
+    "anhydride sulfureux",
+    "vin",
+    "vinaigre",
+    "cidre",
+    "abricot sec",
+    "raisin sec",
+    "fruits secs",
+    "bière"
+   ],
+   "except": [
+    "vinaigre de cidre bio sans sulfites"
+   ]
+  },
+  {
+   "id": "lupin",
+   "label": "Lupin",
+   "off": [
+    "en:lupin"
+   ],
+   "words": [
+    "lupin",
+    "farine de lupin"
+   ]
+  },
+  {
+   "id": "mollusques",
+   "label": "Mollusques",
+   "off": [
+    "en:molluscs"
+   ],
+   "words": [
+    "mollusque",
+    "moule",
+    "huître",
+    "calamar",
+    "encornet",
+    "seiche",
+    "poulpe",
+    "coquille saint-jacques",
+    "saint-jacques",
+    "noix de saint-jacques",
+    "escargot",
+    "palourde",
+    "bulot",
+    "bigorneau",
+    "coque"
+   ],
+   "except": [
+    "fruits à coque",
+    "œuf à la coque",
+    "œufs à la coque"
+   ]
+  }
+ ],
+ "diets": [
+  {
+   "id": "vegetarien",
+   "label": "Végétarien",
+   "allergens": [
+    "poissons",
+    "crustaces",
+    "mollusques"
+   ],
+   "words": [
+    "viande",
+    "bœuf",
+    "veau",
+    "porc",
+    "agneau",
+    "mouton",
+    "poulet",
+    "dinde",
+    "canard",
+    "volaille",
+    "lapin",
+    "jambon",
+    "lardon",
+    "bacon",
+    "saucisse",
+    "saucisson",
+    "chorizo",
+    "merguez",
+    "steak",
+    "steak haché",
+    "boulette",
+    "rôti",
+    "côte",
+    "escalope",
+    "gibier",
+    "foie",
+    "gélatine",
+    "bouillon de bœuf",
+    "bouillon de volaille",
+    "fond de veau",
+    "rillettes",
+    "pâté",
+    "terrine",
+    "saindoux"
+   ],
+   "except": [
+    "steak de soja",
+    "steak végétal",
+    "saucisse végétale",
+    "boulette végétale"
+   ]
+  },
+  {
+   "id": "vegetalien",
+   "label": "Végétalien",
+   "allergens": [
+    "poissons",
+    "crustaces",
+    "mollusques",
+    "oeufs",
+    "lait"
+   ],
+   "diets": [
+    "vegetarien"
+   ],
+   "words": [
+    "miel",
+    "gélatine"
+   ]
+  },
+  {
+   "id": "sans-porc",
+   "label": "Sans porc",
+   "words": [
+    "porc",
+    "jambon",
+    "lardon",
+    "bacon",
+    "saucisson",
+    "chorizo",
+    "rillettes",
+    "saindoux",
+    "andouille",
+    "boudin",
+    "travers"
+   ],
+   "caution": [
+    "gélatine",
+    "saucisse",
+    "pâté",
+    "terrine",
+    "knack",
+    "merguez"
+   ],
+   "except": [
+    "jambon de dinde",
+    "jambon de poulet",
+    "bacon de dinde",
+    "chorizo de volaille"
+   ]
+  },
+  {
+   "id": "halal",
+   "label": "Halal",
+   "diets": [
+    "sans-porc",
+    "sans-alcool"
+   ],
+   "caution": [
+    "viande",
+    "bœuf",
+    "veau",
+    "agneau",
+    "mouton",
+    "poulet",
+    "dinde",
+    "canard",
+    "volaille",
+    "steak",
+    "steak haché",
+    "merguez",
+    "saucisse",
+    "gélatine"
+   ],
+   "cautionNote": "certification halal à vérifier sur l'emballage"
+  },
+  {
+   "id": "sans-alcool",
+   "label": "Sans alcool",
+   "words": [
+    "vin",
+    "bière",
+    "rhum",
+    "cognac",
+    "whisky",
+    "vodka",
+    "liqueur",
+    "cidre",
+    "kirsch",
+    "calvados",
+    "porto",
+    "marsala",
+    "champagne"
+   ],
+   "except": [
+    "vinaigre de vin"
+   ]
+  }
+ ],
+ "goals": [
+  {
+   "id": "equilibre",
+   "label": "Manger équilibré"
+  },
+  {
+   "id": "maintien",
+   "label": "Garder mon poids"
+  },
+  {
+   "id": "prise",
+   "label": "Prendre du poids"
+  },
+  {
+   "id": "perte",
+   "label": "Perdre du poids"
+  }
+ ]
+}
