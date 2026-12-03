@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:alimo_design/src/tokens.dart';
 import 'package:flutter/material.dart';
 
@@ -447,6 +449,55 @@ class PhotoThumb extends StatelessWidget {
         ? const RowMark(Icons.restaurant_outlined)
         : Image.asset(asset!, width: size, height: size, fit: BoxFit.cover),
   );
+}
+
+/// Photo d'un produit : adresse (Open Food Facts) ou image du foyer en
+/// `data:image/…;base64`. Repli sur [fallback] si elle manque ou échoue.
+class ProductPhoto extends StatelessWidget {
+  const new(
+    this.photo, {
+    this.size = 39,
+    this.fallback,
+    this.fit = BoxFit.cover,
+    super.key,
+  });
+  final String photo;
+  final double? size;
+  final Widget? fallback;
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) {
+    final fb = fallback ?? const RowMark(Icons.photo_outlined);
+    if (photo.isEmpty) return fb;
+    Widget img;
+    if (photo.startsWith('data:')) {
+      try {
+        img = Image.memory(
+          base64Decode(photo.substring(photo.indexOf(',') + 1)),
+          width: size,
+          height: size,
+          fit: fit,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => fb,
+        );
+      } on FormatException {
+        return fb;
+      }
+    } else {
+      img = Image.network(
+        photo,
+        width: size,
+        height: size,
+        fit: fit,
+        errorBuilder: (_, _, _) => fb,
+      );
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AlimoRadius.control),
+      child: ColoredBox(color: Colors.white, child: img),
+    );
+  }
 }
 
 class Note extends StatelessWidget {

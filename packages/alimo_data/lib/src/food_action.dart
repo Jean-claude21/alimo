@@ -101,6 +101,7 @@ class FoodAction extends ChangeNotifier {
           expiry: d.expiry,
           lotNumber: d.lotNumber,
           gtin: d.gtin,
+          photo: d.photo,
           events: [LotEvent(type: LotEventType.achat, date: today)],
         ),
     ];
@@ -257,6 +258,13 @@ class FoodAction extends ChangeNotifier {
       removed: removed,
       merged: merged,
     );
+  }
+
+  /// Photo du lot (source ou prise par le foyer), ou retrait avec ''.
+  Future<void> setLotPhoto(String id, String photo) {
+    final l = lot(id);
+    if (l == null) return Future.value();
+    return _replace(l.copyWith(photo: photo));
   }
 
   Future<void> _replace(Lot lot) => _commit(

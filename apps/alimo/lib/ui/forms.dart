@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:alimo/app/scope.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 /// Liste déroulante aux couleurs des planches.
 class AlimoDropdown<T> extends StatelessWidget {
@@ -313,4 +316,53 @@ void toast(BuildContext context, String text) {
     ..showSnackBar(
       SnackBar(content: Text(text), duration: const Duration(seconds: 2)),
     );
+}
+
+/// Photo d'un produit prise par le foyer, réduite en vignette (320 px) pour
+/// voyager avec la mémoire du foyer. Rend `data:image/jpeg;base64,…`, ou
+/// null si la personne renonce.
+Future<String?> pickProductPhoto(
+  BuildContext context, {
+  String title = 'Photo du produit',
+  String? reason,
+}) async {
+  final source = await showAlimoSheet<ImageSource>(
+    context,
+    title: title,
+    builder: (context, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (reason != null) ...[
+          Text(reason, style: AlimoText.small),
+          const SizedBox(height: 12),
+        ],
+        PrimaryButton(
+          'Prendre une photo',
+          icon: Icons.photo_camera_outlined,
+          onPressed: () => Navigator.of(context).pop(ImageSource.camera),
+        ),
+        const SizedBox(height: 6),
+        OutlineAction(
+          'Choisir dans la galerie',
+          onPressed: () => Navigator.of(context).pop(ImageSource.gallery),
+        ),
+        const SizedBox(height: 6),
+        OutlineAction(
+          'Plus tard',
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
+    ),
+  );
+  if (source == null) return null;
+  final file = await ImagePicker().pickImage(
+    source: source,
+    maxWidth: 320,
+    maxHeight: 320,
+    imageQuality: 70,
+  );
+  if (file == null) return null;
+  final bytes = await file.readAsBytes();
+  final mime = file.mimeType ?? 'image/jpeg';
+  return 'data:$mime;base64,${base64Encode(bytes)}';
 }

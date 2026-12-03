@@ -95,9 +95,12 @@ class KitchenView extends StatelessWidget {
                               dateStatus(l, scope.now) == DateStatus.none
                           ? RowTone.plain
                           : RowTone.alert,
-                      leading: RowMark(
-                        _iconFor(l.name),
-                        peach: dateStatus(l, scope.now) == DateStatus.expired,
+                      leading: ProductPhoto(
+                        l.photo,
+                        fallback: RowMark(
+                          _iconFor(l.name),
+                          peach: dateStatus(l, scope.now) == DateStatus.expired,
+                        ),
                       ),
                       title: l.name,
                       subtitle: lotSubtitle(l, scope.now),
@@ -472,6 +475,7 @@ class LotDetailView extends StatelessWidget {
         ),
       ],
       children: [
+        _LotPhoto(l),
         if (effectiveExpiry(l) != null)
           Note(switch (status) {
             DateStatus.expired =>
@@ -636,4 +640,97 @@ class _FoodFacts extends StatelessWidget {
       );
     },
   );
+}
+
+/// Photo du lot : celle de la source ou celle du foyer, à ajouter ou changer.
+class _LotPhoto extends StatelessWidget {
+  const new(this.lot);
+  final Lot lot;
+
+  Future<void> _pick(BuildContext context) async {
+    final scope = AppScope.of(context);
+    final photo = await pickProductPhoto(
+      context,
+      title: lot.photo.isEmpty ? 'Ajouter une photo' : 'Changer la photo',
+    );
+    if (photo == null) return;
+    await scope.action.setLotPhoto(lot.id, photo);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (lot.photo.isEmpty) {
+      final add = Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: OutlineAction(
+          'Ajouter une photo du produit',
+          icon: Icons.add_a_photo_outlined,
+          onPressed: () => _pick(context),
+        ),
+      );
+      if (lot.gtin.isEmpty) return add;
+      // Lot scanné sans photo : on propose celle de la source, si elle existe.
+      final scope = AppScope.of(context);
+      return FutureBuilder<ProductInfo?>(
+        future: scope.catalog.byGtin(lot.gtin).catchError((_) => null),
+        builder: (context, snap) {
+          final url = snap.data?.imageUrl;
+          if (url == null) return add;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  ProductPhoto(url, size: 64),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Photo trouvée dans Open Food Facts pour ce code-barres.',
+                      style: AlimoText.small,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              ActionPair(
+                OutlineAction(
+                  'Prendre la mienne',
+                  onPressed: () => _pick(context),
+                ),
+                OutlineAction(
+                  'Utiliser cette photo',
+                  onPressed: () => scope.action.setLotPhoto(lot.id, url),
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+          );
+        },
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          height: 166,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: AlimoColors.line),
+            borderRadius: BorderRadius.circular(AlimoRadius.hero),
+          ),
+          child: ProductPhoto(
+            lot.photo,
+            size: null,
+            fit: BoxFit.contain,
+            fallback: const Center(child: RowMark(Icons.photo_outlined)),
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: QuietLink('Changer la photo', onTap: () => _pick(context)),
+        ),
+      ],
+    );
+  }
 }

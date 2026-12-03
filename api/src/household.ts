@@ -6,7 +6,8 @@ import type pg from "pg";
 import { z } from "zod";
 import type { AuthVariables, User } from "./auth.js";
 
-const MAX_STATE_BYTES = 1_000_000;
+// Photos des lots comprises (vignettes de 320 px, ~20 Ko chacune).
+const MAX_STATE_BYTES = 4_000_000;
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 const lotSchema = z.object({
