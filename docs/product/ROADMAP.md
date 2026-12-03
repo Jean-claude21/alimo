@@ -37,7 +37,7 @@ partie existe) · **à faire**.
 | 009 | `009-achats-budget` | Achats réels, dépenses, plafond hebdomadaire | U07 | 25 | 11 | J2 | local |
 | 010 | `010-capture-magique` | Photo et vidéo, FFmpeg, perception IA, revue par ligne, brouillon repris | U01 · Magic Capture | 04, 05 | 02 | J2 | amorcé (repères manuels, vidéo choisie sans analyse) |
 | 011 | `011-equilibre` | Apports estimés, nutrition Ciqual, couverture et sources | U05 | 21 | 09 | J2–J4 | amorcé (repas déclarés) |
-| 012 | `012-compagnon` | IA texte, voix et image, personnalité, mémoire, proactivité réglable, avatar | U09 | 28 | 12 | J2–J4 | amorcé (suggestions du moteur ; point d'entrée IA prêt, clé à fournir) |
+| 012 | `012-compagnon` | IA texte, voix et image, personnalité, mémoire, proactivité réglable, avatar | U09 | 28 | 12 | J2–J4 | amorcé (suggestions du moteur ; IA active sur staging : Cloudflare Workers AI lit dictées et tickets) |
 | 013 | `013-foyer-partage` | Invitations, rôles, profils privés, stock et listes partagés | U11 | 30 | 12 | J3 | amorcé (membres locaux) |
 | 014 | `014-aujourdhui-vivant` | Accueil contextuel, retour après absence, moments, mouvement | — | 16, 32 | 01 | J2 | amorcé |
 | 015 | `015-magic-reset` | Zone choisie, relevé (vidéo, photo ou saisie), écarts, confirmation, zone non vue intacte | U02 · Magic Reset | 32 | 05 | J1–J2 | fait en saisie (relevé, écarts, confirmation, doublons) ; photo et vidéo à faire |
@@ -48,7 +48,7 @@ partie existe) · **à faire**.
 | 020 | `020-magic-budget` | Budget, horizon, personnes → plan et achats, hypothèses, plafond irréalisable expliqué | U07, U08 · Magic Budget | 25, 27 | 10, 11 | J3 | à faire |
 | 021 | `021-academy` | Capsules techniques, hygiène, conservation, versions des règles, parcours | U10 | 19, 29 | 09 | J2 | amorcé (3 techniques) |
 | 022 | `022-discover-communaute` | Cuisines du monde, recettes communautaires, attribution, modération | U12 | 31 | 09 | J4 | amorcé (découvrir sur le corpus) |
-| 023 | `023-rgpd-comptes` | Consentements, export, suppression vérifiée, rétention, registre des traitements | transversal | 34 | — | J1–J2 | amorcé : export et suppression tout ou rien (clé Neon de projet à créer) ; consentements et registre à faire |
+| 023 | `023-rgpd-comptes` | Consentements, export, suppression vérifiée, rétention, registre des traitements | transversal | 34 | — | J1–J2 | amorcé : export et suppression tout ou rien, vérifiés sur staging ; consentements et registre à faire |
 | 024 | `024-abonnement` | Offre gratuite et payante, quotas, paiement | transversal | 35 | — | J3 | à faire |
 | 025 | `025-ecosysteme-mcp` | Registre MCP complet, OAuth, propositions confirmées, webhooks, contrats partenaires | U09 | 33 | — | J4 | amorcé (3 outils publics) |
 | 026 | `026-site-commercial` | Site TanStack Start : promesse, offres, inscription | — | 02, 35 | — | J3 | à faire |

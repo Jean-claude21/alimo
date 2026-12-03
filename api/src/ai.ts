@@ -25,7 +25,7 @@ export type AiLine = z.infer<typeof lineSchema>;
 const PROMPT = `Tu aides une application de cuisine française à lire une liste de courses.
 Le texte vient d'une dictée ou d'un ticket de caisse (OCR, parfois bruité).
 Réponds UNIQUEMENT par un objet JSON : {"lines":[{"name":…,"quantity":…,"unit":…,"zone":…}]}.
-- name : aliment en français courant, première lettre en majuscule, sans marque ni prix (« Lait demi-écrémé »).
+- name : aliment en français courant et bien orthographié (corrige les erreurs de lecture : « POIX » → « Pois »), majuscule au premier mot seulement, sans marque, prix ni format (« Lait demi-écrémé », « Petits pois surgelés »).
 - quantity : nombre ; unit parmi pièces, g, kg, mL, L, pots, paquets, bouteilles, portions.
 - zone : frigo (frais, laitages, viandes, œufs, légumes fragiles), congelateur (surgelés), sinon placard.
 - Ignore les lignes de caisse (total, TVA, paiement, remise, magasin, date).

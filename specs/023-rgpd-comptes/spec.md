@@ -48,5 +48,5 @@ organisateur. Ce téléphone est effacé.
 | Exigence | État | Preuve |
 |---|---|---|
 | FR-001, FR-002, FR-004 | fait | `api/test/household.test.ts` (export, suppression partagée et solitaire, refus, tout ou rien) |
-| FR-003 | fait dans le code ; clé de projet à créer | sonde sur staging : après suppression par l'API Neon, la reconnexion est refusée (401) |
+| FR-003 | fait | clé Neon limitée au projet `alimo-staging` ; sur staging, suppression réelle puis reconnexion refusée (401) |
 | FR-005 | à faire | — |
