@@ -3,6 +3,7 @@ import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/capture.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/meals.dart';
+import 'package:alimo/ui/search.dart';
 import 'package:alimo_capture/alimo_capture.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_data/alimo_data.dart';
@@ -23,6 +24,7 @@ class ShoppingView extends StatelessWidget {
       header: 'Courses',
       title: 'Mes courses',
       showBack: false,
+      leading: const SearchButton(),
       bottomBar: const AlimoTabBar(),
       actions: [
         PrimaryButton(

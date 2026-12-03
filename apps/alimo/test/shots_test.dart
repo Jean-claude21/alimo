@@ -10,6 +10,9 @@ import 'package:alimo/app/scope.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/kitchen.dart';
 import 'package:alimo/ui/meals.dart';
+import 'package:alimo/ui/search.dart';
+import 'package:alimo/ui/today.dart';
+import 'package:alimo/ui/use.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_data/alimo_data.dart';
 import 'package:alimo_design/alimo_design.dart';
@@ -194,6 +197,92 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 200));
+      await expectLater(
+        find.byType(home.runtimeType),
+        matchesGoldenFile('shots/$name.png'),
+      );
+    }
+  });
+
+  testWidgets('navigation et images', (tester) async {
+    if (dir == null) return;
+    await _fonts(dir);
+    await initializeDateFormatting('fr_FR');
+    final guide = CareGuide.parse(
+      File('assets/content/conservation.json').readAsStringSync(),
+    );
+    final a = FoodAction(
+      MemoryHouseholdStore(),
+      clock: () => DateTime(2026, 12, 4, 19),
+    )..guide = guide;
+    await a.init();
+    await a.addLots([
+      LotDraft(
+        name: 'Lait demi-écrémé',
+        unit: 'L',
+        dateKind: DateKind.dlc,
+        expiry: DateTime(2026, 12, 6),
+      ),
+      const LotDraft(name: 'Yaourts nature', quantity: 4, unit: 'pots'),
+      const LotDraft(name: 'Tomates', quantity: 6, zone: Zone.placard),
+      const LotDraft(name: 'Œufs', quantity: 6),
+      LotDraft(
+        name: 'Steak haché',
+        quantity: 2,
+        dateKind: DateKind.dlc,
+        expiry: DateTime(2026, 12, 5),
+      ),
+      const LotDraft(
+        name: 'Pâtes',
+        quantity: 500,
+        unit: 'g',
+        zone: Zone.placard,
+      ),
+      const LotDraft(name: 'Beurre', quantity: 250, unit: 'g'),
+      const LotDraft(name: 'Pain de campagne', zone: Zone.placard),
+    ]);
+    final content = await Content.load();
+    tester.view.physicalSize = const Size(390 * 2, 1300 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    for (final (name, home) in <(String, Widget)>[
+      ('aujourdhui', const TodayView()),
+      ('loupe', const SearchView()),
+      ('cuisine', const KitchenView()),
+      ('utilise', const UseView()),
+    ]) {
+      await tester.pumpWidget(
+        AppScope(
+          action: a,
+          account: AccountService(a, apiUrl: 'http://localhost'),
+          content: content,
+          catalog: ProductCatalog(),
+          recalls: RecallService(),
+          child: MaterialApp(
+            theme: alimoTheme(),
+            debugShowCheckedModeBanner: false,
+            locale: const Locale('fr', 'FR'),
+            supportedLocales: const [Locale('fr', 'FR')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: home,
+          ),
+        ),
+      );
+      if (name == 'loupe') {
+        await tester.enterText(find.byType(TextField), 'lait');
+      }
+      if (name == 'utilise') {
+        await tester.enterText(
+          find.byType(TextField),
+          "J'ai fini le lait, mangé deux yaourts et jeté le pain",
+        );
+      }
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 60)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       await expectLater(
         find.byType(home.runtimeType),
         matchesGoldenFile('shots/$name.png'),

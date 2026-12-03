@@ -16,7 +16,7 @@ describe("IA (fournisseur compatible OpenAI)", () => {
 
   it("répond 503 sans clé, et la route exige un compte", async () => {
     const off = aiRoutes({});
-    expect(await (await off.request("/status")).json()).toEqual({ available: false });
+    expect(await (await off.request("/status")).json()).toEqual({ available: false, vision: false });
     const res = await off.request("/shopping-lines", { method: "POST", body: JSON.stringify({ text: "deux tomates" }) });
     expect(res.status).toBe(503);
     const app = createApp({ environment: "local", contentDir: "../apps/alimo/assets/content", ai: cfg });

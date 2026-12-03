@@ -5,6 +5,7 @@ import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/planning.dart';
+import 'package:alimo/ui/search.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:alimo_engine/alimo_engine.dart';
@@ -27,6 +28,7 @@ class MealsMenuView extends StatelessWidget {
       title: 'Repas',
       subtitle: 'Trouve une idée ou prépare ta semaine.',
       showBack: false,
+      leading: const SearchButton(),
       bottomBar: const AlimoTabBar(),
       children: [
         HeroPhoto(asset: best.recipe.image, short: true),

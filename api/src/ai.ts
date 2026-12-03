@@ -11,6 +11,8 @@ export interface AiConfig {
   baseUrl?: string;
   apiKey?: string;
   model?: string;
+  /** Modèle qui lit les images (étiquettes) ; absent = pas de lecture d'image. */
+  visionModel?: string;
   fetcher?: typeof fetch;
 }
 
@@ -68,10 +70,48 @@ export async function parseShopping(cfg: AiConfig, text: string): Promise<AiLine
   });
 }
 
+const LABEL_PROMPT = `Recopie le texte imprimé lisible sur cette étiquette d'aliment, ligne par ligne, tel quel.
+Garde les dates, les mentions (« à consommer jusqu'au », « de préférence avant », « fabriqué le », « lot »).
+N'ajoute rien, n'interprète rien, ne complète aucune date illisible. Réponds uniquement par le texte.`;
+
+/** Transcrit le texte d'une photo d'étiquette. Les règles (DLC, DDM, fabrication) restent dans l'app. */
+export async function readLabelImage(cfg: AiConfig, image: string): Promise<string> {
+  const res = await (cfg.fetcher ?? fetch)(`${cfg.baseUrl!.replace(/\/$/, "")}/chat/completions`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${cfg.apiKey}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      model: cfg.visionModel,
+      temperature: 0,
+      max_tokens: 600,
+      messages: [
+        { role: "system", content: LABEL_PROMPT },
+        { role: "user", content: [{ type: "image_url", image_url: { url: image } }] },
+      ],
+    }),
+    signal: AbortSignal.timeout(45_000),
+  });
+  if (!res.ok) throw new Error(`ai_http_${res.status}`);
+  const body = (await res.json()) as { choices?: { message?: { content?: unknown } }[] };
+  const content = body.choices?.[0]?.message?.content;
+  return typeof content === "string" ? content.slice(0, 4000) : "";
+}
+
 /** Routes /v1/ai : réservées aux comptes connectés (le quota gratuit est partagé). */
 export function aiRoutes(cfg: AiConfig) {
   const app = new Hono<{ Variables: AuthVariables }>();
-  app.get("/status", (c) => c.json({ available: aiAvailable(cfg) }));
+  app.get("/status", (c) => c.json({ available: aiAvailable(cfg), vision: aiAvailable(cfg) && Boolean(cfg.visionModel) }));
+  app.post("/label-text", async (c) => {
+    if (!aiAvailable(cfg) || !cfg.visionModel) return c.json({ error: "ai_not_configured" }, 503);
+    const body = z
+      .object({ image: z.string().regex(/^data:image\/(jpeg|png|webp);base64,/).max(2_000_000) })
+      .safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.json({ error: "invalid" }, 400);
+    try {
+      return c.json({ text: await readLabelImage(cfg, body.data.image) });
+    } catch {
+      return c.json({ error: "ai_unavailable" }, 503);
+    }
+  });
   app.post("/shopping-lines", async (c) => {
     if (!aiAvailable(cfg)) return c.json({ error: "ai_not_configured" }, 503);
     const body = z.object({ text: z.string().trim().min(2).max(4000) }).safeParse(await c.req.json().catch(() => null));

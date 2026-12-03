@@ -134,6 +134,8 @@ const variables = {
         AI_BASE_URL:
           admin.ALIMO_AI_BASE_URL || `https://api.cloudflare.com/client/v4/accounts/${admin.CLOUDFLARE_ACCOUNT_ID}/ai/v1`,
         AI_MODEL: admin.ALIMO_AI_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        // Lecture des étiquettes en photo (spec 010) : un modèle qui lit les images.
+        AI_VISION_MODEL: admin.ALIMO_AI_VISION_MODEL || (admin.ALIMO_AI_BASE_URL ? "" : "@cf/meta/llama-4-scout-17b-16e-instruct"),
       }
     : {}),
 };

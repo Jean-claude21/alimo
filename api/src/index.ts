@@ -17,7 +17,7 @@ const app = createApp({
   contentDir: env.ALIMO_CONTENT_DIR ?? fileURLToPath(new URL("../../apps/alimo/assets/content", import.meta.url)),
   webDir: env.ALIMO_WEB_DIR,
   pool,
-  ai: { baseUrl: env.AI_BASE_URL, apiKey: env.AI_API_KEY, model: env.AI_MODEL },
+  ai: { baseUrl: env.AI_BASE_URL, apiKey: env.AI_API_KEY, model: env.AI_MODEL, visionModel: env.AI_VISION_MODEL },
   neonAdmin: { apiKey: env.NEON_API_KEY, projectId: env.NEON_PROJECT_ID, branchId: env.NEON_BRANCH_ID },
 });
 

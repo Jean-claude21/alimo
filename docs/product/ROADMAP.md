@@ -87,7 +87,7 @@ redéployé et vérifié à chaque fois) :
    lot (planche 06), revue de capture (planche 03), Ma cuisine (planche 05).
 2. **017 · Allergies et préférences** (fait, partie 1) : profil par membre, allergènes Open Food Facts,
    avertissement sur les fiches et les recettes, jamais de garantie si l'info manque.
-3. **004 / 010 · Lire l'étiquette** : photo de la date (ML Kit, puis IA en option), types de
+3. **004 / 010 · Lire l'étiquette** (fait, partie 1) : photo de la date (ML Kit, puis IA en option), types de
    dates distingués, consommation dictée.
 4. **006 · Notifications** sur le téléphone, regroupées ; rappels RappelConso par numéro de lot.
 5. **027 · Exploitation** : sauvegardes et restauration, suivi des erreurs, indicateurs de

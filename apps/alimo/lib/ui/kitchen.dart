@@ -5,6 +5,9 @@ import 'package:alimo/ui/capture.dart';
 import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/forms.dart';
+import 'package:alimo/ui/search.dart';
+import 'package:alimo/ui/use.dart';
+import 'package:alimo/ui/visuals.dart';
 import 'package:alimo_capture/alimo_capture.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_data/alimo_data.dart';
@@ -33,6 +36,12 @@ Widget confidenceDot(Confidence c) => Container(
 );
 
 /// Planche 05 · Ma cuisine (Frigo, Placard, Congélateur).
+/// Ouvre Ma cuisine sur une zone (loupe, raccourcis).
+void showZone(Zone z) {
+  _zone.value = z;
+  _spot.value = '';
+}
+
 class KitchenView extends StatelessWidget {
   const new({super.key});
 
@@ -72,6 +81,7 @@ class KitchenView extends StatelessWidget {
           subtitle:
               '${scope.state.lots.length} aliment${scope.state.lots.length > 1 ? 's' : ''} chez toi.',
           showBack: false,
+          leading: const SearchButton(),
           trailing: RoundIconButton(
             icon: Icons.add,
             label: 'Ajouter des courses',
@@ -106,6 +116,20 @@ class KitchenView extends StatelessWidget {
                     s.isEmpty ? 'Tout le ${zone.label.toLowerCase()}' : s,
                 onChanged: (s) => _spot.value = s,
               ),
+            if (scope.state.lots.isNotEmpty) ...[
+              RowList(
+                children: [
+                  AlimoRow(
+                    tone: RowTone.ink,
+                    leading: const RowMark(Icons.mic_none),
+                    title: 'J’ai utilisé…',
+                    subtitle: '« J’ai fini le lait et mangé deux yaourts »',
+                    onTap: () => push<void>(context, const UseView()),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+            ],
             if (lots.isEmpty)
               Note('Rien au ${zone.label.toLowerCase()} pour l’instant.')
             else
@@ -118,13 +142,7 @@ class KitchenView extends StatelessWidget {
                               dateStatus(l, scope.now) == DateStatus.none
                           ? RowTone.plain
                           : RowTone.alert,
-                      leading: ProductPhoto(
-                        l.photo,
-                        fallback: RowMark(
-                          _iconFor(l.name),
-                          peach: dateStatus(l, scope.now) == DateStatus.expired,
-                        ),
-                      ),
+                      leading: FoodThumb.lot(l),
                       title: l.name,
                       subtitle: lotSubtitle(l, scope.now),
                       trailing: confidenceDot(confidence(l, scope.now)),
@@ -143,20 +161,6 @@ class KitchenView extends StatelessWidget {
       },
     );
   }
-}
-
-IconData _iconFor(String name) {
-  final n = normalize(name);
-  if (n.contains('reste')) return Icons.takeout_dining_outlined;
-  if (n.contains('oeuf')) return Icons.egg_outlined;
-  if (n.contains('lait') || n.contains('yaourt') || n.contains('fromage')) {
-    return Icons.local_drink_outlined;
-  }
-  if (n.contains('pain')) return Icons.bakery_dining_outlined;
-  if (n.contains('pate') || n.contains('riz') || n.contains('lentille')) {
-    return Icons.grain_outlined;
-  }
-  return Icons.eco_outlined;
 }
 
 /// Planche 05.4 · Magic Reset d'une zone (spec 015) : un relevé rapide,
