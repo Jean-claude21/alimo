@@ -113,6 +113,7 @@ class Lot {
     this.gtin = '',
     this.opened = false,
     this.events = const [],
+    this.photo = '',
   });
 
   factory fromJson(Map<String, Object?> j) => Lot(
@@ -128,6 +129,7 @@ class Lot {
     lotNumber: j['lotNumber'] as String? ?? '',
     gtin: j['gtin'] as String? ?? '',
     opened: j['opened'] as bool? ?? false,
+    photo: j['photo'] as String? ?? '',
     events: [
       for (final e in (j['events'] as List<Object?>? ?? const []))
         LotEvent.fromJson((e! as Map).cast<String, Object?>()),
@@ -148,6 +150,10 @@ class Lot {
   final bool opened;
   final List<LotEvent> events;
 
+  /// Photo du produit : adresse de la source (Open Food Facts) ou petite
+  /// image prise par le foyer (`data:image/jpeg;base64,…`). Vide sinon.
+  final String photo;
+
   Lot copyWith({
     String? name,
     double? quantity,
@@ -161,6 +167,7 @@ class Lot {
     String? gtin,
     bool? opened,
     List<LotEvent>? events,
+    String? photo,
   }) => Lot(
     id: id,
     name: name ?? this.name,
@@ -175,6 +182,7 @@ class Lot {
     gtin: gtin ?? this.gtin,
     opened: opened ?? this.opened,
     events: events ?? this.events,
+    photo: photo ?? this.photo,
   );
 
   Map<String, Object?> toJson() => {
@@ -191,6 +199,7 @@ class Lot {
     'gtin': gtin,
     'opened': opened,
     'events': [for (final e in events) e.toJson()],
+    if (photo.isNotEmpty) 'photo': photo,
   };
 }
 
@@ -207,6 +216,7 @@ class LotDraft {
     this.lotNumber = '',
     this.gtin = '',
     this.selected = true,
+    this.photo = '',
   });
 
   final String name;
@@ -218,6 +228,7 @@ class LotDraft {
   final String lotNumber;
   final String gtin;
   final bool selected;
+  final String photo;
 
   LotDraft copyWith({
     String? name,
@@ -230,6 +241,7 @@ class LotDraft {
     String? lotNumber,
     String? gtin,
     bool? selected,
+    String? photo,
   }) => LotDraft(
     name: name ?? this.name,
     quantity: quantity ?? this.quantity,
@@ -240,6 +252,7 @@ class LotDraft {
     lotNumber: lotNumber ?? this.lotNumber,
     gtin: gtin ?? this.gtin,
     selected: selected ?? this.selected,
+    photo: photo ?? this.photo,
   );
 }
 

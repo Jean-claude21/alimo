@@ -35,6 +35,18 @@ class ProductView extends StatelessWidget {
           'Ajouter à ma cuisine',
           icon: Icons.add,
           onPressed: () async {
+            var photo = p.imageUrl ?? '';
+            if (photo.isEmpty) {
+              // La source n'a pas de photo : on en demande une au foyer.
+              photo =
+                  await pickProductPhoto(
+                    context,
+                    title: 'Ajouter une photo ?',
+                    reason: 'Ce produit n’a pas de photo dans Open Food Facts. Une photo t’aide à le reconnaître dans ta cuisine.',
+                  ) ??
+                  '';
+              if (!context.mounted) return;
+            }
             final d = await showLotForm(
               context,
               title: 'Ajouter un aliment',
@@ -43,6 +55,7 @@ class ProductView extends StatelessWidget {
                 unit: 'paquets',
                 gtin: p.gtin,
                 zone: guessZone(p.name, fallback: Zone.placard),
+                photo: photo,
               ),
             );
             if (d == null || !context.mounted) return;
