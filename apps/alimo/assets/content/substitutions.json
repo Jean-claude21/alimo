@@ -1,0 +1,513 @@
+[
+ {
+  "for": "Beurre",
+  "use": [
+   "Huile",
+   "Huile d'olive",
+   "Margarine"
+  ],
+  "note": "80 % de la quantité en huile"
+ },
+ {
+  "for": "Huile d'olive",
+  "use": [
+   "Huile",
+   "Beurre"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Huile",
+  "use": [
+   "Huile d'olive",
+   "Beurre"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Crème fraîche",
+  "use": [
+   "Fromage blanc",
+   "Yaourt nature",
+   "Crème liquide"
+  ],
+  "note": "même quantité, ajoutée hors du feu"
+ },
+ {
+  "for": "Crème liquide",
+  "use": [
+   "Crème fraîche",
+   "Lait"
+  ],
+  "note": "lait : la sauce sera plus légère"
+ },
+ {
+  "for": "Lait",
+  "use": [
+   "Lait végétal",
+   "Lait de coco"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Lait de coco",
+  "use": [
+   "Crème fraîche",
+   "Crème liquide"
+  ],
+  "note": "même quantité, goût moins exotique"
+ },
+ {
+  "for": "Fromage blanc",
+  "use": [
+   "Yaourt nature",
+   "Crème fraîche"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Yaourt nature",
+  "use": [
+   "Fromage blanc",
+   "Crème fraîche"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Oignon",
+  "use": [
+   "Échalote",
+   "Oignon rouge",
+   "Poireau"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Échalote",
+  "use": [
+   "Oignon",
+   "Oignon rouge"
+  ],
+  "note": "un demi-oignon pour une échalote"
+ },
+ {
+  "for": "Oignon rouge",
+  "use": [
+   "Oignon",
+   "Échalote"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Ail",
+  "use": [
+   "Ail en poudre",
+   "Échalote"
+  ],
+  "note": "une pincée de poudre par gousse"
+ },
+ {
+  "for": "Citron",
+  "use": [
+   "Vinaigre",
+   "Citron vert"
+  ],
+  "note": "une cuillère de vinaigre par demi-citron"
+ },
+ {
+  "for": "Ciboulette",
+  "use": [
+   "Persil",
+   "Oignon vert"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Persil",
+  "use": [
+   "Coriandre",
+   "Ciboulette",
+   "Basilic"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Basilic",
+  "use": [
+   "Persil",
+   "Pesto"
+  ],
+  "note": "pesto : une cuillère suffit"
+ },
+ {
+  "for": "Coriandre",
+  "use": [
+   "Persil",
+   "Menthe"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Parmesan",
+  "use": [
+   "Emmental râpé",
+   "Comté",
+   "Fromage râpé"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Emmental râpé",
+  "use": [
+   "Fromage râpé",
+   "Comté",
+   "Parmesan",
+   "Mozzarella"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Fromage râpé",
+  "use": [
+   "Emmental râpé",
+   "Comté",
+   "Parmesan"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Lardons",
+  "use": [
+   "Jambon",
+   "Bacon",
+   "Saucisse"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Jambon",
+  "use": [
+   "Lardons",
+   "Poulet cuit",
+   "Thon"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Poulet",
+  "use": [
+   "Dinde",
+   "Pois chiches",
+   "Tofu"
+  ],
+  "note": "même quantité ; pois chiches : version végétarienne"
+ },
+ {
+  "for": "Viande hachée",
+  "use": [
+   "Lentilles",
+   "Saucisse",
+   "Thon"
+  ],
+  "note": "lentilles cuites : version végétarienne"
+ },
+ {
+  "for": "Tomates concassées",
+  "use": [
+   "Tomates",
+   "Coulis de tomate",
+   "Sauce tomate"
+  ],
+  "note": "tomates fraîches : 500 g pour une boîte"
+ },
+ {
+  "for": "Tomates",
+  "use": [
+   "Tomates concassées",
+   "Tomates cerises",
+   "Coulis de tomate"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Tomate",
+  "use": [
+   "Tomates cerises",
+   "Tomates concassées"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Courgette",
+  "use": [
+   "Aubergine",
+   "Poivron",
+   "Potiron"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Poivron",
+  "use": [
+   "Courgette",
+   "Carotte"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Pommes de terre",
+  "use": [
+   "Patate douce",
+   "Potiron",
+   "Navet"
+  ],
+  "note": "même quantité, cuisson à surveiller"
+ },
+ {
+  "for": "Patate douce",
+  "use": [
+   "Pommes de terre",
+   "Potiron",
+   "Carottes"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Riz",
+  "use": [
+   "Semoule",
+   "Quinoa",
+   "Boulgour",
+   "Pâtes"
+  ],
+  "note": "même quantité, cuisson selon le paquet"
+ },
+ {
+  "for": "Semoule",
+  "use": [
+   "Boulgour",
+   "Quinoa",
+   "Riz"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Pâtes",
+  "use": [
+   "Spaghetti",
+   "Riz",
+   "Semoule"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Spaghetti",
+  "use": [
+   "Pâtes",
+   "Tagliatelles"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Lentilles",
+  "use": [
+   "Lentilles corail",
+   "Pois chiches",
+   "Haricots rouges"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Lentilles corail",
+  "use": [
+   "Lentilles",
+   "Pois cassés"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Pois chiches",
+  "use": [
+   "Haricots blancs",
+   "Haricots rouges",
+   "Lentilles"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Haricots rouges",
+  "use": [
+   "Haricots blancs",
+   "Pois chiches"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Farine",
+  "use": [
+   "Maïzena",
+   "Fécule"
+  ],
+  "note": "pour lier une sauce : moitié moins de maïzena"
+ },
+ {
+  "for": "Sucre",
+  "use": [
+   "Miel",
+   "Sirop d'érable",
+   "Cassonade"
+  ],
+  "note": "miel : un peu moins"
+ },
+ {
+  "for": "Pain de mie",
+  "use": [
+   "Pain",
+   "Pain rassis",
+   "Brioche"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Pain rassis",
+  "use": [
+   "Pain de mie",
+   "Pain",
+   "Brioche"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Chapelure",
+  "use": [
+   "Pain rassis",
+   "Biscottes"
+  ],
+  "note": "pain mixé ou biscottes écrasées"
+ },
+ {
+  "for": "Vinaigre",
+  "use": [
+   "Citron"
+  ],
+  "note": "un demi-citron par cuillère"
+ },
+ {
+  "for": "Moutarde",
+  "use": [
+   "Mayonnaise"
+  ],
+  "note": "un peu de piquant en moins"
+ },
+ {
+  "for": "Sauce soja",
+  "use": [
+   "Sel"
+  ],
+  "note": "une pincée de sel"
+ },
+ {
+  "for": "Curry en poudre",
+  "use": [
+   "Ras-el-hanout",
+   "Cumin"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Ras-el-hanout",
+  "use": [
+   "Curry en poudre",
+   "Cumin"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Cumin",
+  "use": [
+   "Curry en poudre",
+   "Ras-el-hanout"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Thon",
+  "use": [
+   "Sardines",
+   "Maquereau",
+   "Poulet cuit"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Saumon",
+  "use": [
+   "Truite",
+   "Cabillaud",
+   "Thon"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Épinards",
+  "use": [
+   "Blettes",
+   "Salade"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Salade",
+  "use": [
+   "Concombre",
+   "Épinards"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Fruits rouges",
+  "use": [
+   "Pommes",
+   "Bananes",
+   "Poires"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Levure chimique",
+  "use": [
+   "Bicarbonate"
+  ],
+  "note": "un tiers de la quantité"
+ },
+ {
+  "for": "Pâte brisée",
+  "use": [
+   "Pâte feuilletée"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Tortillas",
+  "use": [
+   "Pain pita",
+   "Pain"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Petits pois",
+  "use": [
+   "Haricots verts",
+   "Maïs"
+  ],
+  "note": "même quantité"
+ },
+ {
+  "for": "Maïs",
+  "use": [
+   "Petits pois"
+  ],
+  "note": "même quantité"
+ }
+]

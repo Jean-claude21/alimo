@@ -4,3 +4,4 @@ library;
 export 'src/constraints.dart';
 export 'src/engine.dart';
 export 'src/recipe_modes.dart';
+export 'src/substitutions.dart';

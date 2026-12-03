@@ -86,22 +86,35 @@ class MealsMenuView extends StatelessWidget {
 }
 
 /// Fiche d'une recette avant de cuisiner.
-class RecipeView extends StatelessWidget {
+class RecipeView extends StatefulWidget {
   const new({required this.recipe, super.key});
   final Recipe recipe;
 
   @override
+  State<RecipeView> createState() => _RecipeViewState();
+}
+
+class _RecipeViewState extends State<RecipeView> {
+  late int servings = widget.recipe.servings;
+
+  @override
   Widget build(BuildContext context) {
+    final recipe = widget.recipe;
     final scope = AppScope.of(context);
     final f = fit(recipe, scope.state.lots, scope.now);
+    final ratio = servings / recipe.servings;
+    final missing = [
+      for (final i in f.missing) Ingredient(i.name, i.quantity * ratio, i.unit),
+    ];
     return AlimoScreen(
       header: 'Repas',
       title: recipe.title,
       subtitle: '${recipe.minutes} min · Pour ${recipe.servings} personnes',
       actions: [
         PrimaryButton(
-          'Cuisiner',
-          onPressed: () => push<void>(context, CookView(recipe: recipe)),
+          'Cuisiner pour $servings',
+          onPressed: () =>
+              push<void>(context, CookView(recipe: recipe, servings: servings)),
         ),
         OutlineAction(
           'Mettre au planning',
@@ -111,9 +124,27 @@ class RecipeView extends StatelessWidget {
       children: [
         HeroPhoto(asset: recipe.image),
         ConstraintNotice(scope.checkRecipeFor(recipe), showOk: true),
+        _Servings(
+          servings: servings,
+          base: recipe.servings,
+          onChanged: (n) => setState(() => servings = n),
+        ),
         const GroupTitle('Ingrédients'),
-        _IngredientList(recipe: recipe, fit: f),
-        if (leftoversAfter(recipe, recipe.servings, scope.state.lots, scope.now)
+        _IngredientList(
+          recipe: recipe,
+          fit: f,
+          ratio: ratio,
+          substitutes: (i) => [
+            for (final sub in scope.content.substitutions.inStock(
+              i,
+              scope.state.lots,
+              scope.now,
+            ))
+              // Jamais un remplaçant qui contient l'allergène d'un membre.
+              if (!_risky(scope.action.checkLotFor(sub.lot))) sub,
+          ],
+        ),
+        if (leftoversAfter(recipe, servings, scope.state.lots, scope.now)
             case final left when left.isNotEmpty) ...[
           const GroupTitle('Ce qu’il restera'),
           RowList(
@@ -131,12 +162,12 @@ class RecipeView extends StatelessWidget {
             ],
           ),
         ],
-        if (f.missing.isNotEmpty) ...[
+        if (missing.isNotEmpty) ...[
           const SizedBox(height: 8),
           OutlineAction(
             'Ajouter les manquants aux courses',
             onPressed: () async {
-              final n = await scope.action.addMissingToShopping(f.missing);
+              final n = await scope.action.addMissingToShopping(missing);
               if (context.mounted) {
                 toast(
                   context,
@@ -151,42 +182,109 @@ class RecipeView extends StatelessWidget {
       ],
     );
   }
+
+  static bool _risky(ConstraintCheck? c) => switch (c?.verdict) {
+    Verdict.blocked || Verdict.traces => true,
+    _ => false,
+  };
+}
+
+/// Spec 016 · Portions : moins, plus, ou le double pour congeler.
+class _Servings extends StatelessWidget {
+  const new({
+    required this.servings,
+    required this.base,
+    required this.onChanged,
+  });
+  final int servings;
+  final int base;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            servings == base * 2
+                ? '$servings portions · de quoi congeler'
+                : '$servings portion${servings > 1 ? 's' : ''}',
+            style: AlimoText.label,
+          ),
+        ),
+        IconButton.outlined(
+          tooltip: 'Une portion de moins',
+          onPressed: servings > 1 ? () => onChanged(servings - 1) : null,
+          icon: const Icon(Icons.remove),
+        ),
+        const SizedBox(width: 8),
+        IconButton.outlined(
+          tooltip: 'Une portion de plus',
+          onPressed: servings < 24 ? () => onChanged(servings + 1) : null,
+          icon: const Icon(Icons.add),
+        ),
+        const SizedBox(width: 8),
+        ChoicePill(
+          'Batch ×2',
+          selected: servings == base * 2,
+          onTap: () => onChanged(servings == base * 2 ? base : base * 2),
+        ),
+      ],
+    ),
+  );
 }
 
 class _IngredientList extends StatelessWidget {
-  const new({required this.recipe, this.fit});
+  const new({required this.recipe, this.fit, this.ratio = 1, this.substitutes});
   final Recipe recipe;
   final RecipeFit? fit;
+  final double ratio;
+  final List<Substitute> Function(Ingredient)? substitutes;
 
   @override
   Widget build(BuildContext context) => RowList(
     children: [
       for (final i in recipe.ingredients)
-        AlimoRow(
-          title: i.name,
-          subtitle:
-              '${fmtQty(i.quantity, i.unit)}${i.optional ? ' · facultatif' : ''}',
-          trailing: fit == null
-              ? null
-              : Text(
-                  fit!.available.contains(i)
-                      ? 'Dans ta cuisine'
-                      : (i.optional ? '' : 'À acheter'),
-                  style: AlimoText.rowSub.copyWith(
-                    color: fit!.available.contains(i)
-                        ? AlimoColors.sageText
-                        : AlimoColors.peachText,
+        () {
+          final have = fit?.available.contains(i) ?? false;
+          final subs = fit != null && !have && !i.optional
+              ? substitutes?.call(i) ?? const <Substitute>[]
+              : const <Substitute>[];
+          return AlimoRow(
+            title: i.name,
+            subtitle: [
+              '${fmtQty(i.quantity * ratio, i.unit)}${i.optional ? ' · facultatif' : ''}',
+              if (subs.isNotEmpty)
+                'ou ${subs.first.lot.name} (dans ta cuisine) · ${subs.first.note}',
+            ].join('\n'),
+            trailing: fit == null
+                ? null
+                : Text(
+                    have
+                        ? 'Dans ta cuisine'
+                        : subs.isNotEmpty
+                        ? 'Remplaçable'
+                        : (i.optional ? '' : 'À acheter'),
+                    style: AlimoText.rowSub.copyWith(
+                      color: have || subs.isNotEmpty
+                          ? AlimoColors.sageText
+                          : AlimoColors.peachText,
+                    ),
                   ),
-                ),
-        ),
+          );
+        }(),
     ],
   );
 }
 
 /// Planches 08.2 à 08.4 · Cuisine guidée, minuteur, repas et restes.
 class CookView extends StatefulWidget {
-  const new({required this.recipe, super.key});
+  const new({required this.recipe, this.servings, super.key});
   final Recipe recipe;
+
+  /// Portions choisies sur la fiche (sinon celles de la recette).
+  final int? servings;
   @override
   State<CookView> createState() => _CookViewState();
 }
@@ -224,7 +322,9 @@ class _CookViewState extends State<CookView> {
 
   Future<void> _finish() async {
     final scope = AppScope.of(context);
-    final eaten = TextEditingController(text: '${widget.recipe.servings}');
+    final eaten = TextEditingController(
+      text: '${widget.servings ?? widget.recipe.servings}',
+    );
     final left = TextEditingController(text: '0');
     var zone = Zone.frigo;
     var deductStock = true;

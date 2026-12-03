@@ -127,3 +127,20 @@ List<LeftAfter> leftoversAfter(
   }
   return out;
 }
+
+/// « Que faire avec ? » : les recettes qui utilisent ce lot, les plus
+/// faisables d'abord (spec 016, anti-gaspillage).
+List<RecipeFit> recipesWith(
+  Lot lot,
+  List<Recipe> recipes,
+  List<Lot> lots,
+  DateTime now,
+) =>
+    [
+      for (final r in recipes)
+        if (r.ingredients.any((i) => sameFood(lot.name, i.name)))
+          fit(r, lots, now),
+    ]..sort((a, b) {
+      final m = a.missing.length.compareTo(b.missing.length);
+      return m != 0 ? m : a.recipe.minutes.compareTo(b.recipe.minutes);
+    });
