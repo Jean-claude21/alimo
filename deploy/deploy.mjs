@@ -122,6 +122,16 @@ const variables = {
   DATABASE_URL: kete.APP_DATABASE_URL,
   NEON_AUTH_URL: kete.NEON_AUTH_URL,
   NEON_AUTH_JWKS_URL: kete.NEON_AUTH_JWKS_URL,
+  // IA (facultative) : ALIMO_AI_API_KEY dans .admin.env. Par défaut Cloudflare Workers AI
+  // (CLOUDFLARE_ACCOUNT_ID) ; ALIMO_AI_BASE_URL et ALIMO_AI_MODEL pour un autre fournisseur.
+  ...(admin.ALIMO_AI_API_KEY
+    ? {
+        AI_API_KEY: admin.ALIMO_AI_API_KEY,
+        AI_BASE_URL:
+          admin.ALIMO_AI_BASE_URL || `https://api.cloudflare.com/client/v4/accounts/${admin.CLOUDFLARE_ACCOUNT_ID}/ai/v1`,
+        AI_MODEL: admin.ALIMO_AI_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      }
+    : {}),
 };
 await coolify(`/applications/${application.uuid}/envs/bulk`, {
   method: "PATCH",

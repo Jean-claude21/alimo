@@ -265,6 +265,39 @@ class AccountService extends ChangeNotifier {
     await attach();
   }
 
+  // --- IA ---------------------------------------------------------------------
+
+  /// Lignes d'achats proposées par l'IA de l'API pour un texte libre (dictée,
+  /// ticket). Null si l'IA n'est pas disponible : l'app garde alors ses
+  /// règles locales. Rien n'est écrit : les lignes sont à relire.
+  Future<List<LotDraft>?> aiShoppingLines(String text) async {
+    if (!signedIn) return null;
+    try {
+      final j = await _send(
+        'POST',
+        '/v1/ai/shopping-lines',
+        body: {'text': text},
+      );
+      return [
+        for (final l in (j['lines'] as List? ?? const []))
+          if (l case {
+            'name': final String name,
+            'quantity': final num q,
+            'unit': final String unit,
+            'zone': final String zone,
+          })
+            LotDraft(
+              name: name,
+              quantity: q.toDouble(),
+              unit: unit,
+              zone: Zone.parse(zone),
+            ),
+      ];
+    } on ApiError {
+      return null;
+    }
+  }
+
   // --- Transport -------------------------------------------------------------
 
   Uri _uri(String path) =>

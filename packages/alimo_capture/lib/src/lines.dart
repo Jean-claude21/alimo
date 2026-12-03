@@ -99,7 +99,7 @@ List<LotDraft> parseLines(String text) {
       }
     }
     line = line.replaceFirst(
-      RegExp("^(de |d'|du |des )", caseSensitive: false),
+      RegExp("^(de |d'|d’|du |des )", caseSensitive: false),
       '',
     );
     if (line.isEmpty) continue;
@@ -114,3 +114,122 @@ List<LotDraft> parseLines(String text) {
 /// Exemple proposé par « Essayer avec un exemple » (comme le prototype).
 const String kExampleTicket = '4 tomates\n6 œufs\nPain de campagne';
 const String kExampleVoice = '2 tomates en grappe\n1 bouquet de basilic';
+
+// --- Ticket lu par la caméra (OCR) ------------------------------------------
+
+const _ticketNoise = [
+  'total',
+  'tva',
+  'carte',
+  ' cb',
+  'cb ',
+  'especes',
+  'espèces',
+  'rendu',
+  'remise',
+  'fidelite',
+  'fidélité',
+  'merci',
+  'ticket',
+  'caisse',
+  'siret',
+  'tel',
+  'tél',
+  'montant',
+  'paiement',
+  'avoir',
+  'bon achat',
+  'sous-total',
+  'a payer',
+  'à payer',
+  'nb articles',
+  'articles',
+];
+
+/// Garde, dans le texte brut d'un ticket de caisse, les lignes qui
+/// ressemblent à un article (un libellé suivi d'un prix) et retire le prix.
+/// Les lignes « 2 x 1,25 » donnent la quantité de l'article qui précède.
+/// Le résultat est à relire : rien n'entre en cuisine sans confirmation.
+String ticketLines(String ocr) {
+  final price = RegExp(
+    r'(-?\d+[.,]\d{2})\s*(€|eur|[a-z])?\s*$',
+    caseSensitive: false,
+  );
+  final multi = RegExp(r'^(\d+)\s*[x×*]\s*\d+[.,]\d{2}', caseSensitive: false);
+  final out = <String>[];
+  for (final raw in ocr.split('\n')) {
+    final line = raw.trim();
+    if (line.isEmpty) continue;
+    final m = multi.firstMatch(line);
+    if (m != null && out.isNotEmpty) {
+      out.last = '${m.group(1)} ${out.last.replaceFirst(RegExp(r'^\d+ '), '')}';
+      continue;
+    }
+    final lower = ' ${line.toLowerCase()} ';
+    if (_ticketNoise.any(lower.contains)) continue;
+    final p = price.firstMatch(line);
+    if (p == null || p.group(1)!.startsWith('-')) continue;
+    var name = line.substring(0, p.start).trim();
+    name = name
+        .replaceAll(RegExp(r'\s{2,}'), ' ')
+        .replaceAll(RegExp('[*#]+'), '');
+    if (RegExp('[a-zA-Zà-ÿ]{3,}').allMatches(name).isEmpty) continue;
+    out.add(_capitalize(name.toLowerCase()));
+  }
+  return out.join('\n');
+}
+
+// --- Dictée ------------------------------------------------------------------
+
+const _numberWords = {
+  'un': '1',
+  'une': '1',
+  'deux': '2',
+  'trois': '3',
+  'quatre': '4',
+  'cinq': '5',
+  'six': '6',
+  'sept': '7',
+  'huit': '8',
+  'neuf': '9',
+  'dix': '10',
+  'douze': '12',
+  'quinze': '15',
+  'vingt': '20',
+  'une douzaine': '12',
+  'une demi-douzaine': '6',
+};
+
+/// Transforme une phrase dictée (« deux tomates, un litre de lait et six
+/// œufs ») en lignes que [parseLines] sait lire.
+String speechLines(String speech) {
+  final parts = speech
+      .toLowerCase()
+      .replaceAll(RegExp(r'\s+(et|puis|avec)\s+'), ',')
+      .split(RegExp(r'[,.;\n]+'));
+  final words = _numberWords.keys.toList()
+    ..sort((a, b) => b.length.compareTo(a.length));
+  final out = <String>[];
+  for (var p in parts) {
+    p = p.trim();
+    if (p.isEmpty) continue;
+    for (final w in words) {
+      if (p == w || p.startsWith('$w ')) {
+        p = '${_numberWords[w]} ${p.substring(w.length).trim()}';
+        break;
+      }
+    }
+    for (final (pattern, unit) in [
+      (r'^(\d+) litres? (de |d.)?', 'l'),
+      (r'^(\d+) kilos? (de |d.)?', 'kg'),
+      (r'^(\d+) grammes? (de |d.)?', 'g'),
+    ]) {
+      p = p.replaceFirstMapped(RegExp(pattern), (m) => '${m[1]} $unit ');
+    }
+    out.add(p);
+  }
+  return out.join('\n');
+}
+
+String _capitalize(String s) =>
+    s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);

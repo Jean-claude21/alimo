@@ -23,3 +23,14 @@ node ../bases.mjs status                 # consommation Neon, le lendemain d'un 
 - `/health` ne touche pas la base ; `/health/db` la vérifie. Aucune boucle sur la base : l'app
   interroge l'API toutes les 60 s seulement quand elle est ouverte et connectée.
 - `staging` et `main` sont protégées : PR et CI verte obligatoires, jamais `--admin`.
+
+## IA (facultative)
+
+L'API parle à un fournisseur compatible OpenAI. Sans clé, `/v1/ai/*` répond 503 et l'app garde
+ses règles locales. Dans `../.secrets/.admin.env` :
+
+- `ALIMO_AI_API_KEY` : la clé (par défaut Cloudflare Workers AI, avec `CLOUDFLARE_ACCOUNT_ID`) ;
+- `ALIMO_AI_BASE_URL`, `ALIMO_AI_MODEL` : pour un autre fournisseur (Mistral, Groq, OpenRouter).
+
+Puis `node deploy/deploy.mjs --env staging`. L'IA propose, la personne confirme ; seul le texte à
+lire est envoyé, jamais le foyer.

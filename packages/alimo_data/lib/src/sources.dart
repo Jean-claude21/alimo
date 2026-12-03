@@ -14,6 +14,8 @@ class ProductInfo {
     this.allergens = const [],
     this.imageUrl,
     this.per100g = const {},
+    this.nutriScore,
+    this.nova,
   });
 
   final String gtin;
@@ -24,8 +26,15 @@ class ProductInfo {
   final List<String> allergens;
   final String? imageUrl;
 
-  /// Clés : energy_kcal, carbohydrates, sugars, proteins, fat, salt.
+  /// Clés Open Food Facts : energy-kcal, carbohydrates, sugars, fat,
+  /// saturated-fat, proteins, fiber, salt.
   final Map<String, double> per100g;
+
+  /// Nutri-Score (a à e) tel que calculé par la source, si connu.
+  final String? nutriScore;
+
+  /// Groupe NOVA (1 à 4) : degré de transformation, si connu.
+  final int? nova;
   final String source;
 }
 
@@ -46,7 +55,8 @@ class ProductCatalog {
       {
         'fields':
             'product_name_fr,product_name,brands,quantity,ingredients_text_fr,'
-            'ingredients_text,allergens_tags,image_front_url,nutriments',
+            'ingredients_text,allergens_tags,image_front_url,nutriments,'
+            'nutriscore_grade,nova_group',
       },
     );
     final res = await _client.get(uri).timeout(const Duration(seconds: 10));
@@ -78,11 +88,21 @@ class ProductCatalog {
           'energy-kcal',
           'carbohydrates',
           'sugars',
-          'proteins',
           'fat',
+          'saturated-fat',
+          'proteins',
+          'fiber',
           'salt',
         ])
           if (v(k) != null) k: v(k)!,
+      },
+      nutriScore: switch (s('nutriscore_grade')) {
+        final g when 'abcde'.contains(g) && g.length == 1 => g,
+        _ => null,
+      },
+      nova: switch (p['nova_group']) {
+        final num n when n >= 1 && n <= 4 => n.toInt(),
+        _ => null,
       },
       source: 'Open Food Facts, licence ODbL',
     );

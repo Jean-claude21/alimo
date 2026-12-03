@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 
 const app = createApp({
@@ -40,4 +40,15 @@ it("MCP expose les trois outils", async () => {
   });
   const text = await res.text();
   for (const name of ["product_by_barcode", "food_recalls", "what_to_cook"]) expect(text).toContain(name);
+});
+
+describe("repères Ciqual", () => {
+  it("trouve un aliment brut et cite la source", async () => {
+    const res = await app.request("/v1/foods?q=tomate%20crue");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { source: string; foods: { name: string; per100g: Record<string, number> }[] };
+    expect(body.source).toContain("Ciqual");
+    expect(body.foods[0]?.name).toBe("Tomate, crue");
+    expect(body.foods[0]?.per100g["energy-kcal"]).toBeCloseTo(19.3, 1);
+  });
 });

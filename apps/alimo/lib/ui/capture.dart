@@ -4,12 +4,15 @@ import 'dart:typed_data';
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/forms.dart';
+import 'package:alimo/ui/ocr.dart';
 import 'package:alimo/ui/product.dart';
+import 'package:alimo/ui/scan.dart';
 import 'package:alimo_capture/alimo_capture.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 /// Planches 02, 03 et 11.2 · Ajouter des courses.
 /// Chaque mode produit des lignes à vérifier ; rien n'entre en cuisine sans
@@ -41,16 +44,105 @@ class _CaptureViewState extends State<CaptureView> {
   final markers = <_Marker>[];
   String? message;
   bool busy = false;
+  final speech = SpeechToText();
+  bool listening = false;
+
+  @override
+  void dispose() {
+    unawaited(speech.cancel());
+    text.dispose();
+    code.dispose();
+    super.dispose();
+  }
+
+  /// Dictée par la reconnaissance vocale du téléphone ou du navigateur.
+  Future<void> _dictate() async {
+    if (listening) {
+      await speech.stop();
+      return;
+    }
+    final ok = await speech.initialize(
+      onStatus: (s) {
+        if (!mounted) return;
+        if (s == 'done' || s == 'notListening') {
+          setState(() => listening = false);
+        }
+      },
+      onError: (_) {
+        if (mounted) setState(() => listening = false);
+      },
+    );
+    if (!mounted) return;
+    if (!ok) {
+      setState(
+        () => message = 'La dictée n’est pas disponible ici. Utilise la dictée de ton clavier.',
+      );
+      return;
+    }
+    final before = text.text.trim();
+    setState(() {
+      listening = true;
+      message = null;
+    });
+    await speech.listen(
+      onResult: (r) {
+        if (!mounted) return;
+        final heard = r.finalResult
+            ? speechLines(r.recognizedWords)
+            : r.recognizedWords;
+        setState(
+          () =>
+              text.text = [before, heard].where((s) => s.isNotEmpty).join('\n'),
+        );
+      },
+      listenOptions: SpeechListenOptions(
+        localeId: 'fr_FR',
+        listenFor: const Duration(seconds: 30),
+        pauseFor: const Duration(seconds: 3),
+      ),
+    );
+  }
+
+  /// Photo du ticket, lue sur le téléphone (ML Kit), lignes à relire.
+  Future<void> _scanTicket() async {
+    final file = await ImagePicker().pickImage(source: ImageSource.camera);
+    if (file == null || !mounted) return;
+    setState(() {
+      busy = true;
+      message = null;
+    });
+    try {
+      final lines = ticketLines(await recognizeText(file.path));
+      if (!mounted) return;
+      setState(() {
+        busy = false;
+        if (lines.isEmpty) {
+          message = 'Aucun article lu. Reprends la photo bien à plat, ou recopie les lignes.';
+        } else {
+          text.text = lines;
+        }
+      });
+    } on Object {
+      if (mounted) {
+        setState(() {
+          busy = false;
+          message = 'Lecture du ticket impossible. Recopie les lignes.';
+        });
+      }
+    }
+  }
 
   String get _subtitle => switch (mode) {
     CaptureMode.video =>
       'Filme tes courses, puis place un repère sur chaque article à ajouter.',
     CaptureMode.photo => 'Prends tes courses en photo, puis touche chaque article pour le repérer.',
     CaptureMode.barcode =>
-      'Saisis les chiffres du code-barres pour retrouver la fiche du produit.',
+      'Scanne le code-barres avec la caméra, ou tape ses chiffres.',
     CaptureMode.ticket =>
-      'Recopie ou colle les lignes de ton ticket. Les lignes sont à vérifier.',
-    CaptureMode.voice => 'Dicte un aliment avec la dictée de ton clavier, puis relis la transcription.',
+      ticketOcrAvailable
+          ? 'Photographie ton ticket : les articles sont lus sur ton téléphone, à relire avant d’ajouter.'
+          : 'Recopie ou colle les lignes de ton ticket. Les lignes sont à vérifier.',
+    CaptureMode.voice => 'Dis ce que tu as rapporté, par exemple « deux tomates et un litre de lait », puis relis.',
     CaptureMode.manual =>
       widget.initial.isEmpty ? 'Indique ce que tu as et où tu le ranges.' : 'Achats préremplis. Vérifie les quantités et le rangement avant de les ajouter.',
   };
@@ -96,6 +188,13 @@ class _CaptureViewState extends State<CaptureView> {
     if (d != null) setState(() => drafts.add(d));
   }
 
+  Future<void> _scan() async {
+    final c = await push<String>(context, const ScanView());
+    if (c == null || !mounted) return;
+    code.text = c;
+    await _lookup();
+  }
+
   Future<void> _lookup() async {
     final scope = AppScope.of(context);
     final c = code.text.replaceAll(RegExp(r'\D'), '');
@@ -129,12 +228,22 @@ class _CaptureViewState extends State<CaptureView> {
     }
   }
 
-  void _prepareLines() {
-    final lines = parseLines(text.text);
+  Future<void> _prepareLines() async {
+    final raw = text.text.trim();
+    if (raw.isEmpty) return;
+    final account = AppScope.of(context).account;
+    setState(() => busy = true);
+    // L'IA de l'API d'abord quand elle est là, sinon les règles locales.
+    final ai = await account.aiShoppingLines(raw);
+    if (!mounted) return;
+    final lines = (ai == null || ai.isEmpty) ? parseLines(raw) : ai;
     setState(() {
+      busy = false;
       drafts.addAll(lines);
       message = lines.isEmpty
           ? 'Aucune ligne reconnue.'
+          : ai != null && ai.isNotEmpty
+          ? 'Lignes proposées par l’IA. Relis noms, quantités et rangement avant d’ajouter.'
           : 'Lignes préparées. Corrige les quantités avant d’ajouter.';
       text.clear();
     });
@@ -261,6 +370,12 @@ class _CaptureViewState extends State<CaptureView> {
         ];
       case CaptureMode.barcode:
         return [
+          PrimaryButton(
+            'Scanner avec la caméra',
+            icon: Icons.qr_code_scanner,
+            onPressed: busy ? null : _scan,
+          ),
+          const SizedBox(height: 10),
           FieldLabel(
             'Code-barres',
             TextField(
@@ -270,7 +385,7 @@ class _CaptureViewState extends State<CaptureView> {
               onSubmitted: (_) => _lookup(),
             ),
           ),
-          PrimaryButton(
+          OutlineAction(
             busy ? 'Recherche…' : 'Vérifier ce code',
             onPressed: busy ? null : _lookup,
           ),
@@ -283,6 +398,19 @@ class _CaptureViewState extends State<CaptureView> {
       case CaptureMode.ticket || CaptureMode.voice:
         final ticket = mode == CaptureMode.ticket;
         return [
+          if (ticket && ticketOcrAvailable)
+            PrimaryButton(
+              busy ? 'Lecture du ticket…' : 'Photographier le ticket',
+              icon: Icons.receipt_long_outlined,
+              onPressed: busy ? null : _scanTicket,
+            ),
+          if (!ticket)
+            PrimaryButton(
+              listening ? 'J’écoute… toucher pour finir' : 'Dicter',
+              icon: listening ? Icons.stop_circle_outlined : Icons.mic_none,
+              onPressed: _dictate,
+            ),
+          const SizedBox(height: 9),
           ActionPair(
             OutlineAction('Ajouter un aliment', onPressed: _addManual),
             OutlineAction(
@@ -299,7 +427,10 @@ class _CaptureViewState extends State<CaptureView> {
                 : 'Transcription à relire',
             TextField(controller: text, minLines: 3, maxLines: 6),
           ),
-          OutlineAction('Préparer les lignes', onPressed: _prepareLines),
+          OutlineAction(
+            busy ? 'Préparation…' : 'Préparer les lignes',
+            onPressed: busy ? null : _prepareLines,
+          ),
         ];
       case CaptureMode.manual:
         return [

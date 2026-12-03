@@ -19,6 +19,8 @@ class ProductView extends StatelessWidget {
     ('sugars', 'Dont sucres', 'g', Icons.cookie_outlined),
     ('proteins', 'Protéines', 'g', Icons.egg_outlined),
     ('fat', 'Lipides', 'g', Icons.water_drop_outlined),
+    ('saturated-fat', 'Dont saturés', 'g', Icons.opacity),
+    ('fiber', 'Fibres', 'g', Icons.spa_outlined),
     ('salt', 'Sel', 'g', Icons.grain),
   ];
 
@@ -89,6 +91,22 @@ class ProductView extends StatelessWidget {
           [p.brand, p.quantity].where((s) => s.isNotEmpty).join(' · '),
           style: AlimoText.subtitle,
         ),
+        if (p.nutriScore != null || p.nova != null) ...[
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              if (p.nutriScore case final g?) _NutriScore(g),
+              if (p.nova case final n?)
+                _Badge(
+                  'NOVA $n · ${_novaLabel[n - 1]}',
+                  n == 4 ? AlimoColors.peach : AlimoColors.sage,
+                  n == 4 ? AlimoColors.peachText : AlimoColors.sageText,
+                ),
+            ],
+          ),
+        ],
         const Divider(height: 22, color: AlimoColors.line),
         Text('Ingrédients', style: AlimoText.rowTitle),
         const SizedBox(height: 4),
@@ -108,12 +126,12 @@ class ProductView extends StatelessWidget {
           )
         else
           GridView.count(
-            crossAxisCount: 3,
+            crossAxisCount: 4,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 6,
             crossAxisSpacing: 6,
-            childAspectRatio: 1.25,
+            childAspectRatio: 0.95,
             children: [
               for (final (key, label, unit, icon) in _tiles)
                 Container(
@@ -178,4 +196,49 @@ class ProductView extends StatelessWidget {
       ],
     );
   }
+}
+
+const _novaLabel = [
+  'brut ou peu transformé',
+  'ingrédient culinaire',
+  'transformé',
+  'ultra-transformé',
+];
+
+class _Badge extends StatelessWidget {
+  const new(this.text, this.background, this.color);
+  final String text;
+  final Color background;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+    decoration: BoxDecoration(
+      color: background,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(text, style: AlimoText.label.copyWith(color: color)),
+  );
+}
+
+/// Note Nutri-Score calculée par Open Food Facts (couleurs de l'échelle A à E).
+class _NutriScore extends StatelessWidget {
+  const new(this.grade);
+  final String grade;
+
+  static const _colors = {
+    'a': Color(0xFF038141),
+    'b': Color(0xFF85BB2F),
+    'c': Color(0xFFFECB02),
+    'd': Color(0xFFEE8100),
+    'e': Color(0xFFE63E11),
+  };
+
+  @override
+  Widget build(BuildContext context) => _Badge(
+    'Nutri-Score ${grade.toUpperCase()}',
+    _colors[grade]!,
+    grade == 'c' ? AlimoColors.ink : Colors.white,
+  );
 }
