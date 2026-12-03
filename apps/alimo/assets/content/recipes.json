@@ -6,6 +6,12 @@
   "servings": 2,
   "kcal": 410,
   "image": "assets/images/tomato-pasta-b.jpg",
+  "tags": [
+   "rapide",
+   "végétarien",
+   "placard",
+   "petit budget"
+  ],
   "ingredients": [
    {
     "name": "Pâtes",
@@ -54,6 +60,12 @@
   "servings": 2,
   "kcal": 380,
   "image": "assets/images/dinner-alt.jpg",
+  "tags": [
+   "monde",
+   "végétarien",
+   "œufs",
+   "épices"
+  ],
   "ingredients": [
    {
     "name": "Œufs",
@@ -108,6 +120,12 @@
   "servings": 2,
   "kcal": 290,
   "image": "assets/images/omelette-herbes.jpg",
+  "tags": [
+   "rapide",
+   "œufs",
+   "végétarien",
+   "solo"
+  ],
   "ingredients": [
    {
     "name": "Œufs",
@@ -150,6 +168,11 @@
   "servings": 2,
   "kcal": 450,
   "image": "assets/images/riz-saute-legumes.jpg",
+  "tags": [
+   "rapide",
+   "restes",
+   "anti-gaspi"
+  ],
   "ingredients": [
    {
     "name": "Riz",
@@ -204,6 +227,12 @@
   "servings": 4,
   "kcal": 160,
   "image": "assets/images/soupe-legumes.jpg",
+  "tags": [
+   "soupe",
+   "anti-gaspi",
+   "végétarien",
+   "batch"
+  ],
   "ingredients": [
    {
     "name": "Carotte",
@@ -251,6 +280,12 @@
   "servings": 2,
   "kcal": 360,
   "image": "assets/images/salade-lentilles.jpg",
+  "tags": [
+   "froid",
+   "végétarien",
+   "placard",
+   "petit budget"
+  ],
   "ingredients": [
    {
     "name": "Lentilles",

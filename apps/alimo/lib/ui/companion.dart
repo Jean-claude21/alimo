@@ -54,7 +54,7 @@ class _CompanionViewState extends State<CompanionView> {
       actions: [
         OutlineAction(
           'Voir les recettes',
-          onPressed: () => push<void>(context, const DiscoverView()),
+          onPressed: () => push<void>(context, const RecipesView()),
         ),
       ],
       children: [

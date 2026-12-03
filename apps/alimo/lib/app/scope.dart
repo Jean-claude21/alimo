@@ -106,6 +106,19 @@ class AppScope extends InheritedNotifier<FoodAction> {
     return [...all.where((f) => !risky.contains(f)), ...risky];
   }
 
+  /// Les recettes d'un mode (spec 007), allergènes d'un membre en dernier.
+  List<RecipeFit> recipesIn(RecipeMode mode) {
+    final all = recipesFor(
+      mode,
+      content.recipes,
+      state.lots,
+      now,
+      meals: state.meals,
+    );
+    final risky = all.where(_risky).toSet();
+    return [...all.where((f) => !risky.contains(f)), ...risky];
+  }
+
   /// Ce qu'Alimo propose de lui-même : jamais une recette à allergène.
   List<RecipeFit> get suggested => ranked.where((f) => !_risky(f)).toList();
   List<Lot> get soon =>

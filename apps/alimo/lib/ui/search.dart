@@ -99,9 +99,23 @@ final List<Destination> destinations = [
     'Recettes',
     'Avec ce que tu as, ou pour varier',
     'recettes cuisiner idée repas manger découvrir',
-    _push(DiscoverView.new),
+    _push(RecipesView.new),
     icon: Icons.restaurant_menu,
     shortcut: true,
+  ),
+  Destination(
+    'Avec ce que j’ai',
+    'Des recettes sans rien acheter',
+    'stock frigo restes anti-gaspi sans acheter faisable ce que j ai',
+    _push(() => const RecipesView(mode: RecipeMode.have)),
+    icon: Icons.kitchen_outlined,
+  ),
+  Destination(
+    'Quelques achats',
+    'Un à trois ingrédients à acheter',
+    'compléter améliorer acheter manque ingrédient',
+    _push(() => const RecipesView(mode: RecipeMode.few)),
+    icon: Icons.add_shopping_cart_outlined,
   ),
   Destination(
     'Cette semaine',
@@ -233,6 +247,7 @@ class _SearchViewState extends State<SearchView> {
 
   @override
   void dispose() {
+    if (_q.text.trim().isNotEmpty) Ops.instance.count('search.used');
     _q.dispose();
     super.dispose();
   }

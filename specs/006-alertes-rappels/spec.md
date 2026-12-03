@@ -4,8 +4,8 @@
 
 **Created**: 2026-12-03
 
-**Status**: Partie 1 implémentée (calendrier de conservation, gestes, conseils, emplacements
-précis). Partie 2 à venir : notifications sur le téléphone, rappels RappelConso par numéro de lot.
+**Status**: Parties 1 et 2 implémentées : calendrier de conservation, gestes, conseils,
+emplacements précis ; notifications sur le téléphone, rappels RappelConso par numéro de lot.
 
 **Input**: feuille de route (006 et 003) et note de cadrage du 2026-12-03, §§ 7 à 12 et 25 : « la
 gestion des dates de péremption constitue le point de départ […] chaque produit doit disposer
@@ -70,6 +70,21 @@ nom** dans le formulaire ; la revue de capture range d'après le registre (tomat
 « Où exactement » : étagère du haut, bac à légumes, porte, panier à fruits… ou un emplacement
 libre. « Ma cuisine » filtre par emplacement dès qu'une zone en compte.
 
+### User Story 6 - Un message par jour, pas plus (Priority: P1, partie 2)
+
+Sur Android et iOS, Alimo envoie **un seul message par jour**, à l'heure choisie, qui regroupe les
+aliments à utiliser (« 3 aliments à utiliser : Lait (demain), Steak (aujourd'hui)… »). Chaque
+aliment est cité deux fois au plus : quand il entre dans la fenêtre « bientôt », puis le jour J.
+Un appui ouvre le lot (s'il est seul) ou Alertes. L'autorisation est demandée quand on active les
+rappels, jamais au démarrage. Sur le web, tout reste dans l'app.
+
+### User Story 7 - Rappel de produit sur mon lot (Priority: P1, partie 2)
+
+Pour les produits scannés (code-barres), Alimo interroge RappelConso au démarrage et à chaque
+nouveau produit. Si le **numéro de lot** (ou la plage de lots, ou la date imprimée) figure dans
+l'avis : « Produit rappelé : ne le consomme pas », en haut d'Aujourd'hui, dans le lot, et en
+notification immédiate. Numéro de lot inconnu : « vérifie le numéro de lot ». Autre lot : rien.
+
 ## Requirements *(mandatory)*
 
 - **FR-001** Registre de conservation versionné (`apps/alimo/assets/content/conservation.json`) :
@@ -85,6 +100,9 @@ libre. « Ma cuisine » filtre par emplacement dès qu'une zone en compte.
   estimation seulement sans date imprimée. Sécurité ou qualité est explicite.
 - **FR-005** Food Action : nouveaux événements Découpé, Transvasé, Utilisé en partie, Donné ;
   `moveLot`, `setLotState`, `useSome`, `restoreLot` (annulation) ; aucune date imprimée effacée.
+- **FR-007** `planNotifications(foyer, maintenant)` est pur et testé ; `matchRecall(avis, lot)`
+  aussi (numéro de lot, plage « 299 à 331 », date imprimée).
+- **FR-008** Une notification de rappel n'est envoyée qu'une fois par avis et par lot.
 - **FR-006** Lots existants : repères ajoutés au démarrage, sans toucher aux dates ni au journal.
 
 ## Indicateurs (spec 027)

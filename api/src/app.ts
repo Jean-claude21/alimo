@@ -7,6 +7,7 @@ import { Hono } from "hono";
 import type pg from "pg";
 import { z } from "zod";
 import { aiRoutes, type AiConfig } from "./ai.js";
+import { opsRoutes } from "./ops.js";
 import { authRoutes, requireUser, type AuthVariables } from "./auth.js";
 import { checkFood, loadConstraintRules, type ConstraintRules } from "./engine/constraints.js";
 import { confidence, dateStatus, rankRecipes, type Lot, type Recipe } from "./engine/engine.js";
@@ -31,6 +32,8 @@ export interface Config {
   ai?: AiConfig;
   /** API de gestion Neon (clé du projet) : suppression des comptes Neon Auth. */
   neonAdmin?: NeonAdmin;
+  /** Jeton des indicateurs d'exploitation (/v1/ops/metrics) ; absent = route fermée. */
+  opsToken?: string;
 }
 
 const lotSchema = z.object({
@@ -176,6 +179,8 @@ export function createApp(config: Config) {
     await pool.query("select 1");
     return c.json({ ok: true });
   });
+
+  app.route("/v1", opsRoutes(pool, config.opsToken));
 
   app.get("/v1/products/:gtin", async (c) => {
     const p = await productByGtin(c.req.param("gtin"));

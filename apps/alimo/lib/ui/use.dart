@@ -5,6 +5,7 @@ import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/visuals.dart';
 import 'package:alimo_capture/alimo_capture.dart';
 import 'package:alimo_core/alimo_core.dart';
+import 'package:alimo_data/alimo_data.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:alimo_engine/alimo_engine.dart';
 import 'package:flutter/material.dart';
@@ -120,6 +121,7 @@ class _UseViewState extends State<UseView> {
 
   Future<void> _apply(List<_Plan> plans) async {
     final action = AppScope.of(context).action;
+    Ops.instance.count('use.spoken');
     var n = 0;
     for (final p in plans) {
       final l = p.lot;

@@ -5,7 +5,8 @@
 // Règles Kete (../REGLES.md) : un projet Neon par environnement, adresses dans
 // ../.secrets/kete/<projet>.env. Ce script ne crée ni base ni branche Neon ; il autorise le
 // domaine dans Neon Auth, règle Coolify (variables, domaine) et déploie. Aucun secret n'est affiché.
-import { existsSync, readFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -116,8 +117,18 @@ if (!application) {
   console.log(`Coolify : application « ${target.app} » sur la branche ${target.git}`);
 }
 
+// Jeton des métriques d'exploitation (spec 027) : créé une fois, gardé dans .secrets.
+if (!kete.ALIMO_OPS_TOKEN) {
+  kete.ALIMO_OPS_TOKEN = randomBytes(32).toString("base64url");
+  appendFileSync(path.join(SECRETS, "kete", `${target.neon}.env`), `
+ALIMO_OPS_TOKEN=${kete.ALIMO_OPS_TOKEN}
+`);
+  console.log(`Jeton d'exploitation créé dans .secrets/kete/${target.neon}.env`);
+}
+
 const variables = {
   ALIMO_ENV: args.env,
+  OPS_TOKEN: kete.ALIMO_OPS_TOKEN,
   PUBLIC_URL: target.domain,
   DATABASE_URL: kete.APP_DATABASE_URL,
   NEON_AUTH_URL: kete.NEON_AUTH_URL,
