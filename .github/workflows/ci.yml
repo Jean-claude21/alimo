@@ -41,6 +41,14 @@ jobs:
         working-directory: packages/alimo_engine
         run: flutter test
 
+      - name: Données (Food Action, fusion, Ciqual)
+        working-directory: packages/alimo_data
+        run: flutter test
+
+      - name: Capture (tickets, dictée)
+        working-directory: packages/alimo_capture
+        run: flutter test
+
       - name: App (fumée)
         working-directory: apps/alimo
         run: flutter test
