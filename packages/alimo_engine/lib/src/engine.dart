@@ -68,31 +68,170 @@ bool sameFood(String lotName, String ingredient) {
   return a == b || wb.every(wa.contains) || wa.containsAll([wb.first]);
 }
 
-/// Date limite effective : date imprimée, raccourcie après ouverture au frigo.
-DateTime? effectiveExpiry(Lot lot) {
-  var limit = lot.expiry == null ? null : dayOf(lot.expiry!);
-  if (lot.opened && lot.zone == Zone.frigo) {
-    final opening = lot.events
-        .where((e) => e.type == LotEventType.ouverture)
-        .map((e) => e.date)
-        .fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
-    if (opening != null) {
-      final after = dayOf(opening).add(const Duration(days: kDaysAfterOpening));
-      if (limit == null || after.isBefore(limit)) limit = after;
-    }
-  }
-  return limit;
+/// D'où vient l'échéance qui fait foi (spec 006).
+enum DeadlineKind {
+  /// Date imprimée sur l'emballage (DLC ou DDM).
+  printed,
+
+  /// Délai après ouverture, découpe ou transvasement.
+  opened,
+
+  /// Qualité optimale au congélateur.
+  frozen,
+
+  /// Délai après décongélation.
+  thawed,
+
+  /// Estimation pour un produit sans date imprimée.
+  estimate,
 }
 
-DateStatus dateStatus(Lot lot, DateTime now, {int daysBefore = 2}) {
-  final limit = effectiveExpiry(lot);
-  if (limit == null) return DateStatus.none;
-  final today = dayOf(now);
-  // Une DDM dépassée n'est pas dangereuse : on la signale comme proche.
-  if (limit.isBefore(today)) {
-    return lot.dateKind == DateKind.ddm ? DateStatus.soon : DateStatus.expired;
+/// L'échéance d'un lot, sa raison et sa nature.
+class Deadline {
+  const new(this.date, this.kind, {required this.safety, this.since});
+
+  final DateTime date;
+  final DeadlineKind kind;
+
+  /// Limite de sécurité (DLC, ouvert au frigo, décongelé) : dépassée, on ne
+  /// consomme pas. Sinon repère de qualité ou de réévaluation.
+  final bool safety;
+
+  /// Date de l'événement qui a lancé le délai (ouverture, congélation…).
+  final DateTime? since;
+}
+
+DateTime? _first(Lot lot, Set<LotEventType> types, {DateTime? after}) {
+  DateTime? found;
+  for (final e in lot.events) {
+    if (!types.contains(e.type)) continue;
+    if (after != null && dayOf(e.date).isBefore(dayOf(after))) continue;
+    if (found == null || e.date.isBefore(found)) found = e.date;
   }
-  if (!limit.isAfter(today.add(Duration(days: daysBefore)))) {
+  return found;
+}
+
+DateTime? _last(Lot lot, LotEventType type) {
+  DateTime? found;
+  for (final e in lot.events) {
+    if (e.type == type && (found == null || !e.date.isBefore(found))) {
+      found = e.date;
+    }
+  }
+  return found;
+}
+
+DateTime _plus(DateTime d, int days) => dayOf(d).add(Duration(days: days));
+
+/// Jours sans précision du registre une fois ouvert : 3 au frigo (règle
+/// historique), aucune estimation ailleurs.
+int? _openedDays(Lot lot) =>
+    lot.care?.opened ?? (lot.zone == Zone.frigo ? kDaysAfterOpening : null);
+
+/// L'échéance qui fait foi. Deux délais ne sont jamais confondus : la date
+/// imprimée et le délai après ouverture sont calculés séparément, le plus
+/// proche gagne. La congélation ne remet pas l'historique à zéro : une
+/// décongélation fixe un délai court, et la date imprimée ne compte plus.
+Deadline? deadline(Lot lot) {
+  final frozenAt = _last(lot, LotEventType.congelation);
+  final thawedAt = _last(lot, LotEventType.decongelation);
+  final thawed =
+      thawedAt != null &&
+      (frozenAt == null || !thawedAt.isBefore(frozenAt)) &&
+      lot.zone != Zone.congelateur;
+  final printed = lot.expiry == null
+      ? null
+      : Deadline(
+          dayOf(lot.expiry!),
+          DeadlineKind.printed,
+          safety: lot.dateKind != DateKind.ddm,
+        );
+
+  if (lot.zone == Zone.congelateur) {
+    final freezer = lot.care?.days[Zone.congelateur];
+    if (frozenAt != null) {
+      return Deadline(
+        _plus(frozenAt, freezer ?? 90),
+        DeadlineKind.frozen,
+        safety: false,
+        since: frozenAt,
+      );
+    }
+    if (printed != null) return printed;
+    return freezer == null
+        ? null
+        : Deadline(
+            _plus(lot.added, freezer),
+            DeadlineKind.estimate,
+            safety: false,
+            since: lot.added,
+          );
+  }
+
+  final candidates = <Deadline>[];
+  if (thawed) {
+    candidates.add(
+      Deadline(
+        _plus(thawedAt, lot.care?.thawed ?? 1),
+        DeadlineKind.thawed,
+        safety: true,
+        since: thawedAt,
+      ),
+    );
+  } else if (printed != null) {
+    candidates.add(printed);
+  }
+  final openedAt = lot.opened
+      ? _first(lot, const {
+          LotEventType.ouverture,
+          LotEventType.decoupe,
+          LotEventType.transfert,
+        }, after: thawed ? thawedAt : null)
+      : null;
+  final openDays = _openedDays(lot);
+  if (openedAt != null && openDays != null) {
+    candidates.add(
+      Deadline(
+        _plus(openedAt, openDays),
+        DeadlineKind.opened,
+        safety: lot.zone == Zone.frigo,
+        since: openedAt,
+      ),
+    );
+  }
+  final estimate = lot.care?.days[lot.zone];
+  if (printed == null && !thawed && estimate != null) {
+    candidates.add(
+      Deadline(
+        _plus(lot.added, estimate),
+        DeadlineKind.estimate,
+        safety: false,
+        since: lot.added,
+      ),
+    );
+  }
+  if (candidates.isEmpty) return null;
+  candidates.sort((a, b) {
+    final c = a.date.compareTo(b.date);
+    if (c != 0) return c;
+    return (b.safety ? 1 : 0) - (a.safety ? 1 : 0);
+  });
+  return candidates.first;
+}
+
+/// Date limite effective : celle de [deadline].
+DateTime? effectiveExpiry(Lot lot) => deadline(lot)?.date;
+
+DateStatus dateStatus(Lot lot, DateTime now, {int daysBefore = 2}) {
+  final d = deadline(lot);
+  if (d == null) return DateStatus.none;
+  final today = dayOf(now);
+  // Une DDM, une estimation ou un repère de congélation dépassés ne rendent
+  // pas l'aliment dangereux : on les signale comme à regarder vite.
+  if (d.date.isBefore(today)) {
+    return d.safety ? DateStatus.expired : DateStatus.soon;
+  }
+  if (!d.date.isAfter(today.add(Duration(days: daysBefore)))) {
     return DateStatus.soon;
   }
   return DateStatus.ok;

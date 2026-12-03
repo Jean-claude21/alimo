@@ -1,0 +1,16 @@
+{
+  "rule": "deadline",
+  "description": "Échéance qui fait foi (spec 006) : « type AAAA-MM-JJ » ou « none ». today = 2026-12-03, added = 2026-11-01 sauf mention.",
+  "today": "2026-12-03",
+  "cases": [
+    { "name": "sans date ni repères : rien d'inventé", "lot": { "zone": "frigo", "dateKind": "none" }, "expect": "none" },
+    { "name": "banane jaune sans date : estimation", "lot": { "zone": "placard", "added": "2026-12-02", "care": { "id": "banane", "days": { "placard": 3 }, "state": "jaune" } }, "expect": "estimate 2026-12-05" },
+    { "name": "yaourt ouvert : délai après ouverture plus court que la DLC", "lot": { "zone": "frigo", "dateKind": "dlc", "expiry": "2026-12-20", "opened": true, "events": [{ "type": "ouverture", "date": "2026-12-03" }], "care": { "id": "yaourt", "opened": 1 } }, "expect": "opened 2026-12-04" },
+    { "name": "ouvert, mais la DLC arrive avant", "lot": { "zone": "frigo", "dateKind": "dlc", "expiry": "2026-12-04", "opened": true, "events": [{ "type": "ouverture", "date": "2026-12-03" }], "care": { "id": "creme", "opened": 3 } }, "expect": "printed 2026-12-04" },
+    { "name": "pâtes ouvertes au placard", "lot": { "zone": "placard", "dateKind": "ddm", "expiry": "2027-06-01", "opened": true, "events": [{ "type": "ouverture", "date": "2026-11-01" }], "care": { "id": "epicerie-seche", "opened": 90 } }, "expect": "opened 2027-01-30" },
+    { "name": "congelé à la maison : repère de qualité, la DLC ne compte plus", "lot": { "zone": "congelateur", "dateKind": "dlc", "expiry": "2026-11-20", "events": [{ "type": "congelation", "date": "2026-11-15" }], "care": { "id": "viande-crue", "days": { "congelateur": 180 } } }, "expect": "frozen 2027-05-14" },
+    { "name": "décongelé : délai court, la date imprimée ne revient pas", "lot": { "zone": "frigo", "dateKind": "dlc", "expiry": "2026-11-20", "events": [{ "type": "congelation", "date": "2026-11-15" }, { "type": "decongelation", "date": "2026-12-02" }], "care": { "id": "viande-crue", "thawed": 1 } }, "expect": "thawed 2026-12-03" },
+    { "name": "surgelé acheté : sa date imprimée", "lot": { "zone": "congelateur", "dateKind": "ddm", "expiry": "2027-03-01" }, "expect": "printed 2027-03-01" },
+    { "name": "coupé : délai après ouverture", "lot": { "zone": "frigo", "added": "2026-12-01", "opened": true, "events": [{ "type": "decoupe", "date": "2026-12-02" }], "care": { "id": "tomate", "days": { "frigo": 7 }, "opened": 2 } }, "expect": "opened 2026-12-04" }
+  ]
+}

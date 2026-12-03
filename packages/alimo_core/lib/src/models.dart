@@ -40,7 +40,11 @@ enum LotEventType {
   perte('Perte'),
   correction('Correction'),
   rangement('Déplacement'),
-  verification('Vérification');
+  verification('Vérification'),
+  decoupe('Découpé'),
+  transfert('Transvasé'),
+  utilisation('Utilisé en partie'),
+  don('Donné');
 
   new(this.label);
   final String label;
@@ -97,6 +101,69 @@ class LotEvent {
   };
 }
 
+/// Repères de conservation appliqués à un lot : copie, au moment du rangement,
+/// d'une catégorie du registre (`assets/content/conservation.json`, spec 006).
+/// Les durées sont en jours ; une durée absente veut dire « pas d'estimation » :
+/// on s'en remet à la date imprimée, ou on la demande.
+class Care {
+  const new({
+    required this.id,
+    required this.label,
+    this.days = const {},
+    this.opened,
+    this.thawed,
+    this.freeze = false,
+    this.state = '',
+    this.version = '',
+  });
+
+  factory fromJson(Map<String, Object?> j) => Care(
+    id: j['id']! as String,
+    label: j['label'] as String? ?? '',
+    days: {
+      for (final MapEntry(:key, :value)
+          in ((j['days'] as Map?) ?? const {}).entries)
+        if (value is num) Zone.parse(key as String): value.toInt(),
+    },
+    opened: (j['opened'] as num?)?.toInt(),
+    thawed: (j['thawed'] as num?)?.toInt(),
+    freeze: j['freeze'] as bool? ?? false,
+    state: j['state'] as String? ?? '',
+    version: j['version'] as String? ?? '',
+  );
+
+  /// Catégorie du registre (« banane », « viande-hachee »).
+  final String id;
+  final String label;
+
+  /// Estimation sans date imprimée, depuis l'achat, selon l'emplacement.
+  final Map<Zone, int> days;
+
+  /// Jours une fois ouvert, coupé ou transvasé.
+  final int? opened;
+
+  /// Jours après décongélation, au frigo.
+  final int? thawed;
+  final bool freeze;
+
+  /// État choisi (« jaune », « tranché ») : il a fixé [days].
+  final String state;
+
+  /// Version du registre appliquée.
+  final String version;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'label': label,
+    'days': {for (final e in days.entries) e.key.name: e.value},
+    if (opened != null) 'opened': opened,
+    if (thawed != null) 'thawed': thawed,
+    'freeze': freeze,
+    if (state.isNotEmpty) 'state': state,
+    if (version.isNotEmpty) 'version': version,
+  };
+}
+
 /// Un lot : une quantité d'un aliment, à un endroit, avec sa date.
 class Lot {
   const new({
@@ -114,6 +181,8 @@ class Lot {
     this.opened = false,
     this.events = const [],
     this.photo = '',
+    this.spot = '',
+    this.care,
   });
 
   factory fromJson(Map<String, Object?> j) => Lot(
@@ -130,6 +199,10 @@ class Lot {
     gtin: j['gtin'] as String? ?? '',
     opened: j['opened'] as bool? ?? false,
     photo: j['photo'] as String? ?? '',
+    spot: j['spot'] as String? ?? '',
+    care: j['care'] is Map
+        ? Care.fromJson((j['care']! as Map).cast<String, Object?>())
+        : null,
     events: [
       for (final e in (j['events'] as List<Object?>? ?? const []))
         LotEvent.fromJson((e! as Map).cast<String, Object?>()),
@@ -154,6 +227,12 @@ class Lot {
   /// image prise par le foyer (`data:image/jpeg;base64,…`). Vide sinon.
   final String photo;
 
+  /// Emplacement précis choisi par le foyer (« Étagère du haut »), vide sinon.
+  final String spot;
+
+  /// Repères de conservation appliqués (null : aucune catégorie reconnue).
+  final Care? care;
+
   Lot copyWith({
     String? name,
     double? quantity,
@@ -168,6 +247,9 @@ class Lot {
     bool? opened,
     List<LotEvent>? events,
     String? photo,
+    String? spot,
+    Care? care,
+    bool clearCare = false,
   }) => Lot(
     id: id,
     name: name ?? this.name,
@@ -183,6 +265,8 @@ class Lot {
     opened: opened ?? this.opened,
     events: events ?? this.events,
     photo: photo ?? this.photo,
+    spot: spot ?? this.spot,
+    care: clearCare ? null : (care ?? this.care),
   );
 
   Map<String, Object?> toJson() => {
@@ -200,6 +284,8 @@ class Lot {
     'opened': opened,
     'events': [for (final e in events) e.toJson()],
     if (photo.isNotEmpty) 'photo': photo,
+    if (spot.isNotEmpty) 'spot': spot,
+    if (care != null) 'care': care!.toJson(),
   };
 }
 
@@ -217,6 +303,7 @@ class LotDraft {
     this.gtin = '',
     this.selected = true,
     this.photo = '',
+    this.spot = '',
   });
 
   final String name;
@@ -229,6 +316,7 @@ class LotDraft {
   final String gtin;
   final bool selected;
   final String photo;
+  final String spot;
 
   LotDraft copyWith({
     String? name,
@@ -242,6 +330,7 @@ class LotDraft {
     String? gtin,
     bool? selected,
     String? photo,
+    String? spot,
   }) => LotDraft(
     name: name ?? this.name,
     quantity: quantity ?? this.quantity,
@@ -253,6 +342,7 @@ class LotDraft {
     gtin: gtin ?? this.gtin,
     selected: selected ?? this.selected,
     photo: photo ?? this.photo,
+    spot: spot ?? this.spot,
   );
 }
 

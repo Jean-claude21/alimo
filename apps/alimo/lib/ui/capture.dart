@@ -228,6 +228,20 @@ class _CaptureViewState extends State<CaptureView> {
     }
   }
 
+  /// Rangement conseillé par le registre de conservation quand l'aliment y
+  /// est reconnu (tomates hors du frigo, viande au froid…) ; la personne
+  /// corrige à la revue.
+  List<LotDraft> _ranged(List<LotDraft> lines) {
+    final guide = AppScope.of(context).action.guide;
+    return [
+      for (final d in lines)
+        switch (guide?.match(d.name)) {
+          final c? => d.copyWith(zone: c.zone),
+          null => d,
+        },
+    ];
+  }
+
   Future<void> _prepareLines() async {
     final raw = text.text.trim();
     if (raw.isEmpty) return;
@@ -239,7 +253,7 @@ class _CaptureViewState extends State<CaptureView> {
     final lines = (ai == null || ai.isEmpty) ? parseLines(raw) : ai;
     setState(() {
       busy = false;
-      drafts.addAll(lines);
+      drafts.addAll(_ranged(lines));
       message = lines.isEmpty
           ? 'Aucune ligne reconnue.'
           : ai != null && ai.isNotEmpty
@@ -438,8 +452,9 @@ class _CaptureViewState extends State<CaptureView> {
             OutlineAction('Ajouter un aliment', onPressed: _addManual),
             OutlineAction(
               'Essayer avec un exemple',
-              onPressed: () =>
-                  setState(() => drafts.addAll(parseLines(kExampleTicket))),
+              onPressed: () => setState(
+                () => drafts.addAll(_ranged(parseLines(kExampleTicket))),
+              ),
             ),
           ),
         ];

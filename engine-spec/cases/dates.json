@@ -3,13 +3,136 @@
   "description": "Statut de date d'un lot. daysBefore = 2. today = 2026-12-03.",
   "today": "2026-12-03",
   "cases": [
-    { "name": "sans date", "lot": { "zone": "frigo", "dateKind": "none" }, "expect": "none" },
-    { "name": "DLC lointaine", "lot": { "zone": "frigo", "dateKind": "dlc", "expiry": "2026-12-10" }, "expect": "ok" },
-    { "name": "DLC dans 2 jours", "lot": { "zone": "frigo", "dateKind": "dlc", "expiry": "2026-12-05" }, "expect": "soon" },
-    { "name": "DLC aujourd'hui", "lot": { "zone": "frigo", "dateKind": "dlc", "expiry": "2026-12-03" }, "expect": "soon" },
-    { "name": "DLC dépassée", "lot": { "zone": "frigo", "dateKind": "dlc", "expiry": "2026-12-02" }, "expect": "expired" },
-    { "name": "DDM dépassée : à consommer vite, pas périmée", "lot": { "zone": "placard", "dateKind": "ddm", "expiry": "2026-11-20" }, "expect": "soon" },
-    { "name": "ouvert au frigo : 3 jours après ouverture", "lot": { "zone": "frigo", "dateKind": "dlc", "expiry": "2026-12-20", "opened": true, "events": [{ "type": "ouverture", "date": "2026-11-29" }] }, "expect": "expired" },
-    { "name": "ouvert hier au frigo", "lot": { "zone": "frigo", "dateKind": "dlc", "expiry": "2026-12-20", "opened": true, "events": [{ "type": "ouverture", "date": "2026-12-02" }] }, "expect": "soon" }
+    {
+      "name": "sans date",
+      "lot": {
+        "zone": "frigo",
+        "dateKind": "none"
+      },
+      "expect": "none"
+    },
+    {
+      "name": "DLC lointaine",
+      "lot": {
+        "zone": "frigo",
+        "dateKind": "dlc",
+        "expiry": "2026-12-10"
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "DLC dans 2 jours",
+      "lot": {
+        "zone": "frigo",
+        "dateKind": "dlc",
+        "expiry": "2026-12-05"
+      },
+      "expect": "soon"
+    },
+    {
+      "name": "DLC aujourd'hui",
+      "lot": {
+        "zone": "frigo",
+        "dateKind": "dlc",
+        "expiry": "2026-12-03"
+      },
+      "expect": "soon"
+    },
+    {
+      "name": "DLC dépassée",
+      "lot": {
+        "zone": "frigo",
+        "dateKind": "dlc",
+        "expiry": "2026-12-02"
+      },
+      "expect": "expired"
+    },
+    {
+      "name": "DDM dépassée : à consommer vite, pas périmée",
+      "lot": {
+        "zone": "placard",
+        "dateKind": "ddm",
+        "expiry": "2026-11-20"
+      },
+      "expect": "soon"
+    },
+    {
+      "name": "ouvert au frigo : 3 jours après ouverture",
+      "lot": {
+        "zone": "frigo",
+        "dateKind": "dlc",
+        "expiry": "2026-12-20",
+        "opened": true,
+        "events": [
+          {
+            "type": "ouverture",
+            "date": "2026-11-29"
+          }
+        ]
+      },
+      "expect": "expired"
+    },
+    {
+      "name": "ouvert hier au frigo",
+      "lot": {
+        "zone": "frigo",
+        "dateKind": "dlc",
+        "expiry": "2026-12-20",
+        "opened": true,
+        "events": [
+          {
+            "type": "ouverture",
+            "date": "2026-12-02"
+          }
+        ]
+      },
+      "expect": "soon"
+    },
+    {
+      "name": "estimation dépassée : à regarder, pas périmée",
+      "lot": {
+        "zone": "placard",
+        "added": "2026-11-25",
+        "care": {
+          "id": "banane",
+          "days": {
+            "placard": 3
+          }
+        }
+      },
+      "expect": "soon"
+    },
+    {
+      "name": "décongelé la veille, délai dépassé",
+      "lot": {
+        "zone": "frigo",
+        "events": [
+          {
+            "type": "congelation",
+            "date": "2026-11-10"
+          },
+          {
+            "type": "decongelation",
+            "date": "2026-12-01"
+          }
+        ]
+      },
+      "expect": "expired"
+    },
+    {
+      "name": "congelé, DLC imprimée passée : pas périmé",
+      "lot": {
+        "zone": "congelateur",
+        "dateKind": "dlc",
+        "expiry": "2026-11-20",
+        "events": [
+          {
+            "type": "congelation",
+            "date": "2026-11-15"
+          }
+        ]
+      },
+      "expect": "ok"
+    }
   ]
 }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:alimo/app/scope.dart';
+import 'package:alimo/ui/care.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:flutter/material.dart';
@@ -93,6 +94,7 @@ Future<LotDraft?> showLotForm(
   final gtin = TextEditingController(text: initial.gtin);
   var d = initial;
   String? error;
+  final scope = AppScope.of(context);
   return showAlimoSheet<LotDraft>(
     context,
     title: title,
@@ -104,6 +106,7 @@ Future<LotDraft?> showLotForm(
           TextField(
             controller: name,
             textCapitalization: TextCapitalization.sentences,
+            onChanged: (_) => setState(() {}),
           ),
         ),
         Row(
@@ -139,7 +142,61 @@ Future<LotDraft?> showLotForm(
             value: d.zone,
             items: Zone.values,
             label: (z) => z.label,
-            onChanged: (z) => d = d.copyWith(zone: z),
+            onChanged: (z) => setState(() => d = d.copyWith(zone: z, spot: '')),
+          ),
+        ),
+        // Le conseil arrive au moment de ranger (note de cadrage, § 25).
+        if (scope.action.guide?.match(name.text) case final c?
+            when c.tips.where != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.lightbulb_outline,
+                  size: 16,
+                  color: AlimoColors.sageText,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    c.tips.where!,
+                    style: AlimoText.small.copyWith(
+                      color: AlimoColors.sageText,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        FieldLabel(
+          'Où exactement (facultatif)',
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final s in spotsFor(d.zone, scope.state.lots))
+                ChoiceChip(
+                  label: Text(s),
+                  selected: d.spot == s,
+                  showCheckmark: false,
+                  labelStyle: AlimoText.label.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: d.spot == s ? Colors.white : AlimoColors.forest,
+                  ),
+                  selectedColor: AlimoColors.forest,
+                  backgroundColor: Colors.white,
+                  side: BorderSide(
+                    color: d.spot == s ? AlimoColors.forest : AlimoColors.field,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AlimoRadius.control),
+                  ),
+                  onSelected: (on) =>
+                      setState(() => d = d.copyWith(spot: on ? s : '')),
+                ),
+            ],
           ),
         ),
         Row(

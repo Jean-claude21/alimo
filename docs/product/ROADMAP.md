@@ -28,10 +28,10 @@ partie existe) · **à faire**.
 |---|---|---|---|---|---|---|---|
 | 001 | `001-socle` | Workspace, design des planches, navigation, API Hono, MCP de base, Neon, Neon Auth, Coolify, CI | — | 34 | 01 | J1 | fait en staging (production à créer) |
 | 002 | `002-memoire-foyer` | Lots, journal, Food Action côté serveur, outbox et sync, idempotence, concurrence | U02 | 03, 09, 12 | — | J1 | local |
-| 003 | `003-ma-cuisine-lots` | Zones et emplacements personnalisés, détail du lot, opérations, corrections auditables | U02, U03 | 10, 12, 14 | 05, 06 | J1 | local (emplacements personnalisés à faire) |
+| 003 | `003-ma-cuisine-lots` | Zones et emplacements personnalisés, détail du lot, opérations, corrections auditables | U02, U03 | 10, 12, 14 | 05, 06 | J1 | local : emplacements précis et filtre faits (spec 006, partie 1) ; corrections auditables à faire |
 | 004 | `004-saisies` | Saisie, code-barres, dictée, ticket texte, revue et confirmation unique | U01 | 06, 07, 08, 09 | 03 | J1 | fait : scan caméra, dictée réelle, ticket lu par ML Kit (Android, iOS), IA de l'API en option ; OCR web à faire |
 | 005 | `005-fiche-produit` | Miroir OFF, Ciqual, produit inconnu, fiche sourcée | U01, U05 | 06, 21 | 04 | J1 | fait : OFF en direct (Nutri-Score, NOVA, 8 valeurs), repères Ciqual pour les aliments bruts ; miroir local à faire |
-| 006 | `006-alertes-rappels` | DLC/DDM, ouverture, congélation, rupture de froid, rappels GTIN + lot, notifications | U03 | 13, 14, 15, 16 | 07 | J1–J2 | amorcé (in-app, RappelConso en direct ; notifications et lot à faire) |
+| 006 | `006-alertes-rappels` | DLC/DDM, ouverture, congélation, rupture de froid, rappels GTIN + lot, notifications | U03 | 13, 14, 15, 16 | 07 | J1–J2 | partie 1 faite : calendrier de conservation (deux échéances, sans date estimé par état, congélation et décongélation), gestes en un appui, « Bien le conserver », registre sourcé ; notifications et rappels par lot à faire |
 | 007 | `007-repas-guides` | Corpus FR, recettes sur stock, cuisine guidée, repas déclarés, restes | U04 · Magic Meal | 17, 19 | 08 | J1–J2 | local |
 | 008 | `008-planning-courses` | Plan par jours et créneaux, besoins dérivés, liste, conditionnements | U08, U06 | 23, 27 | 10 | J3 | local |
 | 009 | `009-achats-budget` | Achats réels, dépenses, plafond hebdomadaire | U07 | 25 | 11 | J2 | local |

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:alimo_core/alimo_core.dart';
+import 'package:alimo_data/src/care.dart';
 import 'package:alimo_data/src/foods.dart';
 import 'package:alimo_engine/alimo_engine.dart';
 import 'package:flutter/foundation.dart';
@@ -57,6 +58,10 @@ class FoodAction extends ChangeNotifier {
   Household _state = const Household();
   bool _ready = false;
 
+  /// Registre de conservation : appliqué aux lots au rangement (spec 006).
+  /// Null tant qu'il n'est pas chargé : les lots restent sans repères.
+  CareGuide? guide;
+
   Household get state => _state;
   bool get ready => _ready;
   DateTime get now => _clock();
@@ -86,6 +91,28 @@ class FoodAction extends ChangeNotifier {
 
   // --- Lots ---------------------------------------------------------------
 
+  /// Donne leurs repères de conservation aux lots rangés avant le registre.
+  /// Ne touche ni aux dates ni à l'historique.
+  Future<void> applyCareToAll() async {
+    final g = guide;
+    if (g == null || _state.lots.every((l) => l.care != null)) return;
+    var changed = false;
+    final lots = [
+      for (final l in _state.lots)
+        if (l.care == null)
+          switch (g.careFor(l.name)) {
+            final c? => () {
+              changed = true;
+              return l.copyWith(care: c);
+            }(),
+            null => l,
+          }
+        else
+          l,
+    ];
+    if (changed) await _commit(_state.copyWith(lots: lots));
+  }
+
   Future<int> addLots(List<LotDraft> drafts) async {
     final today = now;
     final added = [
@@ -105,6 +132,8 @@ class FoodAction extends ChangeNotifier {
           lotNumber: d.lotNumber,
           gtin: d.gtin,
           photo: d.photo,
+          spot: d.spot,
+          care: guide?.careFor(d.name),
           events: [LotEvent(type: LotEventType.achat, date: today)],
         ),
     ];
@@ -114,9 +143,17 @@ class FoodAction extends ChangeNotifier {
 
   Future<void> editLot(String id, LotDraft d) {
     final l = lot(id)!;
-    final type = l.zone != d.zone
+    final type = l.zone != d.zone || l.spot != d.spot
         ? LotEventType.rangement
         : LotEventType.correction;
+    // Nouveau nom : nouvelle catégorie ; même catégorie : l'état choisi reste.
+    final matched = guide?.match(d.name);
+    final care = matched == null
+        ? null
+        : guide!.care(
+            matched,
+            state: matched.id == l.care?.id ? l.care!.state : '',
+          );
     return _replace(
       l.copyWith(
         name: d.name.trim(),
@@ -128,6 +165,9 @@ class FoodAction extends ChangeNotifier {
         clearExpiry: d.expiry == null,
         lotNumber: d.lotNumber,
         gtin: d.gtin,
+        spot: d.spot,
+        care: care,
+        clearCare: care == null && guide != null,
         lastSeen: now,
         events: [
           ...l.events,
@@ -136,6 +176,77 @@ class FoodAction extends ChangeNotifier {
       ),
     );
   }
+
+  /// Déplace un lot (autre zone ou emplacement précis).
+  Future<void> moveLot(String id, Zone zone, {String spot = ''}) {
+    final l = lot(id);
+    if (l == null) return Future.value();
+    return _replace(
+      l.copyWith(
+        zone: zone,
+        spot: spot,
+        lastSeen: now,
+        events: [
+          ...l.events,
+          LotEvent(type: LotEventType.rangement, date: now, note: spot),
+        ],
+      ),
+    );
+  }
+
+  /// État d'un produit sans date (« Encore verte », « Tranché ») : il fixe
+  /// l'estimation. L'estimation part toujours de l'achat.
+  Future<void> setLotState(String id, String state) {
+    final l = lot(id);
+    final c = l == null ? null : guide?.byId(l.care?.id ?? '');
+    if (l == null || c == null) return Future.value();
+    final label = c.states.where((s) => s.id == state).firstOrNull?.label;
+    return _replace(
+      l.copyWith(
+        care: guide!.care(c, state: state),
+        lastSeen: now,
+        events: [
+          ...l.events,
+          LotEvent(
+            type: LotEventType.correction,
+            date: now,
+            note: label == null ? null : 'État : $label',
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// « J'en ai utilisé » : retire une partie. Zéro ou moins retire le lot.
+  Future<void> useSome(String id, double used) {
+    final l = lot(id);
+    if (l == null || used <= 0) return Future.value();
+    final left = l.quantity - used;
+    if (left <= 0) return logLotEvent(id, LotEventType.consommation, now);
+    return _replace(
+      l.copyWith(
+        quantity: left,
+        lastSeen: now,
+        events: [
+          ...l.events,
+          LotEvent(type: LotEventType.utilisation, date: now),
+        ],
+      ),
+    );
+  }
+
+  /// Annule le dernier geste : remet le lot tel qu'il était (ou le rajoute
+  /// s'il avait été retiré).
+  Future<void> restoreLot(Lot before) => _commit(
+    _state.copyWith(
+      lots: _state.lots.any((l) => l.id == before.id)
+          ? [
+              for (final l in _state.lots)
+                if (l.id == before.id) before else l,
+            ]
+          : [..._state.lots, before],
+    ),
+  );
 
   Future<void> logLotEvent(
     String id,
@@ -151,23 +262,24 @@ class FoodAction extends ChangeNotifier {
         LotEvent(type: type, date: day, reminder: reminder),
       ],
     );
+    // La date imprimée n'est jamais effacée : le moteur sait qu'après une
+    // décongélation elle ne compte plus (spec 006).
     switch (type) {
-      case LotEventType.ouverture:
+      case LotEventType.ouverture ||
+          LotEventType.decoupe ||
+          LotEventType.transfert:
         next = next.copyWith(opened: true);
       case LotEventType.congelation:
-        next = next.copyWith(zone: Zone.congelateur);
+        next = next.copyWith(zone: Zone.congelateur, spot: '');
       case LotEventType.decongelation:
-        next = next.copyWith(
-          zone: Zone.frigo,
-          dateKind: DateKind.dlc,
-          expiry: dayOf(day).add(const Duration(days: 1)),
-        );
-      case LotEventType.consommation || LotEventType.perte:
+        next = next.copyWith(zone: Zone.frigo, spot: '');
+      case LotEventType.consommation || LotEventType.perte || LotEventType.don:
         next = next.copyWith(quantity: 0);
       case LotEventType.achat ||
           LotEventType.correction ||
           LotEventType.rangement ||
-          LotEventType.verification:
+          LotEventType.verification ||
+          LotEventType.utilisation:
         break;
     }
     if (next.quantity <= 0) return _remove(id);
@@ -311,6 +423,10 @@ class FoodAction extends ChangeNotifier {
           lastSeen: today,
           dateKind: DateKind.dlc,
           expiry: leftoverExpiry(leftoversZone, today),
+          care: switch (guide?.byId('reste')) {
+            final c? => guide!.care(c),
+            null => null,
+          },
           events: [
             LotEvent(type: LotEventType.achat, date: today, note: 'Restes'),
           ],

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:alimo/ui/care.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_data/alimo_data.dart';
 import 'package:alimo_engine/alimo_engine.dart';
@@ -36,6 +37,12 @@ class Content {
 }
 
 Future<FoodTable>? _foods;
+Future<CareGuide>? _guide;
+
+/// Registre de conservation (spec 006).
+Future<CareGuide> loadCareGuide() => _guide ??= rootBundle
+    .loadString('assets/content/conservation.json')
+    .then(CareGuide.parse);
 
 /// Table Ciqual, chargée au premier besoin (environ 400 Ko).
 Future<FoodTable> loadFoods() => _foods ??= rootBundle
@@ -96,13 +103,8 @@ int? parseCents(String text) {
 double? parseQty(String text) =>
     double.tryParse(text.replaceAll(',', '.').trim());
 
-String lotSubtitle(Lot l, DateTime now) {
-  final parts = [fmtQty(l.quantity, l.unit)];
-  if (l.expiry != null) {
-    parts.add(
-      '${l.dateKind == DateKind.none ? 'Date' : l.dateKind.label} ${fmtDate(effectiveExpiry(l))}',
-    );
-  }
-  parts.add(l.zone.label);
-  return parts.join(' · ');
-}
+String lotSubtitle(Lot l, DateTime now) => [
+  fmtQty(l.quantity, l.unit),
+  if (deadlineShort(l) case final d when d.isNotEmpty) d,
+  if (l.spot.isNotEmpty) l.spot else l.zone.label,
+].join(' · ');
