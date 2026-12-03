@@ -34,3 +34,11 @@ ses règles locales. Dans `../.secrets/.admin.env` :
 
 Puis `node deploy/deploy.mjs --env staging`. L'IA propose, la personne confirme ; seul le texte à
 lire est envoyé, jamais le foyer.
+
+## Suppression des comptes (RGPD, spec 023)
+
+`DELETE /v1/me` supprime le compte Neon Auth par l'API de gestion de Neon. Il faut une clé API
+Neon **limitée au projet** (jamais la clé de l'organisation) dans
+`../.secrets/kete/<projet>.env` sous `NEON_PROJECT_API_KEY` ; le script de déploiement la passe à
+l'API (`NEON_API_KEY`, `NEON_PROJECT_ID`, `NEON_BRANCH_ID`). Sans elle, la suppression répond 503
+et n'efface rien. Chaque suppression laisse une ligne anonyme dans `household.deletions`.

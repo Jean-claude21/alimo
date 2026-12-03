@@ -81,6 +81,9 @@ class FoodAction extends ChangeNotifier {
 
   Future<void> start() => _commit(_state.copyWith(started: true));
 
+  /// Efface toute la mémoire de ce téléphone (suppression de compte, RGPD).
+  Future<void> eraseAll() => _commit(const Household());
+
   // --- Lots ---------------------------------------------------------------
 
   Future<int> addLots(List<LotDraft> drafts) async {

@@ -19,6 +19,7 @@ class ApiError implements Exception {
     'account_exists' => 'Un compte existe déjà avec cet e-mail.',
     'invalid' => 'Vérifie l’e-mail et un mot de passe d’au moins 8 caractères.',
     'invalid_code' => 'Ce code n’est pas valable (déjà utilisé ou expiré).',
+    'deletion_unavailable' => 'La suppression n’a pas pu se faire. Rien n’a été effacé ; réessaie plus tard.',
     'offline' => 'Pas de connexion. Réessaie quand le réseau revient.',
     _ => 'Le service ne répond pas pour l’instant. Réessaie dans un moment.',
   };
@@ -263,6 +264,25 @@ class AccountService extends ChangeNotifier {
   Future<void> join(String code) async {
     await _send('POST', '/v1/invitations/${code.trim().toUpperCase()}/accept');
     await attach();
+  }
+
+  // --- RGPD (spec 023) -------------------------------------------------------
+
+  /// Tout ce qu'Alimo garde sur la personne, en JSON lisible.
+  Future<String> exportData() async {
+    final j = await _send('GET', '/v1/me/export');
+    return const JsonEncoder.withIndent('  ').convert(j);
+  }
+
+  /// Supprime définitivement le compte (Neon Auth compris) et ses données en
+  /// ligne, puis efface ce téléphone. Tout ou rien : en cas d'erreur, rien
+  /// n'est supprimé.
+  Future<void> deleteAccount() async {
+    await _send('DELETE', '/v1/me', body: {'confirm': 'SUPPRIMER'});
+    await signOut();
+    await action.eraseAll();
+    final p = await SharedPreferences.getInstance();
+    await p.remove(_kMembers);
   }
 
   // --- IA ---------------------------------------------------------------------

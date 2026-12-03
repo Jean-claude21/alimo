@@ -17,6 +17,8 @@ describe.skipIf(!url)("foyer synchronisé (base réelle)", () => {
   let server: Server;
   let sign: (sub: string) => Promise<string>;
   let app: ReturnType<typeof createApp>;
+  let jwksUrl = "";
+  const neonCalls: string[] = [];
 
   beforeAll(async () => {
     pool = new pg.Pool({ connectionString: url });
@@ -38,8 +40,17 @@ describe.skipIf(!url)("foyer synchronisé (base réelle)", () => {
     app = createApp({
       environment: "local",
       contentDir: `${root}/apps/alimo/assets/content`,
-      authJwksUrl: `http://127.0.0.1:${port}/jwks.json`,
+      authJwksUrl: (jwksUrl = `http://127.0.0.1:${port}/jwks.json`),
       pool,
+      neonAdmin: {
+        apiKey: "cle-projet",
+        projectId: "p",
+        branchId: "b",
+        fetcher: (async (url: string | URL | Request, init?: RequestInit) => {
+          neonCalls.push(`${init?.method} ${String(url)}`);
+          return new Response(null, { status: 204 });
+        }) as typeof fetch,
+      },
     });
   });
 
@@ -111,5 +122,53 @@ describe.skipIf(!url)("foyer synchronisé (base réelle)", () => {
     expect((await app.request("/v1/households/me")).status).toBe(401);
     const bad = await app.request("/v1/households/me", { headers: { authorization: "Bearer abc" } });
     expect(bad.status).toBe(401);
+  });
+
+  it("exporte les données de la personne", async () => {
+    const res = await app.request("/v1/me/export", { headers: { authorization: `Bearer ${await sign("bob")}` } });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as Record<string, any>;
+    expect(body.account.id).toBe("bob");
+    expect(body.households[0]).toMatchObject({ role: "membre", members: 2 });
+    expect(body.households[0].state.lots[0].name).toBe("Œufs");
+  });
+
+  it("ne supprime rien si Neon Auth refuse la suppression", async () => {
+    const failing = createApp({
+      environment: "local",
+      contentDir: `${root}/apps/alimo/assets/content`,
+      authJwksUrl: jwksUrl,
+      pool,
+      neonAdmin: { apiKey: "k", projectId: "p", branchId: "b", fetcher: (async () => new Response("", { status: 500 })) as typeof fetch },
+    });
+    await call("erin", "GET", "/v1/households/me");
+    const res = await failing.request("/v1/me", {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${await sign("erin")}`, "content-type": "application/json" },
+      body: JSON.stringify({ confirm: "SUPPRIMER" }),
+    });
+    expect(res.status).toBe(503);
+    const still = await pool.query("select count(*)::int as n from household.members where user_id = 'erin'");
+    expect(still.rows[0].n).toBe(1);
+  });
+
+  it("supprime le compte : foyer partagé gardé, foyer solitaire retiré, journaux anonymisés", async () => {
+    const { body: me } = await call("alice", "GET", "/v1/households/me");
+    await call("dave", "GET", "/v1/households/me"); // Dave a son foyer, seul.
+    const refused = await call("alice", "DELETE", "/v1/me", {});
+    expect(refused.status).toBe(400);
+    const gone = await call("alice", "DELETE", "/v1/me", { confirm: "SUPPRIMER" });
+    expect(gone.body).toMatchObject({ deleted: true, householdsRemoved: 0, householdsLeft: 1, authDeleted: true });
+    expect(neonCalls).toEqual(["DELETE https://console.neon.tech/api/v2/projects/p/branches/b/auth/users/alice"]);
+    const bob = await call("bob", "GET", "/v1/households/me");
+    expect(bob.body).toMatchObject({ householdId: me.householdId, role: "organisateur", members: 1 });
+    const traces = await pool.query("select count(*)::int as n from household.state_log where author = 'alice'");
+    expect(traces.rows[0].n).toBe(0);
+    const dave = await call("dave", "DELETE", "/v1/me", { confirm: "SUPPRIMER" });
+    expect(dave.body).toMatchObject({ householdsRemoved: 1, householdsLeft: 0 });
+    const left = await pool.query("select count(*)::int as n from household.members where user_id = 'dave'");
+    expect(left.rows[0].n).toBe(0);
+    const proof = await pool.query("select count(*)::int as n from household.deletions");
+    expect(proof.rows[0].n).toBe(2);
   });
 });
