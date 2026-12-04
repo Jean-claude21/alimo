@@ -39,6 +39,42 @@ function sameSecret(a: string, b: string) {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
+/** Ce qui est effacé, et au bout de combien de temps. */
+export const RETENTION: Array<[string, string]> = [
+  ["errors", "delete from ops.errors where at < now() - interval '90 days'"],
+  ["events", "delete from ops.events where day < current_date - 400"],
+  ["state_log", "delete from household.state_log where at < now() - interval '12 months'"],
+  ["invitations", "delete from household.invitations where expires_at < now() - interval '30 days'"],
+];
+
+/** Efface ce qui dépasse sa durée de conservation ; renvoie les lignes effacées par table. */
+export async function runRetention(pool: pg.Pool) {
+  const out: Record<string, number> = {};
+  for (const [name, sql] of RETENTION) out[name] = (await pool.query(sql)).rowCount ?? 0;
+  return out;
+}
+
+/**
+ * Purge quotidienne à 4 h pile (heure du serveur), vérifiée à chaque heure pile : la règle
+ * d'exploitation n'admet que des tâches au plus horaires, calées sur l'heure.
+ */
+export function scheduleRetention(pool: pg.Pool, hour = 4) {
+  const tick = () => {
+    const now = new Date();
+    if (now.getHours() === hour) {
+      runRetention(pool)
+        .then((n) => console.log(`conservation : ${JSON.stringify(n)}`))
+        .catch((e: unknown) => console.error("conservation :", e instanceof Error ? e.message : e));
+    }
+    const next = new Date(now);
+    next.setHours(now.getHours() + 1, 0, 0, 0);
+    setTimeout(tick, next.getTime() - now.getTime()).unref();
+  };
+  const first = new Date();
+  first.setHours(first.getHours() + 1, 0, 0, 0);
+  setTimeout(tick, first.getTime() - Date.now()).unref();
+}
+
 export function opsRoutes(pool: pg.Pool | undefined, opsToken?: string) {
   const app = new Hono();
   let cache: { at: number; flags: Record<string, boolean> } | undefined;
@@ -94,6 +130,15 @@ export function opsRoutes(pool: pg.Pool | undefined, opsToken?: string) {
       [days],
     );
     return c.json({ days, events: events.rows, errors: errors.rows });
+  });
+
+  // Durées de conservation (spec 023, docs/operations/REGISTRE.md). Lancé une fois par jour, à
+  // l'heure pile, par la tâche planifiée (jeton OPS_TOKEN). Renvoie le nombre de lignes effacées.
+  app.post("/ops/retention", async (c) => {
+    const auth = c.req.header("authorization") ?? "";
+    if (!opsToken || !sameSecret(auth, `Bearer ${opsToken}`)) return c.json({ error: "forbidden" }, 403);
+    if (!pool) return c.json({ error: "no_database" }, 503);
+    return c.json({ deleted: await runRetention(pool) });
   });
 
   return app;

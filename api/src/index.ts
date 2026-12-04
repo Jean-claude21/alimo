@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";
 import pg from "pg";
 import { createApp } from "./app.js";
+import { scheduleRetention } from "./ops.js";
 
 const env = process.env;
 const pool = env.DATABASE_URL
@@ -21,5 +22,7 @@ const app = createApp({
   opsToken: env.OPS_TOKEN,
   neonAdmin: { apiKey: env.NEON_API_KEY, projectId: env.NEON_PROJECT_ID, branchId: env.NEON_BRANCH_ID },
 });
+
+if (pool) scheduleRetention(pool);
 
 serve({ fetch: app.fetch, port }, () => console.log(`alimo-api sur :${port}`));

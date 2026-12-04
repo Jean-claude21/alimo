@@ -101,6 +101,7 @@ class AccountService extends ChangeNotifier {
   static const _kBase = 'alimo.sync.base';
   static const _kMembers = 'alimo.sync.members';
   static const _kRole = 'alimo.sync.role';
+  static const _kAiConsent = 'alimo.consent.ai';
 
   String? _session;
   String? _token;
@@ -113,6 +114,11 @@ class AccountService extends ChangeNotifier {
   /// Rôle de la personne dans le foyer en ligne (spec 013).
   String role = 'organisateur';
   bool get readOnly => role == 'lecture';
+
+  /// Consentement à la lecture par IA (spec 023) : null tant que la
+  /// personne n'a pas répondu ; sa date quand elle a accepté.
+  bool? aiConsent;
+  DateTime? aiConsentAt;
   bool get organizer => role == 'organisateur';
   Map<String, Object?> _base = const {};
   SyncStatus status = SyncStatus.off;
@@ -135,6 +141,9 @@ class AccountService extends ChangeNotifier {
     version = p.getInt(_kVersion) ?? 0;
     members = p.getInt(_kMembers) ?? 1;
     role = p.getString(_kRole) ?? 'organisateur';
+    final consent = p.getString(_kAiConsent);
+    aiConsent = consent == null ? null : consent != 'non';
+    aiConsentAt = consent == null ? null : DateTime.tryParse(consent);
     final b = p.getString(_kBase);
     _base = b == null
         ? const {}
@@ -396,7 +405,7 @@ class AccountService extends ChangeNotifier {
   /// ticket). Null si l'IA n'est pas disponible : l'app garde alors ses
   /// règles locales. Rien n'est écrit : les lignes sont à relire.
   Future<List<LotDraft>?> aiShoppingLines(String text) async {
-    if (!signedIn) return null;
+    if (!signedIn || aiConsent != true) return null;
     try {
       final j = await _send(
         'POST',
@@ -427,7 +436,7 @@ class AccountService extends ChangeNotifier {
   /// téléphone ne lit pas). Null si indisponible. Les règles DLC / DDM /
   /// fabrication s'appliquent ensuite dans l'app.
   Future<String?> aiLabelText(String dataUrl) async {
-    if (!signedIn) return null;
+    if (!signedIn || aiConsent != true) return null;
     try {
       final j = await _send(
         'POST',
@@ -438,6 +447,16 @@ class AccountService extends ChangeNotifier {
     } on ApiError {
       return null;
     }
+  }
+
+  /// Enregistre la réponse sur la lecture par IA ; elle se change dans
+  /// Profil › Confidentialité.
+  Future<void> setAiConsent({required bool on}) async {
+    final p = await SharedPreferences.getInstance();
+    aiConsent = on;
+    aiConsentAt = on ? DateTime.now() : null;
+    await p.setString(_kAiConsent, on ? aiConsentAt!.toIso8601String() : 'non');
+    notifyListeners();
   }
 
   // --- Transport -------------------------------------------------------------

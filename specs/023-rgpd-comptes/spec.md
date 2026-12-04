@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-04
 
-**Status**: Export et suppression implémentés ; consentements, registre et rétention à venir
+**Status**: Implémentée : export, suppression, consentements, registre, durées de conservation
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -41,7 +41,15 @@ organisateur. Ce téléphone est effacé.
   limitée au projet (jamais la clé de l'organisation).
 - **FR-004**: Un registre sans donnée personnelle (`household.deletions`) DOIT prouver chaque
   suppression.
-- **FR-005** *(à venir)*: consentements explicites, registre des traitements, durées de rétention.
+- **FR-005**: Consentement explicite et daté pour les données de santé (profil) et pour la
+  lecture par IA (demandé à la première lecture, retirable dans Profil › Confidentialité ; sans
+  accord, l'API d'IA n'est jamais appelée).
+- **FR-006**: Registre des traitements : `docs/operations/REGISTRE.md` ; résumé lisible dans
+  l'app (Profil › Tes données).
+- **FR-007**: Durées de conservation appliquées chaque jour à 4 h pile par l'API (erreurs
+  90 jours, compteurs 400 jours, journal 12 mois, invitations 30 jours après expiration) ;
+  `POST /v1/ops/retention` (jeton d'exploitation). Migration 0006 (droit d'effacer les
+  compteurs).
 
 ## État réel (2026-12-04)
 
@@ -49,4 +57,4 @@ organisateur. Ce téléphone est effacé.
 |---|---|---|
 | FR-001, FR-002, FR-004 | fait | `api/test/household.test.ts` (export, suppression partagée et solitaire, refus, tout ou rien) |
 | FR-003 | fait | clé Neon limitée au projet `alimo-staging` ; sur staging, suppression réelle puis reconnexion refusée (401) |
-| FR-005 | à faire | — |
+| FR-005, FR-006, FR-007 | fait | `api/test/household.test.ts` (purge), `apps/alimo/lib/ui/privacy.dart` |

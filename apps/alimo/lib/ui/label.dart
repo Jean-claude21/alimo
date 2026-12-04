@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/ocr.dart';
+import 'package:alimo/ui/privacy.dart';
 import 'package:alimo_capture/alimo_capture.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_data/alimo_data.dart';
@@ -31,6 +32,8 @@ Future<LabelChoice?> readLabelPhoto(BuildContext context) async {
     text = await recognizeText(file.path);
   } else {
     final bytes = await file.readAsBytes();
+    if (!context.mounted) return null;
+    await ensureAiConsent(context);
     text = await scope.account.aiLabelText(
       'data:image/jpeg;base64,${base64Encode(bytes)}',
     );
@@ -38,7 +41,9 @@ Future<LabelChoice?> readLabelPhoto(BuildContext context) async {
       if (context.mounted) {
         toast(
           context,
-          scope.account.signedIn
+          scope.account.signedIn && scope.account.aiConsent != true
+              ? 'Sans lecture par IA sur ce navigateur : saisis la date.'
+              : scope.account.signedIn
               ? 'Lecture indisponible pour l’instant : saisis la date.'
               : 'Sur ce navigateur, la lecture passe par ton compte : connecte-toi, ou saisis la date.',
         );

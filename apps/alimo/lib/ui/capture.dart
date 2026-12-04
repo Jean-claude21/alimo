@@ -5,6 +5,7 @@ import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/ocr.dart';
+import 'package:alimo/ui/privacy.dart';
 import 'package:alimo/ui/product.dart';
 import 'package:alimo/ui/scan.dart';
 import 'package:alimo_capture/alimo_capture.dart';
@@ -246,8 +247,11 @@ class _CaptureViewState extends State<CaptureView> {
     final raw = text.text.trim();
     if (raw.isEmpty) return;
     final account = AppScope.of(context).account;
+    await ensureAiConsent(context);
+    if (!mounted) return;
     setState(() => busy = true);
-    // L'IA de l'API d'abord quand elle est là, sinon les règles locales.
+    // L'IA de l'API d'abord quand elle est là (et acceptée), sinon les
+    // règles locales.
     final ai = await account.aiShoppingLines(raw);
     if (!mounted) return;
     final lines = (ai == null || ai.isEmpty) ? parseLines(raw) : ai;
