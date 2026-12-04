@@ -28,6 +28,41 @@ class ShoppingView extends StatelessWidget {
     final checked = items.where((i) => i.checked).length;
     final tracks = priceTracks(scope.state.purchases, lots: scope.state.lots);
     final baskets = compareBaskets(items, scope.state.purchases);
+    Widget itemRow(ShoppingItem i) => AlimoRow(
+      leading: Checkbox(
+        value: i.checked,
+        onChanged: (v) => scope.action.saveShoppingItem(i.copyWith(checked: v)),
+      ),
+      title: i.name,
+      subtitle: [
+        fmtQty(i.quantity, i.unit),
+        if (trackFor(i.name, tracks)?.cheaperElsewhere case final s?)
+          'moins cher chez ${s.store}',
+        if (i.forMeals.isNotEmpty) 'pour ${i.forMeals}',
+      ].join(' · '),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (scope.priceOf(i) case final p?)
+            Text(
+              p.estimated ? 'env. ${fmtEuro(p.cents)}' : fmtEuro(p.cents),
+              style: AlimoText.rowSub,
+            ),
+          TextButton(
+            onPressed: () async {
+              final edited = await showShoppingForm(context, initial: i);
+              if (edited != null) {
+                await scope.action.saveShoppingItem(edited);
+              }
+            },
+            child: Text(
+              'Modifier',
+              style: AlimoText.label.copyWith(fontSize: 11),
+            ),
+          ),
+        ],
+      ),
+    );
     return AlimoScreen(
       header: 'Courses',
       title: 'Mes courses',
@@ -69,53 +104,22 @@ class ShoppingView extends StatelessWidget {
           const Note(
             'Ta liste est vide. Planifie un repas ou ajoute un article.',
           )
+        else if (items.every((i) => NeedLevel.parse(i.need) == null))
+          RowList(children: [for (final i in items) itemRow(i)])
         else
-          RowList(
-            children: [
-              for (final i in items)
-                AlimoRow(
-                  leading: Checkbox(
-                    value: i.checked,
-                    onChanged: (v) =>
-                        scope.action.saveShoppingItem(i.copyWith(checked: v)),
-                  ),
-                  title: i.name,
-                  subtitle: [
-                    fmtQty(i.quantity, i.unit),
-                    if (trackFor(i.name, tracks)?.cheaperElsewhere
-                        case final s?)
-                      'moins cher chez ${s.store}',
-                  ].join(' · '),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (scope.priceOf(i) case final p?)
-                        Text(
-                          p.estimated
-                              ? 'env. ${fmtEuro(p.cents)}'
-                              : fmtEuro(p.cents),
-                          style: AlimoText.rowSub,
-                        ),
-                      TextButton(
-                        onPressed: () async {
-                          final edited = await showShoppingForm(
-                            context,
-                            initial: i,
-                          );
-                          if (edited != null) {
-                            await scope.action.saveShoppingItem(edited);
-                          }
-                        },
-                        child: Text(
-                          'Modifier',
-                          style: AlimoText.label.copyWith(fontSize: 11),
-                        ),
-                      ),
-                    ],
-                  ),
+          for (final level in <NeedLevel?>[...NeedLevel.values, null])
+            if (items.where((i) => NeedLevel.parse(i.need) == level).toList()
+                case final group when group.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 4, bottom: 6),
+                child: Text(
+                  level?.label ?? 'Autres articles',
+                  style: AlimoText.label,
                 ),
+              ),
+              RowList(children: [for (final i in group) itemRow(i)]),
+              const SizedBox(height: 6),
             ],
-          ),
         if (estimate > 0)
           Note(
             'Panier estimé : ${fmtEuro(estimate)} · « env. » : d’après le dernier prix que tu as payé',

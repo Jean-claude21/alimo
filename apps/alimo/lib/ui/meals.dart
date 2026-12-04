@@ -56,8 +56,8 @@ class MealsMenuView extends StatelessWidget {
             ),
             AlimoRow(
               leading: const RowMark(Icons.schedule),
-              title: 'Cette semaine',
-              subtitle: 'Prévoir les repas',
+              title: 'Ma semaine',
+              subtitle: 'Midi et soir, et ce qu’il faut acheter',
               onTap: () => push<void>(context, const PlanningView()),
             ),
             AlimoRow(
