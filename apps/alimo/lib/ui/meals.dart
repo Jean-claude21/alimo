@@ -5,6 +5,7 @@ import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/forms.dart';
+import 'package:alimo/ui/magic_budget.dart';
 import 'package:alimo/ui/planning.dart';
 import 'package:alimo/ui/search.dart';
 import 'package:alimo/ui/visuals.dart';
@@ -53,6 +54,12 @@ class MealsMenuView extends StatelessWidget {
               subtitle: 'Un à trois ingrédients pour un plat plus complet',
               onTap: () =>
                   push<void>(context, const RecipesView(mode: RecipeMode.few)),
+            ),
+            AlimoRow(
+              leading: const RowMark(Icons.auto_awesome_outlined),
+              title: 'Magic Budget',
+              subtitle: 'Un budget, une durée : Alimo compose les repas',
+              onTap: () => push<void>(context, const MagicBudgetView()),
             ),
             AlimoRow(
               leading: const RowMark(Icons.schedule),

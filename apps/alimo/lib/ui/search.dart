@@ -8,6 +8,7 @@ import 'package:alimo/ui/companion.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/household.dart';
 import 'package:alimo/ui/kitchen.dart';
+import 'package:alimo/ui/magic_budget.dart';
 import 'package:alimo/ui/meals.dart';
 import 'package:alimo/ui/planning.dart';
 import 'package:alimo/ui/prices.dart';
@@ -138,6 +139,13 @@ final List<Destination> destinations = [
     'budget dépenses argent prix coût plafond',
     _push(BudgetView.new),
     icon: Icons.savings_outlined,
+  ),
+  Destination(
+    'Magic Budget',
+    'Un budget, une durée : les repas et les achats',
+    'magic budget plan repas économiser argent semaine pas cher composer',
+    _push(MagicBudgetView.new),
+    icon: Icons.auto_awesome_outlined,
   ),
   Destination(
     'Mes prix',

@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/kitchen.dart';
+import 'package:alimo/ui/magic_budget.dart';
 import 'package:alimo/ui/meals.dart';
 import 'package:alimo/ui/planning.dart';
 import 'package:alimo/ui/prices.dart';
@@ -388,6 +389,7 @@ void main() {
       ('budget', const BudgetView()),
       ('prix', const PricesView()),
       ('semaine', const PlanningView()),
+      ('magic-budget', const MagicBudgetView()),
       ('prix-detail', const PriceDetailView(name: 'Lait')),
       ('achat', PurchaseView(purchase: a.state.purchases.first)),
       (

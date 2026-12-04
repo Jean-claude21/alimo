@@ -45,7 +45,7 @@ partie existe) · **à faire**.
 | 017 | `017-profils-contraintes` | Allergies, régimes, préférences, objectifs individuels, données sensibles | U05, U11 | 22 | 09, 12 | J1 | partie 1 faite : profils par membre, fiches, lots, recettes, MCP ; objectifs avec 016 |
 | 018 | `018-prix-market` | Prix observés (Open Prices, tickets), promotions sourcées, comparaison de paniers, alternatives | U06 | 24 | 10, 11 | J3 | fait : suivi des prix payés, magasins, paniers comparés, prix Open Prices ; promotions et alternatives à venir |
 | 019 | `019-cout-pertes-autonomie` | Coût par recette et par portion, pertes valorisées, autonomie alimentaire | U07 | 01, 25, 26 | 11 | J2–J3 | coût par recette et pertes valorisées faits ; autonomie à venir |
-| 020 | `020-magic-budget` | Budget, horizon, personnes → plan et achats, hypothèses, plafond irréalisable expliqué | U07, U08 · Magic Budget | 25, 27 | 10, 11 | J3 | à faire |
+| 020 | `020-magic-budget` | Budget, horizon, personnes → plan et achats, hypothèses, plafond irréalisable expliqué | U07, U08 · Magic Budget | 25, 27 | 10, 11 | J3 | fait : plan et achats sous budget, coût par paquets, variantes si trop serré |
 | 021 | `021-academy` | Capsules techniques, hygiène, conservation, versions des règles, parcours | U10 | 19, 29 | 09 | J2 | 8 capsules, conseil du moment, « Bon à savoir » |
 | 022 | `022-discover-communaute` | Cuisines du monde, recettes communautaires, attribution, modération | U12 | 31 | 09 | J4 | amorcé (découvrir sur le corpus) |
 | 023 | `023-rgpd-comptes` | Consentements, export, suppression vérifiée, rétention, registre des traitements | transversal | 34 | — | J1–J2 | amorcé : export et suppression tout ou rien, vérifiés sur staging ; consentements et registre à faire |
