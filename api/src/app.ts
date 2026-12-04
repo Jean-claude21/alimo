@@ -12,6 +12,7 @@ import { authRoutes, requireUser, type AuthVariables } from "./auth.js";
 import { checkFood, loadConstraintRules, type ConstraintRules } from "./engine/constraints.js";
 import { confidence, dateStatus, rankRecipes, type Lot, type Recipe } from "./engine/engine.js";
 import { householdRoutes } from "./household.js";
+import { priceOpsRoutes, priceRoutes } from "./prices.js";
 import { privacyRoutes, type NeonAdmin } from "./privacy.js";
 import { observedPrices, PRICES_SOURCE, productByGtin, RECALL_SOURCE, recalls } from "./sources/public.js";
 
@@ -181,6 +182,7 @@ export function createApp(config: Config) {
   });
 
   app.route("/v1", opsRoutes(pool, config.opsToken));
+  app.route("/v1", priceOpsRoutes(pool, config.opsToken));
 
   app.get("/v1/products/:gtin", async (c) => {
     const p = await productByGtin(c.req.param("gtin"));
@@ -252,6 +254,9 @@ export function createApp(config: Config) {
   app.use("/v1/households/*", user);
   app.use("/v1/invitations/*", user);
   app.use("/v1/ai/*", user);
+  app.use("/v1/zone-prices", user);
+  app.use("/v1/zone-prices/*", user);
+  app.route("/v1/zone-prices", priceRoutes(pool));
   app.route("/v1/ai", aiRoutes({ ...config.ai, fetcher: config.ai?.fetcher ?? config.fetcher }));
   app.use("/v1/me/*", user);
   app.get("/v1/me", (c) => c.json(c.get("user")));

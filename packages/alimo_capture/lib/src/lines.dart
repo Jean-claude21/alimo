@@ -83,7 +83,14 @@ List<LotDraft> parseLines(String text) {
   final drafts = <LotDraft>[];
   final number = RegExp(r'^(\d+(?:[.,]\d+)?)\s*(.*)$');
   for (final raw in text.split(RegExp(r'[\n;]+'))) {
-    var line = raw.trim().replaceAll(RegExp(r'\s+\d+[.,]\d{2}\s*€?$'), '');
+    var line = raw.trim();
+    // Un prix en fin de ligne (ticket) est gardé avec l'aliment.
+    int? priceCents;
+    if (RegExp(r'\s+(\d+[.,]\d{2})\s*€?$').firstMatch(line) case final p?) {
+      final c = _cents(p.group(1)!);
+      if (c > 0) priceCents = c;
+      line = line.substring(0, p.start);
+    }
     if (line.isEmpty) continue;
     var qty = 1.0;
     var unit = 'pièces';
@@ -105,7 +112,13 @@ List<LotDraft> parseLines(String text) {
     if (line.isEmpty) continue;
     final name = line[0].toUpperCase() + line.substring(1);
     drafts.add(
-      LotDraft(name: name, quantity: qty, unit: unit, zone: guessZone(name)),
+      LotDraft(
+        name: name,
+        quantity: qty,
+        unit: unit,
+        zone: guessZone(name),
+        priceCents: priceCents,
+      ),
     );
   }
   return drafts;
@@ -147,22 +160,30 @@ const _ticketNoise = [
 ];
 
 /// Garde, dans le texte brut d'un ticket de caisse, les lignes qui
-/// ressemblent à un article (un libellé suivi d'un prix) et retire le prix.
-/// Les lignes « 2 x 1,25 » donnent la quantité de l'article qui précède.
+/// ressemblent à un article (un libellé suivi d'un prix), prix compris.
+/// Les lignes « 2 x 1,25 » donnent la quantité de l'article qui précède et
+/// son prix total.
 /// Le résultat est à relire : rien n'entre en cuisine sans confirmation.
 String ticketLines(String ocr) {
   final price = RegExp(
     r'(-?\d+[.,]\d{2})\s*(€|eur|[a-z])?\s*$',
     caseSensitive: false,
   );
-  final multi = RegExp(r'^(\d+)\s*[x×*]\s*\d+[.,]\d{2}', caseSensitive: false);
-  final out = <String>[];
+  final multi = RegExp(
+    r'^(\d+)\s*[x×*]\s*(\d+[.,]\d{2})',
+    caseSensitive: false,
+  );
+  final out = <(String, int)>[];
   for (final raw in ocr.split('\n')) {
     final line = raw.trim();
     if (line.isEmpty) continue;
     final m = multi.firstMatch(line);
     if (m != null && out.isNotEmpty) {
-      out.last = '${m.group(1)} ${out.last.replaceFirst(RegExp(r'^\d+ '), '')}';
+      final n = int.parse(m.group(1)!);
+      out.last = (
+        '$n ${out.last.$1.replaceFirst(RegExp(r'^\d+ '), '')}',
+        n * _cents(m.group(2)!),
+      );
       continue;
     }
     final lower = ' ${line.toLowerCase()} ';
@@ -174,10 +195,14 @@ String ticketLines(String ocr) {
         .replaceAll(RegExp(r'\s{2,}'), ' ')
         .replaceAll(RegExp('[*#]+'), '');
     if (RegExp('[a-zA-Zà-ÿ]{3,}').allMatches(name).isEmpty) continue;
-    out.add(_capitalize(name.toLowerCase()));
+    out.add((_capitalize(name.toLowerCase()), _cents(p.group(1)!)));
   }
-  return out.join('\n');
+  return [for (final (name, c) in out) '$name ${_euros(c)}'].join('\n');
 }
+
+int _cents(String s) => (double.parse(s.replaceAll(',', '.')) * 100).round();
+
+String _euros(int c) => '${c ~/ 100},${(c % 100).toString().padLeft(2, '0')}';
 
 // --- Dictée ------------------------------------------------------------------
 

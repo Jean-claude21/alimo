@@ -22,7 +22,7 @@ describe.skipIf(!url)("foyer synchronisé (base réelle)", () => {
 
   beforeAll(async () => {
     pool = new pg.Pool({ connectionString: url });
-    await pool.query("drop schema if exists household cascade; drop schema if exists catalog cascade; drop schema if exists ops cascade");
+    await pool.query("drop schema if exists household cascade; drop schema if exists catalog cascade; drop schema if exists ops cascade; drop schema if exists market cascade");
     for (const f of readdirSync(`${root}/db/migrations`).sort()) {
       await pool.query(readFileSync(`${root}/db/migrations/${f}`, "utf8"));
     }
@@ -181,6 +181,44 @@ describe.skipIf(!url)("foyer synchronisé (base réelle)", () => {
     expect(bad.status).toBe(401);
   });
 
+  it("prix par zone : partagés sans nom, montrés à partir de 3 foyers, classés pour l'équipe", async () => {
+    const ticket = (price: number) => ({
+      zone: "93",
+      date: new Date().toISOString().slice(0, 10),
+      store: "Marché",
+      lines: [
+        { name: "Riz long", quantity: 1, unit: "kg", priceCents: price },
+        { name: "Tomates", quantity: 500, unit: "g", priceCents: 150 },
+      ],
+    });
+    expect((await call("alice", "POST", "/v1/zone-prices/contributions", { zone: "00", date: "2026-01-01", lines: [] })).status).toBe(400);
+    expect((await call("alice", "POST", "/v1/zone-prices/contributions", ticket(180))).body).toEqual({ stored: 2 });
+    // Le même ticket renvoyé ne compte pas deux fois.
+    expect((await call("alice", "POST", "/v1/zone-prices/contributions", ticket(180))).body).toEqual({ stored: 0 });
+    await call("bob", "POST", "/v1/zone-prices/contributions", ticket(200));
+    const two = await call("bob", "GET", "/v1/zone-prices?zone=93&name=riz%20long");
+    expect(two.body.prices).toEqual([]);
+    await call("carol", "POST", "/v1/zone-prices/contributions", ticket(220));
+    const three = await call("bob", "GET", "/v1/zone-prices?zone=93&name=Riz%20Long");
+    expect(three.body.prices[0]).toMatchObject({ per: "kg", medianCents: 200, contributors: 3 });
+    const tomatoes = await call("bob", "GET", "/v1/zone-prices?zone=93&name=tomates");
+    expect(tomatoes.body.prices[0]).toMatchObject({ per: "kg", medianCents: 300 });
+    expect((await call("bob", "GET", "/v1/zone-prices?zone=94&name=riz%20long")).body.prices).toEqual([]);
+
+    const ops = createApp({ environment: "local", contentDir: `${root}/apps/alimo/assets/content`, pool, opsToken: "jeton-ops" });
+    expect((await ops.request("/v1/ops/prices")).status).toBe(403);
+    const res = await ops.request("/v1/ops/prices?zone=93", { headers: { authorization: "Bearer jeton-ops" } });
+    const body = (await res.json()) as Record<string, any>;
+    expect(body.zones[0]).toMatchObject({ zone: "93", contributors: 3 });
+    expect(body.zones[0].products.map((p: any) => p.key)).toEqual(["riz long", "tomates"]);
+    expect(JSON.stringify(body)).not.toMatch(/alice|bob|carol/);
+
+    // Carol retire ses prix : le riz repasse sous le seuil.
+    expect((await call("carol", "DELETE", "/v1/zone-prices/contributions")).body).toEqual({ deleted: 2 });
+    expect((await call("bob", "GET", "/v1/zone-prices?zone=93&name=riz%20long")).body.prices).toEqual([]);
+    await call("carol", "POST", "/v1/zone-prices/contributions", ticket(220));
+  });
+
   it("exporte les données de la personne", async () => {
     const res = await app.request("/v1/me/export", { headers: { authorization: `Bearer ${await sign("bob")}` } });
     expect(res.status).toBe(200);
@@ -188,6 +226,7 @@ describe.skipIf(!url)("foyer synchronisé (base réelle)", () => {
     expect(body.account.id).toBe("bob");
     expect(body.households[0]).toMatchObject({ role: "membre", members: 2 });
     expect(body.households[0].state.lots[0].name).toBe("Œufs");
+    expect(body.sharedPrices).toHaveLength(2);
   });
 
   it("ne supprime rien si Neon Auth refuse la suppression", async () => {
@@ -221,6 +260,9 @@ describe.skipIf(!url)("foyer synchronisé (base réelle)", () => {
     expect(bob.body).toMatchObject({ householdId: me.householdId, role: "organisateur", members: 1 });
     const traces = await pool.query("select count(*)::int as n from household.state_log where author = 'alice'");
     expect(traces.rows[0].n).toBe(0);
+    // Ses prix restent dans les médianes, détachés de son compte.
+    const prices = await pool.query("select count(*)::int as n, count(*) filter (where contributor = 'alice')::int as mine from market.price_observations where contributor not in ('bob', 'carol')");
+    expect(prices.rows[0]).toEqual({ n: 2, mine: 0 });
     const dave = await call("dave", "DELETE", "/v1/me", { confirm: "SUPPRIMER" });
     expect(dave.body).toMatchObject({ householdsRemoved: 1, householdsLeft: 0 });
     const left = await pool.query("select count(*)::int as n from household.members where user_id = 'dave'");

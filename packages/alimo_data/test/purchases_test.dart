@@ -51,4 +51,31 @@ void main() {
     expect(a.state.outcomes.single.kind, OutcomeKind.eaten);
     expect(a.state.outcomes.single.valueCents, 30);
   });
+
+  test(
+    'un ticket chiffré devient un achat, sans les lignes sans prix',
+    () async {
+      final a = await fresh();
+      final p = await a.recordTicket([
+        const LotDraft(name: 'Tomates', priceCents: 249),
+        const LotDraft(name: 'Lait', quantity: 2, unit: 'L', priceCents: 230),
+        const LotDraft(name: 'Pain'),
+      ], store: 'Marché');
+      expect(p!.totalCents, 479);
+      expect(p.lines.map((l) => l.name), ['Tomates', 'Lait']);
+      expect(a.state.purchases.single.store, 'Marché');
+      expect(await a.recordTicket([const LotDraft(name: 'Pain')]), isNull);
+    },
+  );
+
+  test('le département d’un code postal', () {
+    expect(departementOf('93200'), '93');
+    expect(departementOf('01000'), '01');
+    expect(departementOf('20090'), '2A');
+    expect(departementOf('20200'), '2B');
+    expect(departementOf('97411'), '974');
+    expect(departementOf('98000'), isNull);
+    expect(departementOf('9320'), isNull);
+    expect(departementOf('00100'), isNull);
+  });
 }

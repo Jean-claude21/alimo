@@ -95,6 +95,51 @@ class HouseholdMember {
 /// Compte Neon Auth (relayé par l'API, décision 0003) et synchronisation du
 /// foyer (décision 0010). Food Action reste la seule voie d'écriture : la
 /// synchronisation ne fait qu'envoyer et fusionner son état.
+/// Département d'un code postal (« 93200 » → « 93 », « 20090 » → « 2A »,
+/// « 97411 » → « 974 »). Null si le code n'est pas français.
+String? departementOf(String postalCode) {
+  final c = postalCode.replaceAll(RegExp(r'\s'), '');
+  if (!RegExp(r'^\d{5}$').hasMatch(c)) return null;
+  if (c.startsWith('97')) {
+    final d = c.substring(0, 3);
+    return RegExp(r'^97[1-6]$').hasMatch(d) ? d : null;
+  }
+  if (c.startsWith('20')) {
+    return int.parse(c.substring(0, 3)) < 202 ? '2A' : '2B';
+  }
+  final d = c.substring(0, 2);
+  return d == '00' || int.parse(d) > 95 ? null : d;
+}
+
+/// Prix d'un produit dans la zone : médiane et fourchette des tickets
+/// partagés par au moins 3 foyers (spec 018).
+class ZonePrice {
+  const new({
+    required this.per,
+    required this.medianCents,
+    required this.lowCents,
+    required this.highCents,
+    required this.contributors,
+    required this.stores,
+  });
+
+  factory fromJson(Map<String, Object?> j) => ZonePrice(
+    per: j['per']! as String,
+    medianCents: (j['medianCents']! as num).toInt(),
+    lowCents: (j['lowCents']! as num).toInt(),
+    highCents: (j['highCents']! as num).toInt(),
+    contributors: (j['contributors']! as num).toInt(),
+    stores: (j['stores'] as num?)?.toInt() ?? 0,
+  );
+
+  final String per;
+  final int medianCents;
+  final int lowCents;
+  final int highCents;
+  final int contributors;
+  final int stores;
+}
+
 class AccountService extends ChangeNotifier {
   new(this.action, {required this.apiUrl, http.Client? client})
     : _client = client ?? http.Client();
@@ -111,6 +156,8 @@ class AccountService extends ChangeNotifier {
   static const _kMembers = 'alimo.sync.members';
   static const _kRole = 'alimo.sync.role';
   static const _kAiConsent = 'alimo.consent.ai';
+  static const _kPriceConsent = 'alimo.consent.prices';
+  static const _kPriceZone = 'alimo.prices.zone';
 
   String? _session;
   String? _token;
@@ -129,6 +176,13 @@ class AccountService extends ChangeNotifier {
   bool? aiConsent;
   DateTime? aiConsentAt;
   bool get organizer => role == 'organisateur';
+
+  /// Partage des prix des tickets pour la zone (spec 018) : le département
+  /// et la date de l'accord ; rien n'est envoyé sans les deux.
+  String? priceZone;
+  DateTime? priceSharingAt;
+  bool get priceSharing =>
+      signedIn && priceZone != null && priceSharingAt != null;
   Map<String, Object?> _base = const {};
   SyncStatus status = SyncStatus.off;
   DateTime? lastSync;
@@ -153,6 +207,8 @@ class AccountService extends ChangeNotifier {
     final consent = p.getString(_kAiConsent);
     aiConsent = consent == null ? null : consent != 'non';
     aiConsentAt = consent == null ? null : DateTime.tryParse(consent);
+    priceZone = p.getString(_kPriceZone);
+    priceSharingAt = DateTime.tryParse(p.getString(_kPriceConsent) ?? '');
     final b = p.getString(_kBase);
     _base = b == null
         ? const {}
@@ -412,7 +468,11 @@ class AccountService extends ChangeNotifier {
     await signOut();
     await action.eraseAll();
     final p = await SharedPreferences.getInstance();
-    await p.remove(_kMembers);
+    for (final k in [_kMembers, _kPriceConsent, _kPriceZone]) {
+      await p.remove(k);
+    }
+    priceZone = null;
+    priceSharingAt = null;
   }
 
   // --- IA ---------------------------------------------------------------------
@@ -500,6 +560,86 @@ class AccountService extends ChangeNotifier {
     aiConsentAt = on ? DateTime.now() : null;
     await p.setString(_kAiConsent, on ? aiConsentAt!.toIso8601String() : 'non');
     notifyListeners();
+  }
+
+  // --- Prix par zone (spec 018) ----------------------------------------------
+
+  /// Accepte ou arrête le partage des prix pour un département. Arrêter
+  /// n'efface pas ce qui a été partagé : c'est [withdrawPrices].
+  Future<void> setPriceSharing({required bool on, String? zone}) async {
+    final p = await SharedPreferences.getInstance();
+    if (zone != null) {
+      priceZone = zone;
+      await p.setString(_kPriceZone, zone);
+    }
+    priceSharingAt = on ? DateTime.now() : null;
+    if (on) {
+      await p.setString(_kPriceConsent, priceSharingAt!.toIso8601String());
+    } else {
+      await p.remove(_kPriceConsent);
+    }
+    notifyListeners();
+  }
+
+  /// Envoie les prix d'un achat pour la zone, si la personne l'a accepté.
+  /// Renvoie le nombre de prix gardés (0 sans accord ou hors ligne).
+  Future<int> contributePurchase(Purchase purchase) async {
+    if (!priceSharing) return 0;
+    final lines = [
+      for (final l in purchase.lines)
+        if ((l.priceCents ?? 0) > 0 && l.quantity > 0)
+          {
+            'name': l.name,
+            'quantity': l.quantity,
+            'unit': l.unit,
+            'priceCents': l.priceCents,
+          },
+    ];
+    if (lines.isEmpty) return 0;
+    final d = purchase.date;
+    try {
+      final j = await _send(
+        'POST',
+        '/v1/zone-prices/contributions',
+        body: {
+          'zone': priceZone,
+          'date':
+              '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
+          'store': purchase.store.length > 60
+              ? purchase.store.substring(0, 60)
+              : purchase.store,
+          'lines': lines.take(60).toList(),
+        },
+      );
+      return (j['stored'] as num?)?.toInt() ?? 0;
+    } on ApiError {
+      return 0;
+    }
+  }
+
+  /// Prix d'un produit dans la zone de la personne. Null si indisponible ;
+  /// vide si moins de 3 foyers l'ont partagé.
+  Future<List<ZonePrice>?> zonePrices(String name) async {
+    final zone = priceZone;
+    if (!signedIn || zone == null) return null;
+    try {
+      final j = await _send(
+        'GET',
+        '/v1/zone-prices?zone=$zone&name=${Uri.encodeQueryComponent(name)}',
+      );
+      return [
+        for (final p in (j['prices'] as List? ?? const []))
+          ZonePrice.fromJson((p! as Map).cast<String, Object?>()),
+      ];
+    } on ApiError {
+      return null;
+    }
+  }
+
+  /// Efface tout ce que la personne a partagé ; renvoie le nombre de prix.
+  Future<int> withdrawPrices() async {
+    final j = await _send('DELETE', '/v1/zone-prices/contributions');
+    return (j['deleted'] as num?)?.toInt() ?? 0;
   }
 
   // --- Transport -------------------------------------------------------------

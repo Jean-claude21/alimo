@@ -23,6 +23,7 @@ import 'package:alimo/ui/search.dart';
 import 'package:alimo/ui/shopping.dart';
 import 'package:alimo/ui/today.dart';
 import 'package:alimo/ui/use.dart';
+import 'package:alimo/ui/zone_prices.dart';
 import 'package:alimo_capture/alimo_capture.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_data/alimo_data.dart';
@@ -399,6 +400,7 @@ void main() {
       ('semaine', const PlanningView()),
       ('calendrier', const CalendarView()),
       ('equipement', const EquipmentView()),
+      ('prix-zone', const ZonePricesView()),
       ('magic-budget', const MagicBudgetView()),
       ('prix-detail', const PriceDetailView(name: 'Lait')),
       ('achat', PurchaseView(purchase: a.state.purchases.first)),

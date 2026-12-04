@@ -22,6 +22,14 @@ extrapolé.
   dans tous les magasins comptent, pour comparer des paniers identiques.
 - **US5 · Sur la liste** · « moins cher chez X » sous un article quand un autre magasin l'a été
   d'au moins 5 % au dernier achat.
+- **US6 · Les prix du ticket** · Un ticket photographié ou recopié garde le prix de chaque
+  ligne (« 2 x 1,15 » donne la quantité et le total) ; à la validation, les articles entrent en
+  cuisine avec leur prix et le ticket devient un achat chiffré (budget, Mes prix).
+- **US7 · Prix de ma zone** · Profil › Confidentialité › Prix de ma zone (ou Mes prix) : avec
+  un compte et son accord, la personne partage les prix de ses achats pour son département
+  (tiré du code postal, seul le département est gardé). La fiche d'un prix montre « Dans ma
+  zone » : médiane et fourchette (25 %–75 %) au kilo, au litre ou à la pièce, sur 90 jours,
+  dès que 3 foyers distincts l'ont relevé. « Retirer tous mes prix partagés » efface tout.
 
 ## Exigences
 
@@ -32,8 +40,19 @@ extrapolé.
   lentes) : euros, France, douze mois, cache 12 h ; 503 `source_unavailable` si la source ne
   répond pas. Source affichée : « Open Prices (Open Food Facts), licence ODbL ».
 - **FR-003** Rien n'est envoyé à Open Prices : Alimo ne fait que lire.
+- **FR-004** Prix par zone (`api/src/prices.ts`, table `market.price_observations`,
+  migration 0007) : `POST /v1/zone-prices/contributions` (60 lignes au plus, doublons ignorés,
+  prix ramené au kilo, au litre ou à la pièce), `DELETE /v1/zone-prices/contributions`,
+  `GET /v1/zone-prices?zone=&name=` (médiane, 3 contributeurs distincts au moins). Ni nom, ni
+  adresse, ni code postal : l'identifiant du compte, pour le retrait et l'export.
+- **FR-005** Pour l'équipe : `GET /v1/ops/prices?zone=&days=` (jeton d'exploitation) classe les
+  prix par département et par produit (médiane, quartiles, observations, foyers, magasins),
+  avec le même seuil de 3 foyers. Réutilisable en JSON.
+- **FR-006** Suppression du compte : ses prix restent dans les médianes sous un identifiant
+  aléatoire, sans lien possible avec lui. Export : ses prix partagés y figurent. Conservation :
+  24 mois après la date d'achat.
 
 ## À venir
 
 - Promotions des enseignes (sources ouvertes à trouver), alternatives moins chères à
-  qualité comparable, prix lus sur les tickets (010) qui alimentent le carnet.
+  qualité comparable. Enseigne lue en tête du ticket.

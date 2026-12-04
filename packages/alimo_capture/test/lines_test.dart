@@ -18,9 +18,16 @@ TVA 5,5%              0,42
 MERCI DE VOTRE VISITE
 ''';
     expect(ticketLines(ocr).split('\n'), [
-      'Tomates grappe',
-      '2 Lait demi ecreme 1l',
-      'Oeufs plein air x6',
+      'Tomates grappe 2,49',
+      '2 Lait demi ecreme 1l 2,30',
+      'Oeufs plein air x6 3,20',
+    ]);
+    // Le prix suit l'aliment jusqu'à la cuisine et au suivi des prix.
+    final drafts = parseLines(ticketLines(ocr));
+    expect(drafts.map((d) => (d.name, d.quantity, d.priceCents)), [
+      ('Tomates grappe', 1.0, 249),
+      ('Lait demi ecreme 1l', 2.0, 230),
+      ('Oeufs plein air x6', 1.0, 320),
     ]);
   });
 

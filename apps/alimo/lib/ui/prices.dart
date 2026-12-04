@@ -1,13 +1,15 @@
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/visuals.dart';
+import 'package:alimo/ui/zone_prices.dart';
 import 'package:alimo_data/alimo_data.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:alimo_engine/alimo_engine.dart';
 import 'package:flutter/material.dart';
 
 // Spec 018 · Mes prix : ce que le foyer a payé, dans le temps et selon le
-// magasin, puis les prix relevés par d'autres (Open Prices).
+// magasin, puis les prix de la zone (tickets partagés par les foyers du
+// département) et ceux relevés par d'autres (Open Prices).
 
 String _per(({int cents, String per}) u) => '${fmtEuro(u.cents)} / ${u.per}';
 
@@ -72,6 +74,19 @@ class PricesView extends StatelessWidget {
           RowList(children: [for (final t in tracks) _TrackRow(t)]),
           const Note(
             'Prix au kilo, au litre ou à la pièce, calculés à partir de ce que tu as payé et de la quantité achetée.',
+          ),
+          const GroupTitle('Dans ma zone'),
+          RowList(
+            children: [
+              AlimoRow(
+                leading: const RowMark(Icons.place_outlined),
+                title: 'Prix de ma zone',
+                subtitle: scope.account.priceSharing
+                    ? 'Partagés pour le ${scope.account.priceZone}'
+                    : 'Compare avec les foyers de ton département',
+                onTap: () => push<void>(context, const ZonePricesView()),
+              ),
+            ],
           ),
         ],
       ],
@@ -185,6 +200,8 @@ class PriceDetailView extends StatelessWidget {
             ],
           ),
         ],
+        const GroupTitle('Dans ma zone'),
+        ZonePriceSection(name: track?.name ?? name),
         const GroupTitle('Relevés par d’autres'),
         if (gtin == null)
           const Note(
