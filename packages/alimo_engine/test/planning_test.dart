@@ -96,4 +96,14 @@ void main() {
     expect(lateFallback(ranked)?.recipe.id, 'omelette');
     expect(lateFallback(ranked, maxMinutes: 5), isNull);
   });
+
+  test('autonomie : le stock s’épuise, une recette deux fois au plus', () {
+    final lots = [_lot('Œufs', 12, 'pièces')];
+    expect(mealsFromStock([omelette], lots, _now, people: 2), 2);
+    expect(
+      mealsFromStock([omelette], [_lot('Œufs', 6, 'pièces')], _now, people: 2),
+      1,
+    );
+    expect(mealsFromStock([gratin], lots, _now, people: 2), 0);
+  });
 }

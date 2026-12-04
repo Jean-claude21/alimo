@@ -34,3 +34,8 @@ il n'affiche pas de coût.
   `alimo_engine` (`costs.dart`). Conversions g/kg et mL/cL/L ; jamais entre poids et pièces.
 - **FR-005** Calculs locaux à l'app ; l'API les reprendra (décision 0008) quand le serveur en
   aura besoin.
+
+## Autonomie (fait)
+
+- **US7 · Repas sans courses** · Sur Aujourd'hui : combien de repas la cuisine permet sans
+  courses, pour les personnes du foyer (`mealsFromStock`, `alimo_engine/planning.dart`).
