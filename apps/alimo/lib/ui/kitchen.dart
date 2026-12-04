@@ -6,6 +6,7 @@ import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/meals.dart';
+import 'package:alimo/ui/preparation.dart';
 import 'package:alimo/ui/prices.dart';
 import 'package:alimo/ui/search.dart';
 import 'package:alimo/ui/use.dart';
@@ -127,6 +128,12 @@ class KitchenView extends StatelessWidget {
                     title: 'J’ai utilisé…',
                     subtitle: '« J’ai fini le lait et mangé deux yaourts »',
                     onTap: () => push<void>(context, const UseView()),
+                  ),
+                  AlimoRow(
+                    leading: const RowMark(Icons.soup_kitchen_outlined),
+                    title: 'J’ai préparé…',
+                    subtitle: 'Une sauce, un bouillon : ce qu’elle contient',
+                    onTap: () => push<void>(context, const PreparationView()),
                   ),
                 ],
               ),
@@ -522,7 +529,13 @@ class LotDetailView extends StatelessWidget {
         ),
         const GroupTitle('Ce que tu en fais'),
         LotGestures(l),
+        if (l.madeFrom.isNotEmpty) _MadeFrom(l),
         _CookWith(l),
+        if (l.zone != Zone.congelateur && l.quantity > 0)
+          QuietLink(
+            'Utiliser dans une préparation maison',
+            onTap: () => push<void>(context, PreparationView(start: l.id)),
+          ),
         GroupTitle(
           'Dates du lot',
           trailing: QuietLink(
@@ -532,14 +545,22 @@ class LotDetailView extends StatelessWidget {
         ),
         RowList(
           children: [
-            AlimoRow(
-              title: 'Date sur l’emballage',
-              subtitle: l.expiry == null
-                  ? 'Non renseignée · touche pour l’ajouter'
-                  : '${l.dateKind.label} · ${fmtDate(l.expiry)}'
-                        '${thawedAt != null && l.zone != Zone.congelateur ? ' · ne compte plus après décongélation' : ''}',
-              onTap: () => _edit(context, l),
-            ),
+            if (l.homemade)
+              AlimoRow(
+                title: 'Fait maison',
+                subtitle:
+                    'Le ${fmtDate(l.added)}${l.expiry == null ? '' : ' · à finir avant le ${fmtDate(l.expiry)}'}',
+                onTap: () => _edit(context, l),
+              )
+            else
+              AlimoRow(
+                title: 'Date sur l’emballage',
+                subtitle: l.expiry == null
+                    ? 'Non renseignée · touche pour l’ajouter'
+                    : '${l.dateKind.label} · ${fmtDate(l.expiry)}'
+                          '${thawedAt != null && l.zone != Zone.congelateur ? ' · ne compte plus après décongélation' : ''}',
+                onTap: () => _edit(context, l),
+              ),
             if (openedAt != null)
               AlimoRow(
                 title: 'Ouvert',
@@ -570,17 +591,18 @@ class LotDetailView extends StatelessWidget {
               ].join(' · '),
               onTap: () => moveLotSheet(context, l),
             ),
-            AlimoRow(
-              title: 'Numéro de lot',
-              subtitle: l.lotNumber.isEmpty ? 'Non renseigné' : l.lotNumber,
-            ),
+            if (!l.homemade)
+              AlimoRow(
+                title: 'Numéro de lot',
+                subtitle: l.lotNumber.isEmpty ? 'Non renseigné' : l.lotNumber,
+              ),
             AlimoRow(title: 'Ajouté', subtitle: fmtDate(l.added)),
             if ((l.priceCents, l.boughtQuantity) case (final c?, final q?))
               AlimoRow(
-                title: 'Prix payé',
+                title: l.homemade ? 'Valeur des ingrédients' : 'Prix payé',
                 subtitle: [
                   '${fmtEuro(c)} pour ${fmtQty(q, l.unit)}',
-                  if (unitPrice(c, q, l.unit) case final u?)
+                  if (unitPrice(c, q, l.unit) case final u? when !l.homemade)
                     '${fmtEuro(u.cents)} / ${u.per}',
                   if (l.quantity < q)
                     'il en reste pour ${fmtEuro(l.valueOf(l.quantity) ?? 0)}',
@@ -866,6 +888,52 @@ String _allergens(BuildContext context, List<String> ids) {
   final rules = AppScope.of(context).rules;
   final l = [for (final id in ids) rules?.allergen(id)?.label ?? id].join(', ');
   return l.isEmpty ? l : l[0].toUpperCase() + l.substring(1).toLowerCase();
+}
+
+/// Spec 016 · Ce qui est entré dans une préparation ou des restes : les
+/// allergènes et les rappels de produits suivent.
+class _MadeFrom extends StatelessWidget {
+  const new(this.lot);
+  final Lot lot;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = AppScope.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const GroupTitle('Fait avec'),
+        RowList(
+          children: [
+            for (final o in lot.madeFrom)
+              if (scope.action.lot(o.lotId) case final source?)
+                AlimoRow(
+                  leading: FoodThumb.lot(source),
+                  title: o.name,
+                  subtitle: '${fmtQty(o.quantity, o.unit)} · encore en cuisine',
+                  onTap: () =>
+                      push<void>(context, LotDetailView(lotId: source.id)),
+                )
+              else
+                AlimoRow(
+                  leading: const RowMark(Icons.kitchen_outlined),
+                  title: o.name,
+                  subtitle: [
+                    fmtQty(o.quantity, o.unit),
+                    if (o.lotNumber.isNotEmpty) 'lot ${o.lotNumber}',
+                    if (o.expiry != null) 'date ${fmtDate(o.expiry)}',
+                  ].join(' · '),
+                  chevron: false,
+                ),
+          ],
+        ),
+        Text(
+          'Si l’un de ces produits fait l’objet d’un rappel, Alimo te prévient aussi pour ${lot.name.toLowerCase().startsWith('restes') ? 'ces restes' : 'cette préparation'}.',
+          style: AlimoText.small,
+        ),
+      ],
+    );
+  }
 }
 
 /// Spec 016 · « Que faire avec ? » : les plats qui utilisent ce lot.

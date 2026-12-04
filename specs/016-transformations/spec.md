@@ -1,7 +1,7 @@
 # 016 · Transformations, portions, substitutions
 
-**Statut** : portions, batch, substitutions et « Que faire avec ? » faits (J2) ·
-préparations maison avec filiation et équipements à venir
+**Statut** : fait (J2) · portions, batch, substitutions, « Que faire avec ? », préparations
+maison avec filiation · équipements à venir
 
 ## Histoires
 
@@ -16,6 +16,16 @@ préparations maison avec filiation et équipements à venir
 - **US4 · Que faire avec ?** · La fiche d'un aliment montre jusqu'à trois plats qui l'utilisent,
   les plus faisables d'abord : l'aliment qui presse mène directement au plat.
 
+- **US5 · Préparation maison** · Depuis Ma cuisine (« J'ai préparé… ») ou la fiche d'un
+  aliment, je nomme ma préparation (sauce, bouillon, compote), sa quantité (portions, pots,
+  litres) et où je la range, et je coche ce que j'ai utilisé (tout, ou une partie). Les
+  quantités sortent de leurs lots ; la préparation devient un aliment « Fait maison » avec la
+  date des restes (3 jours au frigo, 90 au congélateur).
+- **US6 · Filiation** · La fiche d'une préparation ou de restes montre « Fait avec » : chaque
+  ingrédient, sa quantité, son numéro de lot et sa date, même quand le lot d'origine n'existe
+  plus. Les allergènes suivent (un membre allergique est prévenu) ; le rappel d'un ingrédient
+  concerne la préparation ; la valeur des ingrédients suit pour chiffrer une perte.
+
 ## Exigences
 
 - **FR-001** Registre `assets/content/substitutions.json` (`for`, `use`, `note`), lu par
@@ -25,7 +35,14 @@ préparations maison avec filiation et équipements à venir
   « pommes de terre », « lait de coco »…) et connaît des synonymes (« steak haché » =
   « viande hachée »), à l'identique en Dart et en TS (décision 0008).
 
+- **FR-004** `Lot.madeFrom` (`LotOrigin` : lot, nom, quantité, code-barres, numéro de lot,
+  date), rempli par `makePreparation` et par les restes de `logMeal` ; une préparation faite
+  d'une préparation hérite aussi de ses origines.
+- **FR-005** `matchRecallWithOrigins` : un rappel qui vise une origine vise la préparation ; les
+  codes-barres des origines sont interrogés avec ceux des lots.
+- **FR-006** `Lot.homemade` : la date d'une préparation se lit « Fait maison », jamais
+  « Emballage ».
+
 ## À venir
 
-Préparations maison (sauce, bouillon) comme lots avec leurs ingrédients d'origine, objectifs
-du profil appliqués aux portions, équipements et ustensiles.
+Objectifs du profil appliqués aux portions, équipements et ustensiles.

@@ -164,9 +164,14 @@ class HouseholdRecalls extends ChangeNotifier {
       hits.where((h) => h.lot.id == lotId).firstOrNull;
 
   Future<void> refresh(RecallService service, List<Lot> lots) async {
+    // Une préparation maison est concernée par le rappel d'un de ses
+    // ingrédients (spec 016) : on cherche aussi leurs codes-barres.
     final gtins = {
-      for (final l in lots)
+      for (final l in lots) ...[
         if (l.gtin.isNotEmpty) l.gtin,
+        for (final o in l.madeFrom)
+          if (o.gtin.isNotEmpty) o.gtin,
+      ],
     };
     final key = (gtins.toList()..sort()).join(',');
     if (key == _checked) return;
@@ -181,7 +186,7 @@ class HouseholdRecalls extends ChangeNotifier {
       hits = [
         for (final r in recalls)
           for (final l in lots)
-            if (matchRecall(r, l) case final fit?)
+            if (matchRecallWithOrigins(r, l) case final fit?)
               (recall: r, lot: l, fit: fit),
       ];
       notifyListeners();

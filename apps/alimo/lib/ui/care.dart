@@ -131,6 +131,16 @@ class DeadlineCard extends StatelessWidget {
     final since = d.since == null ? '' : fmtShort(d.since!);
     final care = lot.care;
     final (title, reason) = switch (d.kind) {
+      DeadlineKind.printed when lot.homemade =>
+        passed
+            ? (
+                'À jeter depuis le $day',
+                'Fait maison le ${fmtShort(lot.added)} : passé ce délai, ne le consomme plus.',
+              )
+            : (
+                'À finir avant le $day',
+                'Fait maison le ${fmtShort(lot.added)} : ${lot.zone == Zone.congelateur ? 'repère de qualité au congélateur' : 'comme des restes, une limite de sécurité'}.',
+              ),
       DeadlineKind.printed when lot.dateKind == DateKind.ddm =>
         passed
             ? (
@@ -190,6 +200,7 @@ class DeadlineCard extends StatelessWidget {
               ),
     };
     final badge = switch (d.kind) {
+      DeadlineKind.printed when lot.homemade => 'Fait maison',
       DeadlineKind.printed => 'Emballage',
       DeadlineKind.opened => 'Ouverture',
       DeadlineKind.frozen => 'Congélation',
