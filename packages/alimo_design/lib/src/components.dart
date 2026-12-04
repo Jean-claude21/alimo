@@ -3,6 +3,38 @@ import 'dart:convert';
 import 'package:alimo_design/src/tokens.dart';
 import 'package:flutter/material.dart';
 
+/// Image d'une recette ou d'un plat : un fichier de l'app, ou une photo du
+/// foyer en `data:image/…;base64` (recettes personnelles, spec 007).
+Widget localImage(
+  String src, {
+  required Widget fallback,
+  double? width,
+  double? height,
+  BoxFit fit = BoxFit.cover,
+}) {
+  if (src.startsWith('data:')) {
+    try {
+      return Image.memory(
+        base64Decode(src.substring(src.indexOf(',') + 1)),
+        width: width,
+        height: height,
+        fit: fit,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => fallback,
+      );
+    } on FormatException {
+      return fallback;
+    }
+  }
+  return Image.asset(
+    src,
+    width: width,
+    height: height,
+    fit: fit,
+    errorBuilder: (_, _, _) => fallback,
+  );
+}
+
 /// Web : l'app mobile centrée dans un cadre de 430 px (décision 0005).
 class MobileFrame extends StatelessWidget {
   const new({required this.child, super.key});
@@ -453,12 +485,11 @@ class PhotoThumb extends StatelessWidget {
     borderRadius: BorderRadius.circular(AlimoRadius.control),
     child: asset == null
         ? const RowMark(Icons.restaurant_outlined)
-        : Image.asset(
+        : localImage(
             asset!,
             width: size,
             height: size,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => const RowMark(Icons.restaurant_outlined),
+            fallback: const RowMark(Icons.restaurant_outlined),
           ),
   );
 }
@@ -662,11 +693,10 @@ class HeroPhoto extends StatelessWidget {
       borderRadius: BorderRadius.circular(AlimoRadius.hero),
     ),
     child: asset != null
-        ? Image.asset(
+        ? localImage(
             asset!,
-            fit: BoxFit.cover,
             width: double.infinity,
-            errorBuilder: (_, _, _) => const _PhotoFallback(),
+            fallback: const _PhotoFallback(),
           )
         : url != null
         ? Image.network(
@@ -726,10 +756,9 @@ class RecipeCard extends StatelessWidget {
                     color: AlimoColors.sage,
                     child: _PhotoFallback(),
                   )
-                : Image.asset(
+                : localImage(
                     image!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const ColoredBox(
+                    fallback: const ColoredBox(
                       color: AlimoColors.sage,
                       child: _PhotoFallback(),
                     ),

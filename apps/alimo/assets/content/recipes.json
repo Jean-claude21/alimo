@@ -1908,5 +1908,468 @@
     "text": "Ajoute les épinards jusqu’à ce qu’ils tombent."
    }
   ]
+ },
+ {
+  "id": "thieboudienne",
+  "title": "Thiéboudienne",
+  "minutes": 100,
+  "servings": 6,
+  "kcal": 680,
+  "tags": [
+   "monde",
+   "plat",
+   "famille",
+   "poisson"
+  ],
+  "image": "assets/images/recipes/thieboudienne.jpg",
+  "ingredients": [
+   {
+    "name": "Poisson blanc",
+    "quantity": 1000,
+    "unit": "g"
+   },
+   {
+    "name": "Riz brisé",
+    "quantity": 600,
+    "unit": "g"
+   },
+   {
+    "name": "Concentré de tomate",
+    "quantity": 70,
+    "unit": "g"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Carottes",
+    "quantity": 3,
+    "unit": "pièces"
+   },
+   {
+    "name": "Chou",
+    "quantity": 500,
+    "unit": "g"
+   },
+   {
+    "name": "Aubergine",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Manioc",
+    "quantity": 1,
+    "unit": "pièces",
+    "optional": true
+   },
+   {
+    "name": "Ail",
+    "quantity": 3,
+    "unit": "gousses"
+   },
+   {
+    "name": "Persil",
+    "quantity": 1,
+    "unit": "paquets",
+    "optional": true
+   },
+   {
+    "name": "Huile",
+    "quantity": 10,
+    "unit": "cL"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Hache l’ail, le persil et un peu de piment ; farcis les morceaux de poisson avec."
+   },
+   {
+    "text": "Fais dorer le poisson dans l’huile, puis réserve-le.",
+    "timer": 8
+   },
+   {
+    "text": "Dans la même huile, fais revenir les oignons et le concentré de tomate.",
+    "timer": 10
+   },
+   {
+    "text": "Ajoute 1,5 L d’eau, les légumes en gros morceaux et le poisson ; laisse cuire.",
+    "timer": 35
+   },
+   {
+    "text": "Retire poisson et légumes. Lave le riz et cuis-le dans le bouillon, à couvert, à feu doux.",
+    "timer": 30
+   },
+   {
+    "text": "Sers le riz rouge avec le poisson et les légumes posés dessus."
+   }
+  ]
+ },
+ {
+  "id": "attieke-poisson",
+  "title": "Attiéké poisson grillé",
+  "minutes": 40,
+  "servings": 4,
+  "kcal": 560,
+  "tags": [
+   "monde",
+   "poisson",
+   "famille"
+  ],
+  "image": "assets/images/recipes/attieke-poisson.jpg",
+  "ingredients": [
+   {
+    "name": "Attiéké",
+    "quantity": 800,
+    "unit": "g"
+   },
+   {
+    "name": "Tilapia",
+    "quantity": 4,
+    "unit": "pièces"
+   },
+   {
+    "name": "Tomates",
+    "quantity": 3,
+    "unit": "pièces"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Citron vert",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Piment",
+    "quantity": 1,
+    "unit": "pièces",
+    "optional": true
+   },
+   {
+    "name": "Huile",
+    "quantity": 4,
+    "unit": "c. à soupe"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Entaille les poissons, frotte-les avec sel, huile et un jus de citron ; laisse reposer.",
+    "timer": 15
+   },
+   {
+    "text": "Grille-les au four très chaud ou à la poêle, en les retournant une fois.",
+    "timer": 20
+   },
+   {
+    "text": "Coupe tomates et oignons en petits dés, assaisonne avec citron et sel."
+   },
+   {
+    "text": "Réchauffe l’attiéké à la vapeur ou au micro-ondes, couvert, en l’égrainant.",
+    "timer": 5
+   },
+   {
+    "text": "Sers l’attiéké avec le poisson, la crudité et le piment à part."
+   }
+  ]
+ },
+ {
+  "id": "riz-jollof",
+  "title": "Riz jollof au poulet",
+  "minutes": 60,
+  "servings": 4,
+  "kcal": 610,
+  "tags": [
+   "monde",
+   "plat",
+   "famille",
+   "épices"
+  ],
+  "image": "assets/images/recipes/riz-jollof.jpg",
+  "ingredients": [
+   {
+    "name": "Riz",
+    "quantity": 400,
+    "unit": "g"
+   },
+   {
+    "name": "Poulet",
+    "quantity": 500,
+    "unit": "g"
+   },
+   {
+    "name": "Tomates concassées",
+    "quantity": 1,
+    "unit": "boîtes"
+   },
+   {
+    "name": "Poivron",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Concentré de tomate",
+    "quantity": 2,
+    "unit": "c. à soupe"
+   },
+   {
+    "name": "Cube de bouillon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Huile",
+    "quantity": 4,
+    "unit": "c. à soupe"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mixe tomates, poivron et un oignon en sauce lisse."
+   },
+   {
+    "text": "Fais dorer le poulet en morceaux dans l’huile, réserve.",
+    "timer": 10
+   },
+   {
+    "text": "Fais revenir l’autre oignon et le concentré, ajoute la sauce mixée et le bouillon ; laisse réduire.",
+    "timer": 15
+   },
+   {
+    "text": "Ajoute le riz lavé, le poulet et 50 cL d’eau ; couvre et cuis à feu doux sans remuer.",
+    "timer": 25
+   },
+   {
+    "text": "Égraine et laisse reposer couvert avant de servir.",
+    "timer": 5
+   }
+  ]
+ },
+ {
+  "id": "poulet-dg",
+  "title": "Poulet DG",
+  "minutes": 60,
+  "servings": 4,
+  "kcal": 720,
+  "tags": [
+   "monde",
+   "plat",
+   "famille"
+  ],
+  "image": "assets/images/recipes/poulet-dg.jpg",
+  "ingredients": [
+   {
+    "name": "Poulet",
+    "quantity": 1000,
+    "unit": "g"
+   },
+   {
+    "name": "Bananes plantain",
+    "quantity": 3,
+    "unit": "pièces"
+   },
+   {
+    "name": "Carottes",
+    "quantity": 3,
+    "unit": "pièces"
+   },
+   {
+    "name": "Haricots verts",
+    "quantity": 200,
+    "unit": "g"
+   },
+   {
+    "name": "Poivron",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Tomates",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Ail",
+    "quantity": 2,
+    "unit": "gousses"
+   },
+   {
+    "name": "Huile",
+    "quantity": 10,
+    "unit": "cL"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Fais dorer le poulet en morceaux avec l’ail et l’oignon.",
+    "timer": 15
+   },
+   {
+    "text": "Ajoute tomates, carottes et haricots verts coupés, un verre d’eau ; laisse mijoter.",
+    "timer": 20
+   },
+   {
+    "text": "Pendant ce temps, fais frire les plantains en rondelles dans l’huile.",
+    "timer": 10
+   },
+   {
+    "text": "Ajoute le poivron puis les plantains au poulet, mélange et laisse 5 min.",
+    "timer": 5
+   },
+   {
+    "text": "Sers chaud, tel quel."
+   }
+  ]
+ },
+ {
+  "id": "sauce-gombo",
+  "title": "Sauce gombo au bœuf",
+  "minutes": 75,
+  "servings": 4,
+  "kcal": 540,
+  "tags": [
+   "monde",
+   "plat",
+   "mijoté"
+  ],
+  "image": "assets/images/recipes/sauce-gombo.jpg",
+  "ingredients": [
+   {
+    "name": "Bœuf",
+    "quantity": 500,
+    "unit": "g"
+   },
+   {
+    "name": "Gombos",
+    "quantity": 300,
+    "unit": "g"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Tomates",
+    "quantity": 2,
+    "unit": "pièces"
+   },
+   {
+    "name": "Poisson fumé",
+    "quantity": 100,
+    "unit": "g",
+    "optional": true
+   },
+   {
+    "name": "Huile de palme",
+    "quantity": 3,
+    "unit": "c. à soupe"
+   },
+   {
+    "name": "Cube de bouillon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Riz",
+    "quantity": 300,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Fais cuire le bœuf en morceaux avec l’oignon, les tomates et le bouillon dans 75 cL d’eau.",
+    "timer": 40
+   },
+   {
+    "text": "Coupe les gombos en rondelles fines."
+   },
+   {
+    "text": "Ajoute gombos, poisson fumé émietté et huile de palme ; laisse cuire sans couvrir en remuant.",
+    "timer": 15
+   },
+   {
+    "text": "Cuis le riz à part.",
+    "timer": 12
+   },
+   {
+    "text": "Sers la sauce bien chaude à côté du riz."
+   }
+  ]
+ },
+ {
+  "id": "accras-niebe",
+  "title": "Accras de niébé",
+  "minutes": 45,
+  "servings": 4,
+  "kcal": 380,
+  "tags": [
+   "monde",
+   "végétarien",
+   "petit budget"
+  ],
+  "image": "assets/images/recipes/accras-niebe.jpg",
+  "ingredients": [
+   {
+    "name": "Haricots niébé",
+    "quantity": 300,
+    "unit": "g"
+   },
+   {
+    "name": "Oignon",
+    "quantity": 1,
+    "unit": "pièces"
+   },
+   {
+    "name": "Piment",
+    "quantity": 1,
+    "unit": "pièces",
+    "optional": true
+   },
+   {
+    "name": "Huile de friture",
+    "quantity": 50,
+    "unit": "cL"
+   },
+   {
+    "name": "Tomates",
+    "quantity": 2,
+    "unit": "pièces",
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Fais tremper les haricots une nuit, frotte-les pour retirer les peaux, rince."
+   },
+   {
+    "text": "Mixe-les avec l’oignon, le piment, un peu d’eau et du sel, en pâte épaisse."
+   },
+   {
+    "text": "Fouette la pâte quelques minutes pour l’aérer.",
+    "timer": 3
+   },
+   {
+    "text": "Fais frire des cuillerées de pâte dans l’huile chaude, jusqu’à ce qu’elles soient dorées.",
+    "timer": 15
+   },
+   {
+    "text": "Égoutte sur du papier et sers avec une sauce tomate pimentée."
+   }
+  ]
  }
 ]

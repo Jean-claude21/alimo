@@ -3,4 +3,5 @@ library;
 
 export 'src/label.dart';
 export 'src/lines.dart';
+export 'src/recipe_text.dart';
 export 'src/use.dart';

@@ -423,6 +423,7 @@ Future<String?> pickProductPhoto(
   BuildContext context, {
   String title = 'Photo du produit',
   String? reason,
+  double size = 320,
 }) async {
   final source = await showAlimoSheet<ImageSource>(
     context,
@@ -455,8 +456,8 @@ Future<String?> pickProductPhoto(
   if (source == null) return null;
   final file = await ImagePicker().pickImage(
     source: source,
-    maxWidth: 320,
-    maxHeight: 320,
+    maxWidth: size,
+    maxHeight: size,
     imageQuality: 70,
   );
   if (file == null) return null;

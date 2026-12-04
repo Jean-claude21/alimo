@@ -418,6 +418,13 @@ class Ingredient {
   final double quantity;
   final String unit;
   final bool optional;
+
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'quantity': quantity,
+    'unit': unit,
+    if (optional) 'optional': true,
+  };
 }
 
 class RecipeStep {
@@ -432,6 +439,12 @@ class RecipeStep {
   final String text;
   final int? timerMinutes;
   final String? technique;
+
+  Map<String, Object?> toJson() => {
+    'text': text,
+    'timer': ?timerMinutes,
+    'technique': ?technique,
+  };
 }
 
 class Recipe {
@@ -445,15 +458,19 @@ class Recipe {
     required this.steps,
     this.image,
     this.tags = const [],
+    this.personal = false,
+    this.note = '',
   });
 
   factory fromJson(Map<String, Object?> j) => Recipe(
     id: j['id']! as String,
     title: j['title']! as String,
-    minutes: j['minutes']! as int,
-    servings: j['servings']! as int,
-    kcalPerServing: j['kcal']! as int,
+    minutes: (j['minutes']! as num).toInt(),
+    servings: (j['servings']! as num).toInt(),
+    kcalPerServing: (j['kcal'] as num?)?.toInt() ?? 0,
     image: j['image'] as String?,
+    personal: j['personal'] as bool? ?? false,
+    note: j['note'] as String? ?? '',
     tags: [...?(j['tags'] as List<Object?>?)?.cast<String>()],
     ingredients: [
       for (final i in j['ingredients']! as List<Object?>)
@@ -476,6 +493,26 @@ class Recipe {
 
   /// Repères pour varier : « rapide », « végétarien », « monde »…
   final List<String> tags;
+
+  /// Recette du foyer (spec 007) plutôt que de la bibliothèque d'Alimo.
+  final bool personal;
+
+  /// Mot du foyer sur la recette (« la version de mamie »).
+  final String note;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'title': title,
+    'minutes': minutes,
+    'servings': servings,
+    'kcal': kcalPerServing,
+    'image': ?image,
+    'tags': tags,
+    if (personal) 'personal': true,
+    if (note.isNotEmpty) 'note': note,
+    'ingredients': [for (final i in ingredients) i.toJson()],
+    'steps': [for (final s in steps) s.toJson()],
+  };
 }
 
 class Technique {
@@ -945,6 +982,7 @@ class Household {
     this.purchases = const [],
     this.outcomes = const [],
     this.meals = const [],
+    this.recipes = const [],
     this.members = const [Member(id: 'moi', name: 'Moi', organizer: true)],
     this.techniquesSeen = const {},
     this.weeklyBudgetCents = 4000,
@@ -964,6 +1002,10 @@ class Household {
       purchases: list('purchases', Purchase.fromJson),
       outcomes: list('outcomes', LotOutcome.fromJson),
       meals: list('meals', MealLog.fromJson),
+      recipes: list(
+        'recipes',
+        (m) => Recipe.fromJson({...m, 'personal': true}),
+      ),
       members: list('members', Member.fromJson),
       techniquesSeen: {
         for (final t in (j['techniquesSeen'] as List<Object?>? ?? const []))
@@ -985,6 +1027,9 @@ class Household {
   /// Ce que sont devenus les aliments (spec 019), les plus récents en dernier.
   final List<LotOutcome> outcomes;
   final List<MealLog> meals;
+
+  /// Recettes du foyer (spec 007), partagées avec lui.
+  final List<Recipe> recipes;
   final List<Member> members;
   final Set<String> techniquesSeen;
   final int weeklyBudgetCents;
@@ -998,6 +1043,7 @@ class Household {
     List<Purchase>? purchases,
     List<LotOutcome>? outcomes,
     List<MealLog>? meals,
+    List<Recipe>? recipes,
     List<Member>? members,
     Set<String>? techniquesSeen,
     int? weeklyBudgetCents,
@@ -1010,6 +1056,7 @@ class Household {
     purchases: purchases ?? this.purchases,
     outcomes: outcomes ?? this.outcomes,
     meals: meals ?? this.meals,
+    recipes: recipes ?? this.recipes,
     members: members ?? this.members,
     techniquesSeen: techniquesSeen ?? this.techniquesSeen,
     weeklyBudgetCents: weeklyBudgetCents ?? this.weeklyBudgetCents,
@@ -1024,6 +1071,7 @@ class Household {
     'purchases': [for (final p in purchases) p.toJson()],
     'outcomes': [for (final o in outcomes) o.toJson()],
     'meals': [for (final m in meals) m.toJson()],
+    'recipes': [for (final r in recipes) r.toJson()],
     'members': [for (final m in members) m.toJson()],
     'techniquesSeen': techniquesSeen.toList(),
     'weeklyBudgetCents': weeklyBudgetCents,

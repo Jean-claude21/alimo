@@ -12,12 +12,14 @@ import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/kitchen.dart';
 import 'package:alimo/ui/magic_budget.dart';
 import 'package:alimo/ui/meals.dart';
+import 'package:alimo/ui/my_recipes.dart';
 import 'package:alimo/ui/planning.dart';
 import 'package:alimo/ui/prices.dart';
 import 'package:alimo/ui/search.dart';
 import 'package:alimo/ui/shopping.dart';
 import 'package:alimo/ui/today.dart';
 import 'package:alimo/ui/use.dart';
+import 'package:alimo_capture/alimo_capture.dart';
 import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_data/alimo_data.dart';
 import 'package:alimo_design/alimo_design.dart';
@@ -459,6 +461,85 @@ void main() {
     await expectLater(
       find.byType(CompanionView),
       matchesGoldenFile('shots/compagnon.png'),
+    );
+  });
+
+  testWidgets('recettes du foyer', (tester) async {
+    if (dir == null) return;
+    await _fonts(dir);
+    await initializeDateFormatting('fr_FR');
+    final a = FoodAction(
+      MemoryHouseholdStore(),
+      clock: () => DateTime(2026, 12, 4),
+    );
+    await a.init();
+    final photo = base64Encode(
+      File('assets/images/recipes/accras-niebe.jpg').readAsBytesSync(),
+    );
+    final mine = parseRecipeText('''
+Accras de tata Awa
+Pour 6 personnes
+Ingrédients
+- 500 g de haricots niébé
+- 1 oignon
+- 1 piment (facultatif)
+- Sel
+Préparation
+1. Fais tremper les haricots une nuit, retire les peaux.
+2. Mixe avec l’oignon et le piment, fouette la pâte 3 min.
+3. Fais frire des cuillerées de pâte 15 min en tout.
+''', id: 'perso-1');
+    await a.saveRecipe(
+      Recipe.fromJson({
+        ...mine.toJson(),
+        'image': 'data:image/jpeg;base64,$photo',
+        'tags': ['monde', 'petit budget'],
+        'note': 'Sa version, plus croustillante : la pâte bien fouettée.',
+        'personal': true,
+      }),
+    );
+    final content = await Content.load();
+    tester.view.physicalSize = const Size(390 * 2, 1800 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    Future<void> shot(String name, Widget home, {String? type}) async {
+      await tester.pumpWidget(
+        AppScope(
+          action: a,
+          account: AccountService(a, apiUrl: 'http://localhost'),
+          content: content,
+          catalog: ProductCatalog(),
+          recalls: RecallService(),
+          child: MaterialApp(
+            theme: alimoTheme(),
+            debugShowCheckedModeBanner: false,
+            locale: const Locale('fr', 'FR'),
+            supportedLocales: const [Locale('fr', 'FR')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: home,
+          ),
+        ),
+      );
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 60)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await expectLater(
+        find.byType(home.runtimeType),
+        matchesGoldenFile('shots/$name.png'),
+      );
+    }
+
+    final r = a.state.recipes.single;
+    await shot('mes-recettes', const MyRecipesView());
+    await shot('recette-perso', RecipeView(recipe: r));
+    await shot('recette-editeur', RecipeEditorView(recipe: r));
+    await shot('recette-nouvelle', RecipeEditorView(key: UniqueKey()));
+    await shot(
+      'thieboudienne',
+      RecipeView(recipe: content.recipe('thieboudienne')!),
     );
   });
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aiRoutes, parseShopping } from "../src/ai.js";
+import { aiRoutes, parseRecipe, parseShopping } from "../src/ai.js";
 import { createApp } from "../src/app.js";
 
 const reply = (content: string) => (async () => new Response(JSON.stringify({ choices: [{ message: { content } }] }))) as typeof fetch;
@@ -29,5 +29,20 @@ describe("IA (fournisseur compatible OpenAI)", () => {
     const res = await down.request("/shopping-lines", { method: "POST", body: JSON.stringify({ text: "deux tomates" }) });
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: "ai_unavailable" });
+  });
+
+  it("range une recette, et refuse une réponse qui ne tient pas", async () => {
+    const good = JSON.stringify({
+      title: "Sauce gombo",
+      minutes: 80,
+      servings: 6,
+      ingredients: [{ name: "Gombos", quantity: 300, unit: "g" }],
+      steps: [{ text: "Coupe les gombos.", timer: null }],
+    });
+    expect((await parseRecipe({ ...cfg, fetcher: reply(good) }, "Sauce gombo..."))?.title).toBe("Sauce gombo");
+    expect(await parseRecipe({ ...cfg, fetcher: reply('{"title":""}') }, "x")).toBeNull();
+    const app = aiRoutes({ ...cfg, fetcher: reply('{"title":""}') });
+    const res = await app.request("/recipe", { method: "POST", body: JSON.stringify({ text: "Une recette assez longue" }) });
+    expect(res.status).toBe(422);
   });
 });

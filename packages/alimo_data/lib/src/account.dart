@@ -432,6 +432,33 @@ class AccountService extends ChangeNotifier {
     }
   }
 
+  /// Recette du foyer rangée par l'IA de l'API à partir d'un texte libre
+  /// (spec 007). Null si indisponible : l'app garde ses règles locales. Rien
+  /// n'est enregistré : la recette est à relire.
+  Future<Recipe?> aiRecipe(String text, {required String id}) async {
+    if (!signedIn || aiConsent != true) return null;
+    try {
+      final j = await _send('POST', '/v1/ai/recipe', body: {'text': text});
+      final r = (j['recipe'] as Map?)?.cast<String, Object?>();
+      if (r == null) return null;
+      return Recipe.fromJson({
+        ...r,
+        'id': id,
+        'kcal': 0,
+        'personal': true,
+        'ingredients': [
+          for (final i in (r['ingredients'] as List? ?? const []))
+            {...(i as Map).cast<String, Object?>()},
+        ],
+      });
+    } on ApiError {
+      return null;
+    } on Object {
+      // Réponse inattendue : les règles locales prennent le relais.
+      return null;
+    }
+  }
+
   /// Texte d'une photo d'étiquette, lu par l'IA de l'API (web, ou quand le
   /// téléphone ne lit pas). Null si indisponible. Les règles DLC / DDM /
   /// fabrication s'appliquent ensuite dans l'app.
