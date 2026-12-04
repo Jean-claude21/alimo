@@ -524,6 +524,7 @@ class PlannedMeal {
     required this.recipeId,
     required this.day,
     required this.servings,
+    this.slot = 'soir',
   });
 
   factory fromJson(Map<String, Object?> j) => PlannedMeal(
@@ -531,6 +532,7 @@ class PlannedMeal {
     recipeId: j['recipeId']! as String,
     day: _date(j['day']) ?? DateTime(2000),
     servings: j['servings']! as int,
+    slot: j['slot'] == 'midi' ? 'midi' : 'soir',
   );
 
   final String id;
@@ -538,11 +540,15 @@ class PlannedMeal {
   final DateTime day;
   final int servings;
 
+  /// Créneau : `midi` ou `soir`.
+  final String slot;
+
   Map<String, Object?> toJson() => {
     'id': id,
     'recipeId': recipeId,
     'day': _iso(day),
     'servings': servings,
+    'slot': slot,
   };
 }
 
@@ -554,6 +560,8 @@ class ShoppingItem {
     required this.unit,
     this.priceCents,
     this.checked = false,
+    this.need = '',
+    this.forMeals = '',
   });
 
   factory fromJson(Map<String, Object?> j) => ShoppingItem(
@@ -563,6 +571,8 @@ class ShoppingItem {
     unit: j['unit']! as String,
     priceCents: j['priceCents'] as int?,
     checked: j['checked'] as bool? ?? false,
+    need: j['need'] as String? ?? '',
+    forMeals: j['forMeals'] as String? ?? '',
   );
 
   final String id;
@@ -572,6 +582,13 @@ class ShoppingItem {
   final int? priceCents;
   final bool checked;
 
+  /// Urgence quand l'article vient du planning (spec 008) : `essential`,
+  /// `recommended`, `optional` ; vide pour un article ajouté à la main.
+  final String need;
+
+  /// Les repas prévus qui en ont besoin, en clair.
+  final String forMeals;
+
   ShoppingItem copyWith({
     String? name,
     double? quantity,
@@ -579,6 +596,8 @@ class ShoppingItem {
     int? priceCents,
     bool clearPrice = false,
     bool? checked,
+    String? need,
+    String? forMeals,
   }) => ShoppingItem(
     id: id,
     name: name ?? this.name,
@@ -586,6 +605,8 @@ class ShoppingItem {
     unit: unit ?? this.unit,
     priceCents: clearPrice ? null : (priceCents ?? this.priceCents),
     checked: checked ?? this.checked,
+    need: need ?? this.need,
+    forMeals: forMeals ?? this.forMeals,
   );
 
   Map<String, Object?> toJson() => {
@@ -595,6 +616,8 @@ class ShoppingItem {
     'unit': unit,
     'priceCents': priceCents,
     'checked': checked,
+    if (need.isNotEmpty) 'need': need,
+    if (forMeals.isNotEmpty) 'forMeals': forMeals,
   };
 }
 

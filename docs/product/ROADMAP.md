@@ -33,7 +33,7 @@ partie existe) · **à faire**.
 | 005 | `005-fiche-produit` | Miroir OFF, Ciqual, produit inconnu, fiche sourcée | U01, U05 | 06, 21 | 04 | J1 | fait : OFF en direct (Nutri-Score, NOVA, 8 valeurs), repères Ciqual pour les aliments bruts ; miroir local à faire |
 | 006 | `006-alertes-rappels` | DLC/DDM, ouverture, congélation, rupture de froid, rappels GTIN + lot, notifications | U03 | 13, 14, 15, 16 | 07 | J1–J2 | parties 1 et 2 faites : calendrier de conservation, notifications regroupées, rappels par numéro de lot |
 | 007 | `007-repas-guides` | Corpus FR, recettes sur stock, cuisine guidée, repas déclarés, restes | U04 · Magic Meal | 17, 19 | 08 | J1–J2 | trois modes, ce qu'il restera (local) |
-| 008 | `008-planning-courses` | Plan par jours et créneaux, besoins dérivés, liste, conditionnements | U08, U06 | 23, 27 | 10 | J3 | local |
+| 008 | `008-planning-courses` | Plan par jours et créneaux, besoins dérivés, liste, conditionnements | U08, U06 | 23, 27 | 10 | J3 | fait : midi et soir sur 7 jours, besoins comptés repas après repas, trois niveaux, conditionnement, repli |
 | 009 | `009-achats-budget` | Achats réels, dépenses, plafond hebdomadaire | U07 | 25 | 11 | J2 | fait : prix par ligne, magasin, budget du mois |
 | 010 | `010-capture-magique` | Photo et vidéo, FFmpeg, perception IA, revue par ligne, brouillon repris | U01 · Magic Capture | 04, 05 | 02 | J2 | amorcé (repères manuels, vidéo choisie sans analyse) |
 | 011 | `011-equilibre` | Apports estimés, nutrition Ciqual, couverture et sources | U05 | 21 | 09 | J2–J4 | amorcé (repas déclarés) |

@@ -10,6 +10,7 @@ import 'package:alimo/app/scope.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/kitchen.dart';
 import 'package:alimo/ui/meals.dart';
+import 'package:alimo/ui/planning.dart';
 import 'package:alimo/ui/prices.dart';
 import 'package:alimo/ui/search.dart';
 import 'package:alimo/ui/shopping.dart';
@@ -376,13 +377,17 @@ void main() {
       ),
     );
     final content = await Content.load();
-    tester.view.physicalSize = const Size(390 * 2, 1300 * 2);
+    await a.planMeal(null, 'pates-tomates', day, 2, slot: 'midi');
+    await a.planMeal(null, 'gratin-pates', day.add(const Duration(days: 1)), 2);
+    await a.planMeal(null, 'mafe', day.add(const Duration(days: 4)), 4);
+    tester.view.physicalSize = const Size(390 * 2, 2400 * 2);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     for (final (name, home) in <(String, Widget)>[
       ('courses', const ShoppingView()),
       ('budget', const BudgetView()),
       ('prix', const PricesView()),
+      ('semaine', const PlanningView()),
       ('prix-detail', const PriceDetailView(name: 'Lait')),
       ('achat', PurchaseView(purchase: a.state.purchases.first)),
       (

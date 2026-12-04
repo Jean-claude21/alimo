@@ -548,20 +548,74 @@ class FoodAction extends ChangeNotifier {
     String? id,
     String recipeId,
     DateTime day,
-    int servings,
-  ) {
-    final meal = PlannedMeal(
+    int servings, {
+    String slot = 'soir',
+  }) => planMeals([
+    PlannedMeal(
       id: id ?? newId(),
       recipeId: recipeId,
       day: dayOf(day),
       servings: servings,
-    );
-    final plan = [
-      for (final p in _state.plan)
-        if (p.id != meal.id) p,
-      meal,
-    ]..sort((a, b) => a.day.compareTo(b.day));
+      slot: slot,
+    ),
+  ]);
+
+  /// Ajoute ou remplace plusieurs repas d'un coup (remplir la semaine).
+  Future<void> planMeals(List<PlannedMeal> meals) {
+    final ids = {for (final m in meals) m.id};
+    final plan =
+        [
+          for (final p in _state.plan)
+            if (!ids.contains(p.id)) p,
+          ...meals,
+        ]..sort((a, b) {
+          final d = a.day.compareTo(b.day);
+          return d != 0 ? d : slotOrder(a.slot).compareTo(slotOrder(b.slot));
+        });
     return _commit(_state.copyWith(plan: plan));
+  }
+
+  /// Met les besoins du planning dans la liste (spec 008) : un article déjà
+  /// présent prend la quantité et l'urgence du planning s'il n'est pas coché.
+  /// Renvoie le nombre d'articles ajoutés ou mis à jour.
+  Future<int> addPlanNeeds(List<PlanNeed> needs) async {
+    var changed = 0;
+    final shopping = [..._state.shopping];
+    for (final n in needs) {
+      final meals = n.meals.join(', ');
+      final i = shopping.indexWhere(
+        (s) => !s.checked && sameFood(s.name, n.name),
+      );
+      if (i >= 0) {
+        final s = shopping[i];
+        final sameUnit = normalize(s.unit) == normalize(n.unit);
+        final next = s.copyWith(
+          quantity: sameUnit && s.quantity < n.quantity ? n.quantity : null,
+          need: n.level.name,
+          forMeals: meals,
+        );
+        if (next.quantity != s.quantity ||
+            next.need != s.need ||
+            next.forMeals != s.forMeals) {
+          shopping[i] = next;
+          changed++;
+        }
+      } else {
+        shopping.add(
+          ShoppingItem(
+            id: newId(),
+            name: n.name,
+            quantity: n.quantity,
+            unit: n.unit,
+            need: n.level.name,
+            forMeals: meals,
+          ),
+        );
+        changed++;
+      }
+    }
+    if (changed > 0) await _commit(_state.copyWith(shopping: shopping));
+    return changed;
   }
 
   Future<void> removePlanned(String id) => _commit(

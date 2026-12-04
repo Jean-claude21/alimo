@@ -119,9 +119,9 @@ final List<Destination> destinations = [
     icon: Icons.add_shopping_cart_outlined,
   ),
   Destination(
-    'Cette semaine',
-    'Prévoir les repas',
-    'planning semaine prévoir menu repas',
+    'Ma semaine',
+    'Midi et soir, et ce qu’il faut acheter',
+    'planning semaine prévoir menu repas midi soir besoins courses tard',
     _push(PlanningView.new),
     icon: Icons.calendar_today_outlined,
   ),
