@@ -36,7 +36,7 @@ partie existe) · **à faire**.
 | 008 | `008-planning-courses` | Plan par jours et créneaux, besoins dérivés, liste, conditionnements | U08, U06 | 23, 27 | 10 | J3 | fait : midi et soir sur 7 jours, besoins comptés repas après repas, trois niveaux, conditionnement, repli |
 | 009 | `009-achats-budget` | Achats réels, dépenses, plafond hebdomadaire | U07 | 25 | 11 | J2 | fait : prix par ligne, magasin, budget du mois |
 | 010 | `010-capture-magique` | Photo et vidéo, FFmpeg, perception IA, revue par ligne, brouillon repris | U01 · Magic Capture | 04, 05 | 02 | J2 | amorcé (repères manuels, vidéo choisie sans analyse) |
-| 011 | `011-equilibre` | Apports estimés, nutrition Ciqual, couverture et sources | U05 | 21 | 09 | J2–J4 | amorcé (repas déclarés) |
+| 011 | `011-equilibre` | Apports estimés, nutrition Ciqual, couverture et sources | U05 | 21 | 09 | J2–J4 | fait (J2) : repères de la semaine en phrases (familles, énergie), idées pour varier, repères par portion (Ciqual) ; objectifs en J4 |
 | 012 | `012-compagnon` | IA texte, voix et image, personnalité, mémoire, proactivité réglable, avatar | U09 | 28 | 12 | J2–J4 | fait (J2) : questions du quotidien (dates, rangement, stock, prix, courses, recettes), style court ou détaillé ; IA libre, voix et avatar en J4 |
 | 013 | `013-foyer-partage` | Invitations, rôles, profils privés, stock et listes partagés | U11 | 30 | 12 | J3 | fait : invitations, foyer synchronisé, trois rôles, quitter ou retirer, profils privés |
 | 014 | `014-aujourdhui-vivant` | Accueil contextuel, retour après absence, moments, mouvement | — | 16, 32 | 01 | J2 | fait : accueil contextuel, repas prévu, retour après absence, autonomie |

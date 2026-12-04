@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:alimo/app/scope.dart';
+import 'package:alimo/ui/balance.dart';
 import 'package:alimo/ui/companion.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/kitchen.dart';
@@ -575,5 +576,16 @@ Préparation
       },
     );
     await shot('preparation-lot', LotDetailView(lotId: prep));
+    // Spec 011 · Mon équilibre.
+    for (final id in ['carbonara', 'poulet-dg', 'riz-jollof', 'mafe']) {
+      await a.logMeal(
+        content.recipe(id)!,
+        eaten: 2,
+        left: 0,
+        leftoversZone: Zone.frigo,
+        deductStock: false,
+      );
+    }
+    await shot('equilibre', const BalanceView());
   });
 }
