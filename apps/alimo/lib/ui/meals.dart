@@ -6,6 +6,7 @@ import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/magic_budget.dart';
+import 'package:alimo/ui/my_recipes.dart';
 import 'package:alimo/ui/planning.dart';
 import 'package:alimo/ui/search.dart';
 import 'package:alimo/ui/visuals.dart';
@@ -68,6 +69,15 @@ class MealsMenuView extends StatelessWidget {
               onTap: () => push<void>(context, const PlanningView()),
             ),
             AlimoRow(
+              leading: const RowMark(Icons.menu_book_outlined),
+              title: 'Mes recettes',
+              subtitle: switch (scope.state.recipes.length) {
+                0 => 'Ajoute les plats du foyer',
+                final n => '$n recette${n > 1 ? 's' : ''} du foyer',
+              },
+              onTap: () => push<void>(context, const MyRecipesView()),
+            ),
+            AlimoRow(
               leading: const RowMark(Icons.ramen_dining_outlined),
               title: 'Mon équilibre',
               subtitle: 'Voir les repas déclarés',
@@ -106,8 +116,11 @@ class _RecipeViewState extends State<RecipeView> {
 
   @override
   Widget build(BuildContext context) {
-    final recipe = widget.recipe;
     final scope = AppScope.of(context);
+    // Une recette du foyer peut avoir été modifiée depuis : on relit.
+    final recipe = widget.recipe.personal
+        ? scope.content.recipe(widget.recipe.id) ?? widget.recipe
+        : widget.recipe;
     final f = fit(recipe, scope.state.lots, scope.now);
     final ratio = servings / recipe.servings;
     final missing = [
@@ -127,9 +140,17 @@ class _RecipeViewState extends State<RecipeView> {
           'Mettre au planning',
           onPressed: () => planRecipe(context, recipe),
         ),
+        if (recipe.personal)
+          OutlineAction(
+            'Modifier la recette',
+            icon: Icons.edit_outlined,
+            onPressed: () =>
+                push<void>(context, RecipeEditorView(recipe: recipe)),
+          ),
       ],
       children: [
         HeroPhoto(asset: recipe.image),
+        if (recipe.personal && recipe.note.isNotEmpty) Note(recipe.note),
         ConstraintNotice(scope.checkRecipeFor(recipe), showOk: true),
         _Servings(
           servings: servings,

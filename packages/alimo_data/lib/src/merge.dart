@@ -2,7 +2,15 @@
 // synchronisé, local = ce téléphone, distant = le serveur. Par entité (`id`) :
 // ce que le téléphone a changé depuis la base l'emporte (ajout, modification,
 // suppression), le reste vient du serveur.
-const _listKeys = {'lots', 'plan', 'shopping', 'purchases', 'meals', 'members'};
+const _listKeys = {
+  'lots',
+  'plan',
+  'shopping',
+  'purchases',
+  'meals',
+  'members',
+  'recipes',
+};
 const _setKeys = {'techniquesSeen'};
 
 Map<String, Object?> mergeHousehold(

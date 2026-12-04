@@ -43,9 +43,23 @@ class Content {
   final SubstitutionTable substitutions;
 
   Recipe? recipe(String id) => recipes.where((r) => r.id == id).firstOrNull;
+
+  /// La bibliothèque plus les recettes du foyer (spec 007), les siennes
+  /// d'abord. Gardé tant que la liste du foyer ne change pas.
+  Content withPersonal(List<Recipe> mine) {
+    if (mine.isEmpty) return this;
+    return _withMine[mine] ??= Content(
+      [...mine, ...recipes.where((r) => !mine.any((m) => m.id == r.id))],
+      techniques,
+      substitutions: substitutions,
+    );
+  }
+
   Technique? technique(String id) =>
       techniques.where((t) => t.id == id).firstOrNull;
 }
+
+final _withMine = Expando<Content>();
 
 Future<FoodTable>? _foods;
 Future<CareGuide>? _guide;
@@ -74,17 +88,21 @@ Future<FoodTable> loadFoods() => _foods ??= rootBundle
 class AppScope extends InheritedNotifier<FoodAction> {
   const new({
     required FoodAction action,
-    required this.content,
+    required Content content,
     required this.catalog,
     required this.recalls,
     required this.account,
     required super.child,
     super.key,
-  }) : super(notifier: action);
+  }) : _library = content,
+       super(notifier: action);
 
   final AccountService account;
-  final Content content;
+  final Content _library;
   final ProductCatalog catalog;
+
+  /// Recettes et gestes : la bibliothèque d'Alimo et celles du foyer.
+  Content get content => _library.withPersonal(state.recipes);
   final RecallService recalls;
 
   static AppScope of(BuildContext context) =>
@@ -161,6 +179,7 @@ String fmtDate(DateTime? d) => d == null ? 'Non renseignée' : _day.format(d);
 String fmtShort(DateTime d) => _short.format(d);
 String fmtEuro(int cents) => _euro.format(cents / 100);
 String fmtQty(double q, String unit) {
+  if (unit == 'au goût') return unit;
   final one = q <= 1 && unit.endsWith('s') && unit.length > 2;
   return '${_num.format(q)} ${one ? unit.substring(0, unit.length - 1) : unit}';
 }

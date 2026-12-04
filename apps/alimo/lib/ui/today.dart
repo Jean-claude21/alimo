@@ -245,11 +245,9 @@ class TonightCard extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     if (r.image != null)
-                      Image.asset(
+                      localImage(
                         r.image!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) =>
-                            const ColoredBox(color: AlimoColors.sageText),
+                        fallback: const ColoredBox(color: AlimoColors.sageText),
                       ),
                     const DecoratedBox(
                       decoration: BoxDecoration(

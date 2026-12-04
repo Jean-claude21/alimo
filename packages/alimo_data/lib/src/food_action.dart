@@ -633,6 +633,35 @@ class FoodAction extends ChangeNotifier {
     _state.copyWith(plan: _state.plan.where((p) => p.id != id).toList()),
   );
 
+  /// Enregistre une recette du foyer (spec 007), nouvelle ou modifiée.
+  Future<void> saveRecipe(Recipe recipe) {
+    final exists = _state.recipes.any((r) => r.id == recipe.id);
+    return _commit(
+      _state.copyWith(
+        recipes: exists
+            ? [
+                for (final r in _state.recipes)
+                  if (r.id == recipe.id) recipe else r,
+              ]
+            : [recipe, ..._state.recipes],
+      ),
+    );
+  }
+
+  /// Retire une recette du foyer et les repas encore prévus avec elle.
+  Future<void> deleteRecipe(String id) => _commit(
+    _state.copyWith(
+      recipes: [
+        for (final r in _state.recipes)
+          if (r.id != id) r,
+      ],
+      plan: [
+        for (final p in _state.plan)
+          if (p.recipeId != id) p,
+      ],
+    ),
+  );
+
   Future<void> saveShoppingItem(ShoppingItem item) {
     final exists = _state.shopping.any((s) => s.id == item.id);
     return _commit(
