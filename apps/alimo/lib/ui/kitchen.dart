@@ -6,6 +6,7 @@ import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/meals.dart';
+import 'package:alimo/ui/prices.dart';
 import 'package:alimo/ui/search.dart';
 import 'package:alimo/ui/use.dart';
 import 'package:alimo/ui/visuals.dart';
@@ -584,7 +585,13 @@ class LotDetailView extends StatelessWidget {
                   if (l.quantity < q)
                     'il en reste pour ${fmtEuro(l.valueOf(l.quantity) ?? 0)}',
                 ].join(' · '),
-                onTap: () => _edit(context, l),
+                onTap: () => push<void>(context, PriceDetailView(name: l.name)),
+              )
+            else if (l.gtin.isNotEmpty)
+              AlimoRow(
+                title: 'Prix relevés en magasin',
+                subtitle: 'Open Prices, pour ce code-barres',
+                onTap: () => push<void>(context, PriceDetailView(name: l.name)),
               ),
             if (l.allergens.isNotEmpty || l.traces.isNotEmpty)
               AlimoRow(

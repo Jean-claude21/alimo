@@ -3,6 +3,7 @@ import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/capture.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/meals.dart';
+import 'package:alimo/ui/prices.dart';
 import 'package:alimo/ui/search.dart';
 import 'package:alimo/ui/visuals.dart';
 import 'package:alimo_capture/alimo_capture.dart';
@@ -25,6 +26,8 @@ class ShoppingView extends StatelessWidget {
       (s, i) => s + (scope.priceOf(i)?.cents ?? 0),
     );
     final checked = items.where((i) => i.checked).length;
+    final tracks = priceTracks(scope.state.purchases, lots: scope.state.lots);
+    final baskets = compareBaskets(items, scope.state.purchases);
     return AlimoScreen(
       header: 'Courses',
       title: 'Mes courses',
@@ -77,7 +80,12 @@ class ShoppingView extends StatelessWidget {
                         scope.action.saveShoppingItem(i.copyWith(checked: v)),
                   ),
                   title: i.name,
-                  subtitle: fmtQty(i.quantity, i.unit),
+                  subtitle: [
+                    fmtQty(i.quantity, i.unit),
+                    if (trackFor(i.name, tracks)?.cheaperElsewhere
+                        case final s?)
+                      'moins cher chez ${s.store}',
+                  ].join(' · '),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -112,6 +120,28 @@ class ShoppingView extends StatelessWidget {
           Note(
             'Panier estimé : ${fmtEuro(estimate)} · « env. » : d’après le dernier prix que tu as payé',
           ),
+        if (baskets.length > 1) ...[
+          const GroupTitle('Où faire ces courses'),
+          RowList(
+            children: [
+              for (final (n, b) in baskets.indexed)
+                AlimoRow(
+                  leading: RowMark(
+                    n == 0 ? Icons.savings_outlined : Icons.storefront_outlined,
+                  ),
+                  title: b.store,
+                  subtitle: n == 0
+                      ? 'Le moins cher pour ${b.priced} article${b.priced > 1 ? 's' : ''} sur ${b.total}'
+                      : '+${fmtEuro(b.cents - baskets.first.cents)} pour les mêmes articles',
+                  trailing: Text(fmtEuro(b.cents), style: AlimoText.rowTitle),
+                  chevron: false,
+                ),
+            ],
+          ),
+          const Note(
+            'D’après les derniers prix que tu as payés dans chaque magasin, pour les articles connus partout.',
+          ),
+        ],
         const SizedBox(height: 4),
         RowList(
           children: [
@@ -120,6 +150,14 @@ class ShoppingView extends StatelessWidget {
               title: 'Mon budget',
               subtitle: 'Plafond et achats enregistrés',
               onTap: () => push<void>(context, const BudgetView()),
+            ),
+            AlimoRow(
+              leading: const RowMark(Icons.sell_outlined),
+              title: 'Mes prix',
+              subtitle: tracks.isEmpty
+                  ? 'Ce que tu paies, achat après achat'
+                  : '${tracks.length} aliment${tracks.length > 1 ? 's' : ''} suivi${tracks.length > 1 ? 's' : ''}',
+              onTap: () => push<void>(context, const PricesView()),
             ),
           ],
         ),
@@ -292,6 +330,12 @@ class BudgetView extends StatelessWidget {
         RowList(
           children: [
             AlimoRow(
+              leading: const RowMark(Icons.sell_outlined),
+              title: 'Mes prix',
+              subtitle: 'Évolution et comparaison des magasins',
+              onTap: () => push<void>(context, const PricesView()),
+            ),
+            AlimoRow(
               leading: const RowMark(Icons.receipt_long_outlined),
               title: '${fmtEuro(monthSpent)} de courses',
               subtitle:
@@ -428,6 +472,10 @@ class PurchaseView extends StatelessWidget {
                 AlimoRow(
                   leading: FoodThumb(l.name),
                   title: l.name,
+                  onTap: l.priceCents == null
+                      ? null
+                      : () =>
+                            push<void>(context, PriceDetailView(name: l.name)),
                   subtitle: [
                     fmtQty(l.quantity, l.unit),
                     if (l.priceCents case final c?)

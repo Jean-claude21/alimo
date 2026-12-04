@@ -5,5 +5,6 @@ export 'src/advice.dart';
 export 'src/constraints.dart';
 export 'src/costs.dart';
 export 'src/engine.dart';
+export 'src/prices.dart';
 export 'src/recipe_modes.dart';
 export 'src/substitutions.dart';

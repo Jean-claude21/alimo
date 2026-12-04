@@ -114,3 +114,49 @@ export async function recalls(
   }
   return out.slice(0, params.limit ?? 20);
 }
+
+// Spec 018 · Prix relevés par d'autres personnes (Open Prices, Open Food Facts).
+// L'API sert de relais : Open Prices ne répond pas aux navigateurs et met
+// parfois plusieurs secondes ; on garde la réponse 12 heures.
+export interface ObservedPrice {
+  cents: number;
+  date: string;
+  store: string;
+  city: string;
+  discounted: boolean;
+}
+
+export const PRICES_SOURCE = "Open Prices (Open Food Facts), licence ODbL";
+const priceCache = new Map<string, { at: number; value: ObservedPrice[] }>();
+
+export async function observedPrices(gtin: string, fetcher: typeof fetch = fetch): Promise<ObservedPrice[]> {
+  const code = gtin.replace(/\D/g, "");
+  if (code.length < 8) return [];
+  const hit = priceCache.get(code);
+  if (hit && Date.now() - hit.at < 12 * HOUR) return hit.value;
+  const res = await fetcher(
+    `https://prices.openfoodfacts.org/api/v1/prices?product_code=${code}&currency=EUR&order_by=-date&size=30`,
+    { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(25_000) },
+  );
+  if (!res.ok) throw new Error(`open_prices_${res.status}`);
+  const body = (await res.json()) as { items?: Array<Record<string, unknown>> };
+  const since = new Date(Date.now() - 365 * 24 * HOUR).toISOString().slice(0, 10);
+  const value: ObservedPrice[] = [];
+  for (const item of body.items ?? []) {
+    const price = item.price;
+    const date = typeof item.date === "string" ? item.date : "";
+    const loc = (item.location ?? {}) as Record<string, unknown>;
+    if (typeof price !== "number" || price <= 0 || date < since) continue;
+    // La France d'abord : les prix d'ailleurs ne se comparent pas.
+    if (loc.osm_address_country_code && loc.osm_address_country_code !== "FR") continue;
+    value.push({
+      cents: Math.round(price * 100),
+      date,
+      store: typeof loc.osm_brand === "string" && loc.osm_brand ? loc.osm_brand : typeof loc.osm_name === "string" ? loc.osm_name : "",
+      city: typeof loc.osm_address_city === "string" ? loc.osm_address_city : "",
+      discounted: item.price_is_discounted === true,
+    });
+  }
+  priceCache.set(code, { at: Date.now(), value });
+  return value;
+}

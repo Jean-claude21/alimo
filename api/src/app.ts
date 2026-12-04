@@ -13,7 +13,7 @@ import { checkFood, loadConstraintRules, type ConstraintRules } from "./engine/c
 import { confidence, dateStatus, rankRecipes, type Lot, type Recipe } from "./engine/engine.js";
 import { householdRoutes } from "./household.js";
 import { privacyRoutes, type NeonAdmin } from "./privacy.js";
-import { productByGtin, RECALL_SOURCE, recalls } from "./sources/public.js";
+import { observedPrices, PRICES_SOURCE, productByGtin, RECALL_SOURCE, recalls } from "./sources/public.js";
 
 export interface Config {
   environment: "local" | "staging" | "production";
@@ -185,6 +185,14 @@ export function createApp(config: Config) {
   app.get("/v1/products/:gtin", async (c) => {
     const p = await productByGtin(c.req.param("gtin"));
     return p ? c.json(p) : c.json({ error: "not_found" }, 404);
+  });
+
+  app.get("/v1/prices/:gtin", async (c) => {
+    try {
+      return c.json({ source: PRICES_SOURCE, prices: await observedPrices(c.req.param("gtin"), config.fetcher) });
+    } catch {
+      return c.json({ error: "source_unavailable" }, 503);
+    }
   });
 
   app.get("/v1/recalls", async (c) => {

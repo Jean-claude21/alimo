@@ -39,12 +39,25 @@ double? convertRatio(double qty, String unit, double refQty, String refUnit) {
 
 /// Un prix payé, pour une quantité.
 class PricePoint {
-  const new(this.name, this.cents, this.quantity, this.unit, this.date);
+  const new(
+    this.name,
+    this.cents,
+    this.quantity,
+    this.unit,
+    this.date, {
+    this.store = '',
+  });
   final String name;
   final int cents;
   final double quantity;
   final String unit;
   final DateTime date;
+
+  /// Magasin, quand il a été indiqué.
+  final String store;
+
+  /// Prix au kilo, au litre ou à la pièce.
+  ({int cents, String per})? get perUnit => unitPrice(cents, quantity, unit);
 
   /// Coût de [qty] [u] à ce prix (null si les unités ne se comparent pas).
   int? costOf(double qty, String u) {
@@ -91,7 +104,7 @@ class PriceBook {
     for (final p in [...purchases]..sort((a, b) => a.date.compareTo(b.date)))
       for (final l in p.lines)
         if (l.priceCents case final c? when c > 0 && sameFood(l.name, name))
-          PricePoint(l.name, c, l.quantity, l.unit, p.date),
+          PricePoint(l.name, c, l.quantity, l.unit, p.date, store: p.store),
   ];
 }
 

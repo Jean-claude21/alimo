@@ -224,3 +224,64 @@ class RecallUnavailable implements Exception {
   const new(this.status);
   final int status;
 }
+
+/// Un prix relevé par quelqu'un d'autre dans un magasin (spec 018).
+class ObservedPrice {
+  const new({
+    required this.cents,
+    required this.date,
+    required this.store,
+    required this.city,
+    required this.discounted,
+  });
+
+  factory fromJson(Map<String, Object?> j) => ObservedPrice(
+    cents: (j['cents'] as num?)?.round() ?? 0,
+    date: DateTime.tryParse(j['date'] as String? ?? '') ?? DateTime(2000),
+    store: j['store'] as String? ?? '',
+    city: j['city'] as String? ?? '',
+    discounted: j['discounted'] as bool? ?? false,
+  );
+
+  final int cents;
+  final DateTime date;
+  final String store;
+  final String city;
+
+  /// Prix en promotion au moment du relevé.
+  final bool discounted;
+}
+
+/// Prix observés par la communauté Open Prices, relayés par l'API d'Alimo
+/// (Open Prices ne répond pas directement aux navigateurs).
+class PriceService {
+  new _();
+  static final PriceService instance = PriceService._();
+  static const source = 'Open Prices (Open Food Facts), licence ODbL';
+
+  String _api = 'https://alimo-staging.kete.digital';
+  http.Client _client = http.Client();
+  final _cache = <String, List<ObservedPrice>>{};
+
+  void init(String apiUrl, {http.Client? client}) {
+    _api = apiUrl.replaceAll(RegExp(r'/$'), '');
+    if (client != null) _client = client;
+  }
+
+  /// Prix relevés en France ces douze derniers mois, les plus récents
+  /// d'abord. Lève une exception si la source ne répond pas.
+  Future<List<ObservedPrice>> forGtin(String gtin) async {
+    final code = gtin.replaceAll(RegExp(r'\D'), '');
+    if (code.length < 8) return const [];
+    if (_cache[code] case final hit?) return hit;
+    final res = await _client
+        .get(Uri.parse('$_api/v1/prices/$code'))
+        .timeout(const Duration(seconds: 30));
+    if (res.statusCode != 200) throw RecallUnavailable(res.statusCode);
+    final body = (jsonDecode(res.body) as Map).cast<String, Object?>();
+    return _cache[code] = [
+      for (final p in body['prices'] as List<Object?>? ?? const [])
+        ObservedPrice.fromJson((p! as Map).cast<String, Object?>()),
+    ];
+  }
+}

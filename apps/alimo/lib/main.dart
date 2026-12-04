@@ -28,6 +28,7 @@ Future<void> main() async {
   // Manrope est livrée avec l'app : aucune requête vers Google.
   GoogleFonts.config.allowRuntimeFetching = false;
   unawaited(Ops.instance.init(apiUrl()));
+  PriceService.instance.init(apiUrl());
   FlutterError.onError = (d) {
     FlutterError.presentError(d);
     Ops.instance.error('flutter', d.exception, d.stack);
