@@ -3,6 +3,7 @@ import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/account.dart';
 import 'package:alimo/ui/alerts.dart';
 import 'package:alimo/ui/balance.dart';
+import 'package:alimo/ui/calendar.dart';
 import 'package:alimo/ui/capture.dart';
 import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/companion.dart';
@@ -163,6 +164,13 @@ final List<Destination> destinations = [
     'équilibre nutrition santé repas déclarés légumes poisson légumineuses calories kcal protéines ciqual varier',
     _push(BalanceView.new),
     icon: Icons.eco_outlined,
+  ),
+  Destination(
+    'Calendrier',
+    'Dates des aliments, repas prévus, courses',
+    'calendrier agenda mois date péremption dlc ddm échéance planning repas prévus courses achats rappels',
+    _push(CalendarView.new),
+    icon: Icons.calendar_month_outlined,
   ),
   Destination(
     'Mes recettes',

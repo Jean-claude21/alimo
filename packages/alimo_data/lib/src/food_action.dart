@@ -621,6 +621,10 @@ class FoodAction extends ChangeNotifier {
     return id;
   }
 
+  /// Équipement de cuisine du foyer (spec 016).
+  Future<void> setEquipment(Set<String> ids) =>
+      _commit(_state.copyWith(equipment: ids));
+
   Future<void> markTechniqueSeen(String id) =>
       _commit(_state.copyWith(techniquesSeen: {..._state.techniquesSeen, id}));
 

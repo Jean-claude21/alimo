@@ -153,6 +153,11 @@ class _RecipeViewState extends State<RecipeView> {
         HeroPhoto(asset: recipe.image),
         if (recipe.personal && recipe.note.isNotEmpty) Note(recipe.note),
         ConstraintNotice(scope.checkRecipeFor(recipe), showOk: true),
+        if (scope.missingFor(recipe) case final m when m.isNotEmpty)
+          Note(
+            '${missingCaption(m)} pour cette recette, et ton équipement ne l’indique pas.',
+            warm: true,
+          ),
         _Servings(
           servings: servings,
           base: recipe.servings,
@@ -696,13 +701,12 @@ class _RecipesViewState extends State<RecipesView> {
           RecipeCard(
             title: f.recipe.title,
             image: f.recipe.image,
-            caption: switch (constraintCaption(
-              scope.checkRecipeFor(f.recipe),
-              named,
-            )) {
-              final w? => '${_caption(f)} · $w',
-              null => _caption(f),
-            },
+            caption: [
+              _caption(f),
+              ?constraintCaption(scope.checkRecipeFor(f.recipe), named),
+              if (scope.missingFor(f.recipe) case final m when m.isNotEmpty)
+                missingCaption(m),
+            ].join(' · '),
             onTap: () => push<void>(context, RecipeView(recipe: f.recipe)),
           ),
       ],

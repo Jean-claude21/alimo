@@ -534,6 +534,7 @@ class Recipe {
     this.tags = const [],
     this.personal = false,
     this.note = '',
+    this.equipment = const [],
   });
 
   factory fromJson(Map<String, Object?> j) => Recipe(
@@ -545,6 +546,7 @@ class Recipe {
     image: j['image'] as String?,
     personal: j['personal'] as bool? ?? false,
     note: j['note'] as String? ?? '',
+    equipment: [...?(j['equipment'] as List<Object?>?)?.cast<String>()],
     tags: [...?(j['tags'] as List<Object?>?)?.cast<String>()],
     ingredients: [
       for (final i in j['ingredients']! as List<Object?>)
@@ -574,6 +576,10 @@ class Recipe {
   /// Mot du foyer sur la recette (« la version de mamie »).
   final String note;
 
+  /// Appareils demandés (spec 016), identifiants de `kEquipment` ; vide :
+  /// déduits des étapes.
+  final List<String> equipment;
+
   Map<String, Object?> toJson() => {
     'id': id,
     'title': title,
@@ -584,6 +590,7 @@ class Recipe {
     'tags': tags,
     if (personal) 'personal': true,
     if (note.isNotEmpty) 'note': note,
+    if (equipment.isNotEmpty) 'equipment': equipment,
     'ingredients': [for (final i in ingredients) i.toJson()],
     'steps': [for (final s in steps) s.toJson()],
   };
@@ -1059,6 +1066,7 @@ class Household {
     this.recipes = const [],
     this.members = const [Member(id: 'moi', name: 'Moi', organizer: true)],
     this.techniquesSeen = const {},
+    this.equipment = const {},
     this.weeklyBudgetCents = 4000,
     this.alerts = const AlertSettings(),
     this.started = false,
@@ -1085,6 +1093,10 @@ class Household {
         for (final t in (j['techniquesSeen'] as List<Object?>? ?? const []))
           t! as String,
       },
+      equipment: {
+        for (final t in (j['equipment'] as List<Object?>? ?? const []))
+          t! as String,
+      },
       weeklyBudgetCents: j['weeklyBudgetCents'] as int? ?? 4000,
       alerts: AlertSettings.fromJson(
         (j['alerts'] as Map?)?.cast<String, Object?>() ?? const {},
@@ -1106,6 +1118,9 @@ class Household {
   final List<Recipe> recipes;
   final List<Member> members;
   final Set<String> techniquesSeen;
+
+  /// Appareils de cuisine du foyer (spec 016) ; vide : pas encore déclaré.
+  final Set<String> equipment;
   final int weeklyBudgetCents;
   final AlertSettings alerts;
   final bool started;
@@ -1120,6 +1135,7 @@ class Household {
     List<Recipe>? recipes,
     List<Member>? members,
     Set<String>? techniquesSeen,
+    Set<String>? equipment,
     int? weeklyBudgetCents,
     AlertSettings? alerts,
     bool? started,
@@ -1133,6 +1149,7 @@ class Household {
     recipes: recipes ?? this.recipes,
     members: members ?? this.members,
     techniquesSeen: techniquesSeen ?? this.techniquesSeen,
+    equipment: equipment ?? this.equipment,
     weeklyBudgetCents: weeklyBudgetCents ?? this.weeklyBudgetCents,
     alerts: alerts ?? this.alerts,
     started: started ?? this.started,
@@ -1148,6 +1165,7 @@ class Household {
     'recipes': [for (final r in recipes) r.toJson()],
     'members': [for (final m in members) m.toJson()],
     'techniquesSeen': techniquesSeen.toList(),
+    if (equipment.isNotEmpty) 'equipment': equipment.toList(),
     'weeklyBudgetCents': weeklyBudgetCents,
     'alerts': alerts.toJson(),
     'started': started,

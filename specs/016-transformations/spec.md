@@ -1,7 +1,7 @@
 # 016 · Transformations, portions, substitutions
 
 **Statut** : fait (J2) · portions, batch, substitutions, « Que faire avec ? », préparations
-maison avec filiation · équipements à venir
+maison avec filiation, équipement du foyer
 
 ## Histoires
 
@@ -26,6 +26,12 @@ maison avec filiation · équipements à venir
   plus. Les allergènes suivent (un membre allergique est prévenu) ; le rappel d'un ingrédient
   concerne la préparation ; la valeur des ingrédients suit pour chiffrer une perte.
 
+- **US7 · Mon équipement** · Dans Profil › Mon équipement, je coche ce que j'ai (plaques, four,
+  micro-ondes, mixeur, batteur, autocuiseur, cuit-vapeur, grill, friteuse, wok). Une recette qui
+  demande un appareil absent passe après les autres, porte « Il faut un four » et n'est plus
+  proposée d'elle-même (Aujourd'hui, semaine, Magic Budget, compagnon). Rien de coché : tout
+  reste proposé. L'IA connectée (MCP) reçoit la même liste.
+
 ## Exigences
 
 - **FR-001** Registre `assets/content/substitutions.json` (`for`, `use`, `note`), lu par
@@ -43,6 +49,11 @@ maison avec filiation · équipements à venir
 - **FR-006** `Lot.homemade` : la date d'une préparation se lit « Fait maison », jamais
   « Emballage ».
 
+- **FR-007** `kEquipment`, `equipmentFor`, `missingEquipment` (`alimo_engine`) ; les recettes
+  d'Alimo déclarent `equipment` dans `recipes.json` (« ou à la poêle » : le plus simple compte) ;
+  celles du foyer sont déduites des étapes, mot entier (« fourchette » ne demande pas de four).
+  `Household.equipment` se fusionne comme un ensemble.
+
 ## À venir
 
-Objectifs du profil appliqués aux portions, équipements et ustensiles.
+Objectifs du profil appliqués aux portions ; petits ustensiles (moules, balance) si utile.
