@@ -10,6 +10,7 @@ import 'package:alimo/ui/household.dart';
 import 'package:alimo/ui/kitchen.dart';
 import 'package:alimo/ui/meals.dart';
 import 'package:alimo/ui/planning.dart';
+import 'package:alimo/ui/prices.dart';
 import 'package:alimo/ui/shopping.dart';
 import 'package:alimo/ui/use.dart';
 import 'package:alimo/ui/visuals.dart';
@@ -137,6 +138,13 @@ final List<Destination> destinations = [
     'budget dépenses argent prix coût plafond',
     _push(BudgetView.new),
     icon: Icons.savings_outlined,
+  ),
+  Destination(
+    'Mes prix',
+    'Ce que tu as payé, magasin par magasin',
+    'prix suivi évolution hausse magasin moins cher comparer open prices promotion',
+    _push(PricesView.new),
+    icon: Icons.sell_outlined,
   ),
   Destination(
     'Mon équilibre',

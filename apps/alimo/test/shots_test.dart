@@ -11,6 +11,7 @@ import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/kitchen.dart';
 import 'package:alimo/ui/meals.dart';
 import 'package:alimo/ui/search.dart';
+import 'package:alimo/ui/prices.dart';
 import 'package:alimo/ui/shopping.dart';
 import 'package:alimo/ui/today.dart';
 import 'package:alimo/ui/use.dart';
@@ -326,7 +327,10 @@ void main() {
         File('assets/content/conservation.json').readAsStringSync(),
       );
     await a.init();
-    Future<void> buy(List<(String, double, String, int)> items) async {
+    Future<void> buy(
+      List<(String, double, String, int)> items, {
+      String store = 'Marché de quartier',
+    }) async {
       for (final (n, q, u, _) in items) {
         await a.saveShoppingItem(
           ShoppingItem(id: n, name: n, quantity: q, unit: u, checked: true),
@@ -335,7 +339,7 @@ void main() {
       final drafts = await a.recordPurchase(
         items.fold(0, (s, i) => s + i.$4) - 40,
         prices: {for (final (n, _, _, c) in items) n: c},
-        store: 'Marché de quartier',
+        store: store,
       );
       await a.addLots(drafts);
     }
@@ -352,6 +356,10 @@ void main() {
       ('Tomates', 1, 'kg', 349),
       ('Riz', 1, 'kg', 210),
     ]);
+    await buy([
+      ('Lait', 1, 'L', 99),
+      ('Œufs', 6, 'pièces', 220),
+    ], store: 'Lidl');
     final salade = a.state.lots.firstWhere((l) => l.name == 'Salade');
     await a.logLotEvent(salade.id, LotEventType.perte, a.now);
     final lait = a.state.lots.firstWhere((l) => l.name == 'Lait');
@@ -374,6 +382,8 @@ void main() {
     for (final (name, home) in <(String, Widget)>[
       ('courses', const ShoppingView()),
       ('budget', const BudgetView()),
+      ('prix', const PricesView()),
+      ('prix-detail', const PriceDetailView(name: 'Lait')),
       ('achat', PurchaseView(purchase: a.state.purchases.first)),
       (
         'recette-cout',

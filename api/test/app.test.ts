@@ -77,3 +77,24 @@ describe("repères Ciqual", () => {
     expect(body.foods[0]?.per100g["energy-kcal"]).toBeCloseTo(19.3, 1);
   });
 });
+
+describe("prix observés (Open Prices)", () => {
+  it("relaie les prix français de l'année, avec la source", async () => {
+    const recent = new Date(Date.now() - 10 * 24 * 3_600_000).toISOString().slice(0, 10);
+    const fetcher = (async () =>
+      new Response(
+        JSON.stringify({
+          items: [
+            { price: 4.05, date: recent, price_is_discounted: false, location: { osm_brand: "Carrefour City", osm_address_city: "Nancy", osm_address_country_code: "FR" } },
+            { price: 3.5, date: recent, price_is_discounted: true, location: { osm_name: "Rewe", osm_address_country_code: "DE" } },
+            { price: 2, date: "2019-01-01", location: { osm_address_country_code: "FR" } },
+          ],
+        }),
+      )) as typeof fetch;
+    const res = await createApp({ environment: "local", contentDir: fileURLToPath(new URL("../../apps/alimo/assets/content", import.meta.url)), fetcher }).request("/v1/prices/3017620422003");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { source: string; prices: Array<{ cents: number; store: string }> };
+    expect(body.source).toContain("Open Prices");
+    expect(body.prices).toEqual([{ cents: 405, date: recent, store: "Carrefour City", city: "Nancy", discounted: false }]);
+  });
+});
