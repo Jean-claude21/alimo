@@ -8,6 +8,7 @@ import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/household.dart';
 import 'package:alimo/ui/kitchen.dart';
 import 'package:alimo/ui/meals.dart';
+import 'package:alimo/ui/privacy.dart';
 import 'package:alimo/ui/search.dart';
 import 'package:alimo/ui/visuals.dart';
 import 'package:alimo_data/alimo_data.dart';
@@ -384,6 +385,18 @@ class ProfileView extends StatelessWidget {
         ),
         const GroupTitle('Confidentialité'),
         const _SharingRow(),
+        const SizedBox(height: 8),
+        RowList(
+          children: [
+            const AiConsentRow(),
+            AlimoRow(
+              leading: const RowMark(Icons.shield_outlined),
+              title: 'Tes données',
+              subtitle: 'Ce qu’Alimo garde, où, et combien de temps',
+              onTap: () => push<void>(context, const PrivacyView()),
+            ),
+          ],
+        ),
       ],
     );
   }

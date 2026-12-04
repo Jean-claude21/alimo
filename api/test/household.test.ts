@@ -22,7 +22,7 @@ describe.skipIf(!url)("foyer synchronisé (base réelle)", () => {
 
   beforeAll(async () => {
     pool = new pg.Pool({ connectionString: url });
-    await pool.query("drop schema if exists household cascade; drop schema if exists catalog cascade");
+    await pool.query("drop schema if exists household cascade; drop schema if exists catalog cascade; drop schema if exists ops cascade");
     for (const f of readdirSync(`${root}/db/migrations`).sort()) {
       await pool.query(readFileSync(`${root}/db/migrations/${f}`, "utf8"));
     }
@@ -156,6 +156,23 @@ describe.skipIf(!url)("foyer synchronisé (base réelle)", () => {
     const fresh = await call("dan", "GET", "/v1/households/me");
     expect(fresh.body.householdId).not.toBe(h);
     expect((await call("dan", "DELETE", `/v1/households/${fresh.body.householdId}/members/me`)).status).toBe(422);
+  });
+
+  it("purge ce qui dépasse sa durée de conservation, avec le jeton d'exploitation", async () => {
+    const ops = createApp({
+      environment: "local",
+      contentDir: `${root}/apps/alimo/assets/content`,
+      pool,
+      opsToken: "jeton-ops",
+    });
+    await pool.query("insert into ops.errors (at, kind, message) values (now() - interval '100 days', 'vieux', 'x'), (now(), 'recent', 'y')");
+    expect((await ops.request("/v1/ops/retention", { method: "POST" })).status).toBe(403);
+    const res = await ops.request("/v1/ops/retention", { method: "POST", headers: { authorization: "Bearer jeton-ops" } });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { deleted: Record<string, number> };
+    expect(body.deleted.errors).toBe(1);
+    const left = await pool.query("select kind from ops.errors where kind in ('vieux', 'recent')");
+    expect(left.rows).toEqual([{ kind: "recent" }]);
   });
 
   it("refuse un jeton absent ou faux", async () => {
