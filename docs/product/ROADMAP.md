@@ -37,7 +37,7 @@ partie existe) · **à faire**.
 | 009 | `009-achats-budget` | Achats réels, dépenses, plafond hebdomadaire | U07 | 25 | 11 | J2 | fait : prix par ligne, magasin, budget du mois |
 | 010 | `010-capture-magique` | Photo et vidéo, FFmpeg, perception IA, revue par ligne, brouillon repris | U01 · Magic Capture | 04, 05 | 02 | J2 | amorcé (repères manuels, vidéo choisie sans analyse) |
 | 011 | `011-equilibre` | Apports estimés, nutrition Ciqual, couverture et sources | U05 | 21 | 09 | J2–J4 | amorcé (repas déclarés) |
-| 012 | `012-compagnon` | IA texte, voix et image, personnalité, mémoire, proactivité réglable, avatar | U09 | 28 | 12 | J2–J4 | amorcé (suggestions du moteur ; IA active sur staging : Cloudflare Workers AI lit dictées et tickets) |
+| 012 | `012-compagnon` | IA texte, voix et image, personnalité, mémoire, proactivité réglable, avatar | U09 | 28 | 12 | J2–J4 | fait (J2) : questions du quotidien (dates, rangement, stock, prix, courses, recettes), style court ou détaillé ; IA libre, voix et avatar en J4 |
 | 013 | `013-foyer-partage` | Invitations, rôles, profils privés, stock et listes partagés | U11 | 30 | 12 | J3 | fait : invitations, foyer synchronisé, trois rôles, quitter ou retirer, profils privés |
 | 014 | `014-aujourdhui-vivant` | Accueil contextuel, retour après absence, moments, mouvement | — | 16, 32 | 01 | J2 | fait : accueil contextuel, repas prévu, retour après absence, autonomie |
 | 015 | `015-magic-reset` | Zone choisie, relevé (vidéo, photo ou saisie), écarts, confirmation, zone non vue intacte | U02 · Magic Reset | 32 | 05 | J1–J2 | fait en saisie (relevé, écarts, confirmation, doublons) ; photo et vidéo à faire |
@@ -71,7 +71,7 @@ exigences quand elle est écrite ou reprise.
 | 007 / 016 / 022 | Trois modes : « Avec ce que j'ai », « Améliorer avec quelques achats » (coût en plus), « Découvrir et varier » ; fiche recette : ce qu'il restera après ; bibliothèque large (petit-déjeuner à dessert) et cuisines du monde, dont ouest-africaines ; recettes personnelles par texte, photo ou voix, structurées par l'IA, privées par défaut, attribuées ; équipements et ustensiles (par photo), méthode de remplacement ; repas répétitifs repérés, variété proposée sans culpabiliser |
 | 011 / 017 | Repères pratiques et mesures de cuisine, pas seulement les calories ; objectifs (équilibre, maintien, prise ou perte de poids) sans diagnostic ; allergie = contrainte de sécurité, vérifiée dans les ingrédients composés, jamais garantie si l'info manque ; préférences par membre |
 | 008 | Achats indispensables, recommandés, facultatifs ; repli simple si l'on rentre tard |
-| 012 | Questions de conservation (« puis-je encore l'utiliser ? », « où ranger ? ») ; ne redemande pas ce qui est connu ; style appris par personne (longueur, détail, ton, voix ou images), sans stéréotype de genre, adapté à la situation, discret ; habitude confirmée ≠ observation ponctuelle ≠ prédiction, corrigeable |
+| 012 | fait (J2) : questions du quotidien (dates, rangement, stock, prix, courses, recettes), style court ou détaillé ; IA libre, voix et avatar en J4 |
 | 023 | Photos prises dans l'app, jamais dans la galerie ; stockage sécurisé, copies temporaires supprimées, durée définie ; tickets = données personnelles ; collecte minimale expliquée |
 | 027 | Indicateurs de réussite : temps d'enregistrement, fiabilité des dates, corrections, précision des quantités, oublis et pertes évités, économies, usage des recettes, autonomie ressentie |
 

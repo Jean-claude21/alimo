@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:alimo/app/scope.dart';
+import 'package:alimo/ui/companion.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/kitchen.dart';
 import 'package:alimo/ui/magic_budget.dart';
@@ -427,5 +428,37 @@ void main() {
         matchesGoldenFile('shots/$name.png'),
       );
     }
+    // Le compagnon : une question, sa réponse.
+    await tester.pumpWidget(
+      AppScope(
+        action: a,
+        account: AccountService(a, apiUrl: 'http://localhost'),
+        content: content,
+        catalog: ProductCatalog(),
+        recalls: RecallService(),
+        child: MaterialApp(
+          theme: alimoTheme(),
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('fr', 'FR'),
+          supportedLocales: const [Locale('fr', 'FR')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: const CompanionView(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'Le lait est encore bon ?');
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.tap(find.text('Qu’est-ce qui doit partir ?'));
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 60)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await expectLater(
+      find.byType(CompanionView),
+      matchesGoldenFile('shots/compagnon.png'),
+    );
   });
 }
