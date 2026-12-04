@@ -153,6 +153,22 @@ class _FoodProfileViewState extends State<FoodProfileView> {
           onChanged: (w) => setState(() => _p = p.copyWith(avoid: w)),
         ),
         const SizedBox(height: 6),
+        RowList(
+          children: [
+            AlimoRow(
+              leading: const RowMark(Icons.lock_outline),
+              title: 'Profil privé',
+              subtitle: 'Ce qui est évité reste sur ce téléphone. Les allergies et le régime sont partagés avec le foyer, pour des repas sûrs.',
+              chevron: false,
+              trailing: Switch(
+                value: p.private,
+                activeTrackColor: AlimoColors.forest,
+                onChanged: (on) => setState(() => _p = p.copyWith(private: on)),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
         Note(rules.notice, warm: p.hasSafety),
         if (p.consentAt != null)
           QuietLink('Effacer ces informations', onTap: () => _erase(m)),

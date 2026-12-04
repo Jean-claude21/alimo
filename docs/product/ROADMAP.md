@@ -38,7 +38,7 @@ partie existe) · **à faire**.
 | 010 | `010-capture-magique` | Photo et vidéo, FFmpeg, perception IA, revue par ligne, brouillon repris | U01 · Magic Capture | 04, 05 | 02 | J2 | amorcé (repères manuels, vidéo choisie sans analyse) |
 | 011 | `011-equilibre` | Apports estimés, nutrition Ciqual, couverture et sources | U05 | 21 | 09 | J2–J4 | amorcé (repas déclarés) |
 | 012 | `012-compagnon` | IA texte, voix et image, personnalité, mémoire, proactivité réglable, avatar | U09 | 28 | 12 | J2–J4 | amorcé (suggestions du moteur ; IA active sur staging : Cloudflare Workers AI lit dictées et tickets) |
-| 013 | `013-foyer-partage` | Invitations, rôles, profils privés, stock et listes partagés | U11 | 30 | 12 | J3 | amorcé : invitations et foyer synchronisé en ligne (staging) ; rôles et profils privés à faire |
+| 013 | `013-foyer-partage` | Invitations, rôles, profils privés, stock et listes partagés | U11 | 30 | 12 | J3 | fait : invitations, foyer synchronisé, trois rôles, quitter ou retirer, profils privés |
 | 014 | `014-aujourdhui-vivant` | Accueil contextuel, retour après absence, moments, mouvement | — | 16, 32 | 01 | J2 | amorcé |
 | 015 | `015-magic-reset` | Zone choisie, relevé (vidéo, photo ou saisie), écarts, confirmation, zone non vue intacte | U02 · Magic Reset | 32 | 05 | J1–J2 | fait en saisie (relevé, écarts, confirmation, doublons) ; photo et vidéo à faire |
 | 016 | `016-transformations` | Préparations maison, portions et filiation, batch cooking, congélation de portions, substitutions, équipements | U04, U02 | 11, 18, 19, 20 | 08 | J2 | portions, batch, substitutions, « Que faire avec ? » |

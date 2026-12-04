@@ -118,6 +118,46 @@ describe.skipIf(!url)("foyer synchronisé (base réelle)", () => {
     expect(reuse.status).toBe(404);
   });
 
+  it("rôles : lecture seule, organisateur seul à inviter et à changer les rôles", async () => {
+    const { body: me } = await call("alice", "GET", "/v1/households/me");
+    const h = me.householdId;
+    const inv = await call("alice", "POST", `/v1/households/${h}/invitations`, { role: "lecture" });
+    await call("dan", "GET", "/v1/households/me");
+    await call("dan", "POST", `/v1/invitations/${inv.body.code}/accept`);
+    const dan = await call("dan", "GET", "/v1/households/me");
+    expect(dan.body.role).toBe("lecture");
+    const write = await call("dan", "PUT", `/v1/households/${h}/state`, { baseVersion: dan.body.version, state: {} });
+    expect(write).toEqual({ status: 403, body: { error: "read_only" } });
+    expect((await call("bob", "POST", `/v1/households/${h}/invitations`)).status).toBe(403);
+    expect((await call("bob", "PATCH", `/v1/households/${h}/members/dan`, { role: "membre" })).status).toBe(403);
+
+    expect((await call("dan", "PATCH", `/v1/households/${h}/members/me`, { name: "Dan" })).status).toBe(200);
+    const list = await call("bob", "GET", `/v1/households/${h}/members`);
+    expect(list.body.members.map((m: { id: string; role: string }) => [m.id, m.role])).toEqual([
+      ["alice", "organisateur"],
+      ["bob", "membre"],
+      ["dan", "lecture"],
+    ]);
+    expect(list.body.members.find((m: { id: string }) => m.id === "dan").name).toBe("Dan");
+    expect(JSON.stringify(list.body)).not.toContain("@test.local");
+
+    expect((await call("alice", "PATCH", `/v1/households/${h}/members/dan`, { role: "membre" })).status).toBe(200);
+    const last = await call("alice", "PATCH", `/v1/households/${h}/members/alice`, { role: "membre" });
+    expect(last).toEqual({ status: 409, body: { error: "last_organizer" } });
+    expect((await call("alice", "DELETE", `/v1/households/${h}/members/me`)).status).toBe(409);
+  });
+
+  it("quitter le foyer, ou en être retiré par l'organisateur", async () => {
+    const { body: me } = await call("alice", "GET", "/v1/households/me");
+    const h = me.householdId;
+    expect((await call("bob", "DELETE", `/v1/households/${h}/members/dan`)).status).toBe(403);
+    expect((await call("alice", "DELETE", `/v1/households/${h}/members/dan`)).status).toBe(200);
+    expect((await call("dan", "GET", `/v1/households/${h}/state`)).status).toBe(404);
+    const fresh = await call("dan", "GET", "/v1/households/me");
+    expect(fresh.body.householdId).not.toBe(h);
+    expect((await call("dan", "DELETE", `/v1/households/${fresh.body.householdId}/members/me`)).status).toBe(422);
+  });
+
   it("refuse un jeton absent ou faux", async () => {
     expect((await app.request("/v1/households/me")).status).toBe(401);
     const bad = await app.request("/v1/households/me", { headers: { authorization: "Bearer abc" } });
