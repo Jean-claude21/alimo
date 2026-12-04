@@ -20,3 +20,15 @@
 4. **Conseils** : une fiche par catégorie (« Bien conserver : pain »), atteignable par la loupe.
 5. **Corpus de recettes** : 36 recettes du quotidien (rapides, petit budget, anti-gaspi, monde,
    four, desserts), avec étiquettes.
+
+## Partie 2 · Moments et retour (fait)
+
+6. **Le repas prévu d'abord** : si Ma semaine (008) prévoit un repas pour ce créneau (midi avant
+   15 h, soir ensuite), il prend la place du plat du moment, avec « Prévu ce soir dans ta
+   semaine ».
+7. **Retour après absence** : après trois jours ou plus sans ouvrir l'app, « Content de te
+   revoir » dit depuis combien de jours, combien de dates sont à vérifier, et mène à la cuisine
+   pour faire le point.
+8. **Autonomie (019)** : « De quoi faire N repas sans courses », pour le nombre de personnes du
+   foyer, d'après les recettes d'Alimo et le stock qui s'épuise repas après repas (une recette
+   deux fois au plus, sans allergène d'un membre) ; mène aux recettes « Avec ce que j'ai ».

@@ -171,3 +171,38 @@ List<PlanNeed> planNeeds(
 RecipeFit? lateFallback(List<RecipeFit> ranked, {int maxMinutes = 20}) => ranked
     .where((f) => f.feasible && f.recipe.minutes <= maxMinutes)
     .firstOrNull;
+
+/// Spec 019 · Autonomie : combien de repas la cuisine permet sans courses,
+/// d'après les recettes connues. Chaque repas consomme le stock (les
+/// suivants trouvent ce qui reste) ; une recette sert au plus deux fois.
+/// [ranked] : recettes classées (ce qui doit partir d'abord), sans allergène.
+int mealsFromStock(
+  List<Recipe> ranked,
+  List<Lot> lots,
+  DateTime now, {
+  required int people,
+  int cap = 28,
+}) {
+  final sim = StockSim.of(lots, now);
+  final uses = <String, int>{};
+  var meals = 0;
+  while (meals < cap) {
+    StockSim? next;
+    for (final r in ranked) {
+      if ((uses[r.id] ?? 0) >= 2) continue;
+      final trial = sim.copy();
+      final missing = trial
+          .cook(r, people)
+          .where((m) => !m.ingredient.optional);
+      if (missing.isEmpty) {
+        next = trial;
+        uses[r.id] = (uses[r.id] ?? 0) + 1;
+        break;
+      }
+    }
+    if (next == null) break;
+    sim.adopt(next);
+    meals++;
+  }
+  return meals;
+}

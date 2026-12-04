@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/account.dart';
@@ -10,10 +12,12 @@ import 'package:alimo/ui/kitchen.dart';
 import 'package:alimo/ui/meals.dart';
 import 'package:alimo/ui/search.dart';
 import 'package:alimo/ui/visuals.dart';
+import 'package:alimo_core/alimo_core.dart';
 import 'package:alimo_data/alimo_data.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:alimo_engine/alimo_engine.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Planche 01.3 · Aujourd'hui.
 class TodayView extends StatelessWidget {
@@ -24,9 +28,28 @@ class TodayView extends StatelessWidget {
     final scope = AppScope.of(context);
     // Une proposition n'a de sens que si elle utilise au moins un aliment
     // présent : sinon on invite à ajouter des courses.
-    final best = scope.suggested
+    final suggestion = scope.suggested
         .where((f) => f.available.isNotEmpty)
         .firstOrNull;
+    // Le repas prévu pour ce créneau passe avant l'idée du moment (spec 008).
+    final slot = scope.now.hour < 15 ? 'midi' : 'soir';
+    final planned = scope.state.plan
+        .where((p) => dayOf(p.day) == dayOf(scope.now) && p.slot == slot)
+        .map((p) => scope.content.recipe(p.recipeId))
+        .nonNulls
+        .firstOrNull;
+    final best = planned != null
+        ? fit(planned, scope.state.lots, scope.now)
+        : suggestion;
+    final people = scope.state.members.length.clamp(1, 12);
+    final autonomy = scope.state.lots.isEmpty
+        ? 0
+        : mealsFromStock(
+            [for (final f in scope.suggested) f.recipe],
+            scope.state.lots,
+            scope.now,
+            people: people,
+          );
     final soon = scope.soon;
     final s = scope.state;
     final hasStock = s.lots.isNotEmpty;
@@ -43,7 +66,9 @@ class TodayView extends StatelessWidget {
     return AlimoScreen(
       header: "Aujourd'hui",
       title: title,
-      subtitle: best != null
+      subtitle: planned != null
+          ? 'Prévu ${slot == 'midi' ? 'ce midi' : 'ce soir'} dans ta semaine.'
+          : best != null
           ? 'Une idée ${hour < 15 ? 'de repas' : 'de dîner'} avec ce que tu as déjà.'
           : null,
       showBack: false,
@@ -58,6 +83,7 @@ class TodayView extends StatelessWidget {
           TonightCard(fit: best),
           const SizedBox(height: 14),
         ],
+        const WelcomeBack(),
         const RecallRows(),
         const SearchField(),
         const SizedBox(height: 10),
@@ -131,6 +157,25 @@ class TodayView extends StatelessWidget {
             onTap: () => goTab(context, 1),
           ),
         ),
+        if (autonomy > 0) ...[
+          const SizedBox(height: 10),
+          RowList(
+            children: [
+              AlimoRow(
+                leading: const RowMark(Icons.inventory_2_outlined),
+                title: autonomy >= 28
+                    ? 'Plus de 28 repas sans courses'
+                    : 'De quoi faire $autonomy repas sans courses',
+                subtitle:
+                    'Pour ${people > 1 ? '$people personnes' : 'une personne'}, d’après les recettes d’Alimo et ce qu’il y a dans ta cuisine',
+                onTap: () => push<void>(
+                  context,
+                  const RecipesView(mode: RecipeMode.have),
+                ),
+              ),
+            ],
+          ),
+        ],
         if (soon.isNotEmpty) ...[
           const GroupTitle('À utiliser bientôt'),
           RowList(
@@ -416,4 +461,73 @@ class _SharingRowState extends State<_SharingRow> {
       ),
     ],
   );
+}
+
+/// Spec 014 · Retour après une absence : ce qui a changé pendant ce temps,
+/// et faire le point de la cuisine.
+class WelcomeBack extends StatefulWidget {
+  const new({super.key});
+
+  static const _key = 'alimo.today.lastOpen';
+
+  @override
+  State<WelcomeBack> createState() => _WelcomeBackState();
+}
+
+class _WelcomeBackState extends State<WelcomeBack> {
+  int? _away;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_check());
+  }
+
+  Future<void> _check() async {
+    final SharedPreferences p;
+    try {
+      p = await SharedPreferences.getInstance();
+    } on Object {
+      return;
+    }
+    final now = DateTime.now();
+    final last = DateTime.tryParse(p.getString(WelcomeBack._key) ?? '');
+    await p.setString(WelcomeBack._key, now.toIso8601String());
+    if (last == null || !mounted) return;
+    final days = dayOf(now).difference(dayOf(last)).inDays;
+    if (days >= 3) setState(() => _away = days);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final away = _away;
+    if (away == null) return const SizedBox.shrink();
+    final scope = AppScope.of(context);
+    final passed = scope.state.lots
+        .where((l) => dateStatus(l, scope.now) == DateStatus.expired)
+        .length;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: RowList(
+        children: [
+          AlimoRow(
+            leading: const RowMark(Icons.waving_hand_outlined, peach: true),
+            title: 'Content de te revoir',
+            subtitle: [
+              '$away jours depuis ta dernière visite',
+              if (passed > 0)
+                '$passed date${passed > 1 ? 's' : ''} à vérifier'
+              else
+                'aucune date dépassée',
+              'faire le point de ta cuisine',
+            ].join(' · '),
+            onTap: () {
+              setState(() => _away = null);
+              goTab(context, 1);
+            },
+          ),
+        ],
+      ),
+    );
+  }
 }
