@@ -86,3 +86,62 @@ bool _same(Object? a, Object? b) {
 
 /// Égalité profonde de deux états JSON.
 bool sameJson(Object? a, Object? b) => _same(a, b);
+
+// Spec 013 · Profils privés. Un profil marqué privé partage avec le foyer ce
+// qui protège les repas (allergies, régimes) ; l'objectif et ce que la
+// personne évite restent sur ce téléphone.
+const _privateFields = {'goal', 'avoid'};
+
+/// Ce qui part au serveur : l'état sans les champs privés.
+Map<String, Object?> shareable(Map<String, Object?> state) {
+  final members = state['members'];
+  if (members is! List) return state;
+  return {
+    ...state,
+    'members': [
+      for (final m in members)
+        if (m is Map && (m['profile'] as Map?)?['private'] == true)
+          {
+            ...m.cast<String, Object?>(),
+            'profile': {
+              for (final e in (m['profile']! as Map).entries)
+                if (!_privateFields.contains(e.key)) e.key: e.value,
+            },
+          }
+        else
+          m,
+    ],
+  };
+}
+
+/// Remet dans l'état reçu les champs privés gardés sur ce téléphone.
+Map<String, Object?> withPrivate(
+  Map<String, Object?> merged,
+  Map<String, Object?> local,
+) {
+  final mine = {
+    for (final m in (local['members'] as List?) ?? const [])
+      if (m is Map && (m['profile'] as Map?)?['private'] == true)
+        m['id']: (m['profile']! as Map).cast<String, Object?>(),
+  };
+  final members = merged['members'];
+  if (mine.isEmpty || members is! List) return merged;
+  return {
+    ...merged,
+    'members': [
+      for (final m in members)
+        if (m is Map && mine.containsKey(m['id']))
+          {
+            ...m.cast<String, Object?>(),
+            'profile': {
+              ...((m['profile'] as Map?)?.cast<String, Object?>() ?? {}),
+              for (final k in _privateFields)
+                if (mine[m['id']]![k] != null) k: mine[m['id']]![k],
+              'private': true,
+            },
+          }
+        else
+          m,
+    ],
+  };
+}

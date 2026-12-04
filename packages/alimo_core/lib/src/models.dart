@@ -789,6 +789,7 @@ class FoodProfile {
     this.goal = '',
     this.consentAt,
     this.reviewed = false,
+    this.private = false,
   });
 
   factory fromJson(Map<String, Object?> j) {
@@ -805,6 +806,7 @@ class FoodProfile {
           ? DateTime.tryParse(j['consentAt']! as String)
           : null,
       reviewed: j['reviewed'] as bool? ?? false,
+      private: j['private'] as bool? ?? false,
     );
   }
 
@@ -825,6 +827,10 @@ class FoodProfile {
   /// La personne a vu et rempli (ou passé) son profil.
   final bool reviewed;
 
+  /// Profil privé (spec 013) : l'objectif et ce qui est évité restent sur ce
+  /// téléphone ; allergies et régimes sont partagés pour la sécurité des repas.
+  final bool private;
+
   bool get hasSafety => allergies.isNotEmpty || otherAllergies.isNotEmpty;
   bool get isEmpty =>
       !hasSafety && diets.isEmpty && avoid.isEmpty && goal.isEmpty;
@@ -837,6 +843,7 @@ class FoodProfile {
     String? goal,
     DateTime? consentAt,
     bool? reviewed,
+    bool? private,
   }) => FoodProfile(
     allergies: allergies ?? this.allergies,
     otherAllergies: otherAllergies ?? this.otherAllergies,
@@ -845,6 +852,7 @@ class FoodProfile {
     goal: goal ?? this.goal,
     consentAt: consentAt ?? this.consentAt,
     reviewed: reviewed ?? this.reviewed,
+    private: private ?? this.private,
   );
 
   Map<String, Object?> toJson() => {
@@ -855,6 +863,7 @@ class FoodProfile {
     if (goal.isNotEmpty) 'goal': goal,
     if (consentAt != null) 'consentAt': consentAt!.toIso8601String(),
     if (reviewed) 'reviewed': true,
+    if (private) 'private': true,
   };
 }
 

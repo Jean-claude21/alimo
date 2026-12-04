@@ -19,6 +19,12 @@ class ApiError implements Exception {
     'account_exists' => 'Un compte existe déjà avec cet e-mail.',
     'invalid' => 'Vérifie l’e-mail et un mot de passe d’au moins 8 caractères.',
     'invalid_code' => 'Ce code n’est pas valable (déjà utilisé ou expiré).',
+    'organizer_only' => 'Seul un organisateur du foyer peut faire cela.',
+    'last_organizer' =>
+      'Le foyer doit garder un organisateur : nomme d’abord quelqu’un d’autre.',
+    'alone' => 'Tu es seul dans ce foyer : il n’y a rien à quitter.',
+    'read_only' =>
+      'Tu as un accès en lecture : tes changements restent sur ce téléphone.',
     'deletion_unavailable' => 'La suppression n’a pas pu se faire. Rien n’a été effacé ; réessaie plus tard.',
     'offline' => 'Pas de connexion. Réessaie quand le réseau revient.',
     _ => 'Le service ne répond pas pour l’instant. Réessaie dans un moment.',
@@ -44,6 +50,39 @@ class AccountUser {
 
 enum SyncStatus { off, syncing, synced, offline, error }
 
+/// Un membre du foyer en ligne (spec 013).
+class HouseholdMember {
+  const new({
+    required this.id,
+    required this.name,
+    required this.role,
+    required this.me,
+    this.joinedAt,
+  });
+
+  factory fromJson(Map<String, Object?> j) => HouseholdMember(
+    id: j['id']! as String,
+    name: j['name'] as String? ?? '',
+    role: j['role'] as String? ?? 'membre',
+    me: j['me'] as bool? ?? false,
+    joinedAt: DateTime.tryParse(j['joinedAt'] as String? ?? ''),
+  );
+
+  final String id;
+  final String name;
+
+  /// `organisateur`, `membre` ou `lecture`.
+  final String role;
+  final bool me;
+  final DateTime? joinedAt;
+
+  String get roleLabel => switch (role) {
+    'organisateur' => 'Organisateur',
+    'lecture' => 'Lecture seule',
+    _ => 'Membre',
+  };
+}
+
 /// Compte Neon Auth (relayé par l'API, décision 0003) et synchronisation du
 /// foyer (décision 0010). Food Action reste la seule voie d'écriture : la
 /// synchronisation ne fait qu'envoyer et fusionner son état.
@@ -61,6 +100,7 @@ class AccountService extends ChangeNotifier {
   static const _kVersion = 'alimo.sync.version';
   static const _kBase = 'alimo.sync.base';
   static const _kMembers = 'alimo.sync.members';
+  static const _kRole = 'alimo.sync.role';
 
   String? _session;
   String? _token;
@@ -69,6 +109,11 @@ class AccountService extends ChangeNotifier {
   String? householdId;
   int version = 0;
   int members = 1;
+
+  /// Rôle de la personne dans le foyer en ligne (spec 013).
+  String role = 'organisateur';
+  bool get readOnly => role == 'lecture';
+  bool get organizer => role == 'organisateur';
   Map<String, Object?> _base = const {};
   SyncStatus status = SyncStatus.off;
   DateTime? lastSync;
@@ -89,6 +134,7 @@ class AccountService extends ChangeNotifier {
     householdId = p.getString(_kHousehold);
     version = p.getInt(_kVersion) ?? 0;
     members = p.getInt(_kMembers) ?? 1;
+    role = p.getString(_kRole) ?? 'organisateur';
     final b = p.getString(_kBase);
     _base = b == null
         ? const {}
@@ -157,6 +203,7 @@ class AccountService extends ChangeNotifier {
       final remote = (j['state']! as Map).cast<String, Object?>();
       final remoteVersion = j['version']! as int;
       members = j['members'] as int? ?? 1;
+      role = j['role'] as String? ?? 'membre';
       if (householdId != id) {
         // Nouveau foyer pour ce téléphone : on part d'une base vide, donc
         // tout ce qui est ici s'ajoute à ce qui est au serveur.
@@ -175,14 +222,19 @@ class AccountService extends ChangeNotifier {
 
   /// Fusionne l'état du serveur dans celui du téléphone.
   Future<void> _adopt(Map<String, Object?> remote, int remoteVersion) async {
-    final local = action.state.toJson();
+    final full = action.state.toJson();
+    final local = shareable(full);
+    // En lecture seule, l'état du foyer fait foi.
     final merged = remote.isEmpty
         ? local
+        : readOnly
+        ? remote
         : mergeHousehold(_base, local, remote);
     _base = remote;
     version = remoteVersion;
-    if (!sameJson(merged, local)) {
-      await action.applySynced(Household.fromJson(merged));
+    final restored = withPrivate(merged, full);
+    if (!sameJson(restored, full)) {
+      await action.applySynced(Household.fromJson(restored));
     }
   }
 
@@ -212,6 +264,10 @@ class AccountService extends ChangeNotifier {
   /// Envoie l'état local si il diffère du dernier état synchronisé.
   Future<void> push() async {
     if (!signedIn || householdId == null) return;
+    if (readOnly) {
+      _set(SyncStatus.synced);
+      return;
+    }
     if (_pushing) {
       _again = true;
       return;
@@ -219,7 +275,7 @@ class AccountService extends ChangeNotifier {
     _pushing = true;
     try {
       for (var attempt = 0; attempt < 4; attempt++) {
-        final local = action.state.toJson();
+        final local = shareable(action.state.toJson());
         if (sameJson(local, _base)) {
           _set(SyncStatus.synced);
           return;
@@ -255,9 +311,58 @@ class AccountService extends ChangeNotifier {
   }
 
   /// Crée un code d'invitation (8 caractères, 7 jours, usage unique).
-  Future<String> invite() async {
-    final j = await _send('POST', '/v1/households/$householdId/invitations');
+  Future<String> invite({bool readOnly = false}) async {
+    final j = await _send(
+      'POST',
+      '/v1/households/$householdId/invitations',
+      body: {'role': readOnly ? 'lecture' : 'membre'},
+    );
     return j['code']! as String;
+  }
+
+  /// Les membres du foyer en ligne.
+  Future<List<HouseholdMember>> roster() async {
+    final j = await _send('GET', '/v1/households/$householdId/members');
+    final list = [
+      for (final m in j['members']! as List<Object?>)
+        HouseholdMember.fromJson((m! as Map).cast<String, Object?>()),
+    ];
+    members = list.length;
+    final me = list.where((m) => m.me).firstOrNull;
+    if (me != null && me.role != role) {
+      role = me.role;
+      await _saveSync();
+    }
+    notifyListeners();
+    return list;
+  }
+
+  /// Le nom que les autres membres voient.
+  Future<void> setMyName(String name) => _send(
+    'PATCH',
+    '/v1/households/$householdId/members/me',
+    body: {'name': name.trim()},
+  );
+
+  /// Organisateur : changer le rôle d'un membre.
+  Future<void> setRole(String userId, String newRole) => _send(
+    'PATCH',
+    '/v1/households/$householdId/members/$userId',
+    body: {'role': newRole},
+  );
+
+  /// Organisateur : retirer un membre.
+  Future<void> removeMember(String userId) =>
+      _send('DELETE', '/v1/households/$householdId/members/$userId');
+
+  /// Quitter le foyer : ce téléphone garde ses données et repart dans un
+  /// foyer à soi.
+  Future<void> leave() async {
+    await _send('DELETE', '/v1/households/$householdId/members/me');
+    householdId = null;
+    _base = const {};
+    version = 0;
+    await attach();
   }
 
   /// Rejoint le foyer d'un autre membre avec son code.
@@ -412,6 +517,7 @@ class AccountService extends ChangeNotifier {
     if (householdId != null) await p.setString(_kHousehold, householdId!);
     await p.setInt(_kVersion, version);
     await p.setInt(_kMembers, members);
+    await p.setString(_kRole, role);
     await p.setString(_kBase, jsonEncode(_base));
   }
 
