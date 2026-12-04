@@ -12,6 +12,8 @@ import { authRoutes, requireUser, type AuthVariables } from "./auth.js";
 import { checkFood, loadConstraintRules, type ConstraintRules } from "./engine/constraints.js";
 import { confidence, dateStatus, rankRecipes, type Lot, type Recipe } from "./engine/engine.js";
 import { householdRoutes } from "./household.js";
+import { registerHouseholdTools } from "./mcp-household.js";
+import { resolveToken, tokenRoutes, type TokenUser } from "./tokens.js";
 import { priceOpsRoutes, priceRoutes } from "./prices.js";
 import { privacyRoutes, type NeonAdmin } from "./privacy.js";
 import { observedPrices, PRICES_SOURCE, productByGtin, RECALL_SOURCE, recalls } from "./sources/public.js";
@@ -100,8 +102,23 @@ function loadFoods(dir: string) {
   };
 }
 
-export function buildMcp(recipes: Recipe[], rules: ConstraintRules) {
-  const server = new McpServer({ name: "alimo", version: "0.1.0" });
+export function buildMcp(
+  recipes: Recipe[],
+  rules: ConstraintRules,
+  household?: { pool: pg.Pool; who: TokenUser },
+) {
+  const server = new McpServer(
+    { name: "alimo", version: "0.2.0" },
+    {
+      instructions: household
+        ? "Alimo : la cuisine d'un foyer. Lis household_summary d'abord (membres, allergies, équipement). " +
+          "Propose des repas avec suggest_meals, qui respecte les allergies et l'équipement. Avant d'écrire " +
+          "(ajouter, utiliser, prévoir, acheter), dis à la personne ce que tu vas faire. Une recette n'est " +
+          "jamais garantie sans risque : rappelle de vérifier les étiquettes en cas d'allergie."
+        : "Alimo : fiches produits, rappels sanitaires et recettes. Avec un jeton personnel " +
+          "(Profil › Connecter mon IA dans l'app), l'IA accède aussi au foyer.",
+    },
+  );
   server.registerTool(
     "product_by_barcode",
     {
@@ -164,6 +181,7 @@ export function buildMcp(recipes: Recipe[], rules: ConstraintRules) {
       return { content: [{ type: "text", text: JSON.stringify(text) }] };
     },
   );
+  if (household) registerHouseholdTools(server, { ...household, recipes, rules });
   return server;
 }
 
@@ -259,14 +277,26 @@ export function createApp(config: Config) {
   app.route("/v1/zone-prices", priceRoutes(pool));
   app.route("/v1/ai", aiRoutes({ ...config.ai, fetcher: config.ai?.fetcher ?? config.fetcher }));
   app.use("/v1/me/*", user);
+  app.route("/v1/me/tokens", tokenRoutes(pool));
   app.get("/v1/me", (c) => c.json(c.get("user")));
   app.route("/v1/me", privacyRoutes(pool, { ...config.neonAdmin, fetcher: config.neonAdmin?.fetcher ?? config.fetcher }));
   app.route("/v1", householdRoutes(pool));
 
-  // MCP (Streamable HTTP, sans état).
+  // MCP (Streamable HTTP, sans état). Sans jeton : outils publics. Avec un jeton personnel
+  // (« Authorization: Bearer alimo_… ») : les outils du foyer en plus (spec 025).
   app.all("/mcp", async (c) => {
+    const auth = c.req.header("authorization") ?? "";
+    let who: TokenUser | null = null;
+    if (auth) {
+      const raw = auth.replace(/^Bearer\s+/i, "").trim();
+      who = pool ? await resolveToken(pool, raw) : null;
+      if (!who) {
+        c.header("www-authenticate", 'Bearer realm="alimo", error="invalid_token"');
+        return c.json({ error: "invalid_token" }, 401);
+      }
+    }
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined });
-    await buildMcp(recipes, rules).connect(transport);
+    await buildMcp(recipes, rules, who && pool ? { pool, who } : undefined).connect(transport);
     return transport.handleRequest(c.req.raw);
   });
 

@@ -169,6 +169,12 @@ alimo/                         (monorepo Melos, FVM 3.47.5, pub workspaces)
   - Outils de commande : `add_to_shopping_list`, `log_meal`. Ils passent par Food Action et renvoient une **proposition à confirmer** tant que le foyer n'a pas autorisé l'écriture directe.
   
   L'authentification se fait par OAuth, par foyer. Le compagnon de l'app et les clients MCP externes partagent **le même registre d'outils**.
+
+  **État actuel (spec 025)** : jetons personnels (`Authorization: Bearer alimo_…`, créés dans
+  l'app, empreinte seule en base) au lieu d'OAuth ; outils `household_summary`, `list_stock`,
+  `calendar`, `shopping_list`, `suggest_meals`, `get_recipe`, `add_to_stock`, `use_food`,
+  `add_to_shopping_list`, `plan_meal`, `record_purchase`, `set_equipment`, plus les outils
+  publics. L'écriture est directe (jeton « écriture » et rôle non « lecture »), journalisée.
 - **Jobs**, au plus horaires et toujours à heure pile :
   - RappelConso toutes les heures ;
   - deltas OFF chaque jour ;

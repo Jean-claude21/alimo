@@ -140,6 +140,42 @@ class ZonePrice {
   final int stores;
 }
 
+/// Un jeton personnel qui connecte une IA au foyer par MCP (spec 025).
+class AiToken {
+  const new({
+    required this.id,
+    required this.name,
+    required this.prefix,
+    required this.write,
+    required this.createdAt,
+    this.lastUsedAt,
+    this.token,
+  });
+
+  factory fromJson(Map<String, Object?> j) => AiToken(
+    id: j['id']! as String,
+    name: j['name'] as String? ?? '',
+    prefix: j['prefix'] as String? ?? '',
+    write: j['write'] as bool? ?? false,
+    createdAt:
+        DateTime.tryParse(j['createdAt'] as String? ?? '') ?? DateTime.now(),
+    lastUsedAt: DateTime.tryParse(j['lastUsedAt'] as String? ?? ''),
+    token: j['token'] as String?,
+  );
+
+  final String id;
+  final String name;
+  final String prefix;
+
+  /// Lecture et écriture (sinon lecture seule).
+  final bool write;
+  final DateTime createdAt;
+  final DateTime? lastUsedAt;
+
+  /// Le jeton en clair : seulement à la création, jamais ensuite.
+  final String? token;
+}
+
 class AccountService extends ChangeNotifier {
   new(this.action, {required this.apiUrl, http.Client? client})
     : _client = client ?? http.Client();
@@ -641,6 +677,35 @@ class AccountService extends ChangeNotifier {
     final j = await _send('DELETE', '/v1/zone-prices/contributions');
     return (j['deleted'] as num?)?.toInt() ?? 0;
   }
+
+  // --- Connecter son IA (spec 025) ----------------------------------------------
+
+  /// Adresse du serveur MCP d'Alimo.
+  String get mcpUrl => '${apiUrl.replaceAll(RegExp(r'/$'), '')}/mcp';
+
+  Future<List<AiToken>> aiTokens() async {
+    final j = await _send('GET', '/v1/me/tokens');
+    return [
+      for (final t in (j['tokens'] as List? ?? const []))
+        AiToken.fromJson((t! as Map).cast<String, Object?>()),
+    ];
+  }
+
+  /// Crée un jeton ; le jeton en clair n'est rendu qu'ici.
+  Future<AiToken> createAiToken(String name, {required bool write}) async {
+    final j = await _send(
+      'POST',
+      '/v1/me/tokens',
+      body: {'name': name.trim(), 'write': write},
+    );
+    return AiToken.fromJson({
+      ...j,
+      'name': name.trim(),
+      'createdAt': DateTime.now().toIso8601String(),
+    });
+  }
+
+  Future<void> revokeAiToken(String id) => _send('DELETE', '/v1/me/tokens/$id');
 
   // --- Transport -------------------------------------------------------------
 

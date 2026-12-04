@@ -7,6 +7,7 @@ import 'package:alimo/ui/alerts.dart';
 import 'package:alimo/ui/calendar.dart';
 import 'package:alimo/ui/capture.dart';
 import 'package:alimo/ui/companion.dart';
+import 'package:alimo/ui/connect_ai.dart';
 import 'package:alimo/ui/equipment.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/household.dart';
@@ -428,6 +429,13 @@ class ProfileView extends StatelessWidget {
                   '$n appareil${n > 1 ? 's' : ''} déclaré${n > 1 ? 's' : ''}',
               },
               onTap: () => push<void>(context, const EquipmentView()),
+            ),
+            AlimoRow(
+              leading: const RowMark(Icons.hub_outlined),
+              title: 'Connecter mon IA',
+              subtitle:
+                  'Claude ou un autre assistant lit et met à jour ta cuisine',
+              onTap: () => push<void>(context, const ConnectAiView()),
             ),
             AlimoRow(
               leading: const RowMark(Icons.notifications_none),

@@ -54,6 +54,11 @@ export function privacyRoutes(pool: pg.Pool | undefined, admin: NeonAdmin) {
        from market.price_observations where contributor = $1 order by observed_on, id`,
       [user.id],
     );
+    const tokens = await pool!.query(
+      `select name, prefix, can_write as write, created_at, last_used_at, expires_at, revoked_at
+       from household.access_tokens where user_id = $1 order by created_at`,
+      [user.id],
+    );
     c.header("content-disposition", 'attachment; filename="alimo-mes-donnees.json"');
     return c.json({
       exportedAt: new Date().toISOString(),
@@ -70,6 +75,7 @@ export function privacyRoutes(pool: pg.Pool | undefined, admin: NeonAdmin) {
       changes: log.rows,
       invitations: invitations.rows,
       sharedPrices: prices.rows,
+      aiTokens: tokens.rows,
     });
   });
 
@@ -114,6 +120,7 @@ export function privacyRoutes(pool: pg.Pool | undefined, admin: NeonAdmin) {
       await db.query("update household.invitations set created_by = $2 where created_by = $1", [user.id, ERASED]);
       await db.query("update household.invitations set accepted_by = $2 where accepted_by = $1", [user.id, ERASED]);
       await detachPrices(db, user.id);
+      await db.query("delete from household.access_tokens where user_id = $1", [user.id]);
       // Le compte Neon Auth est supprimé avant de valider : s'il ne l'est pas, rien n'est effacé.
       if (!(await deleteAuthUser(admin, user.id).catch(() => false))) {
         await db.query("rollback");
