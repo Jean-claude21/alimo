@@ -478,12 +478,15 @@ class FoodAction extends ChangeNotifier {
     var lots = deductStock
         ? deduct(recipe, eaten + left, _state.lots, today)
         : _state.lots;
-    // Ce que la recette a pris à chaque lot (spec 019).
+    // Ce que la recette a pris à chaque lot (spec 019), et d'où viennent les
+    // restes (spec 016).
     var outcomes = _state.outcomes;
+    final origins = <(Lot, double)>[];
     for (final before in _state.lots) {
       final after = lots.where((l) => l.id == before.id).firstOrNull;
       final used = before.quantity - (after?.quantity ?? 0);
       if (used > 0.0001) {
+        origins.add((before, used));
         outcomes = [
           ...outcomes,
           LotOutcome(
@@ -518,6 +521,9 @@ class FoodAction extends ChangeNotifier {
           events: [
             LotEvent(type: LotEventType.achat, date: today, note: 'Restes'),
           ],
+          allergens: {for (final (l, _) in origins) ...l.allergens}.toList(),
+          traces: {for (final (l, _) in origins) ...l.traces}.toList(),
+          madeFrom: _lineage(origins),
         ),
       ];
     }
@@ -537,6 +543,82 @@ class FoodAction extends ChangeNotifier {
         ],
       ),
     );
+  }
+
+  /// Origines d'une préparation : chaque lot pris, et ses propres origines
+  /// quand c'était déjà une préparation (un bouillon dans une soupe).
+  static List<LotOrigin> _lineage(List<(Lot, double)> used) => [
+    for (final (l, q) in used) ...[LotOrigin.of(l, q), ...l.madeFrom],
+  ];
+
+  /// Préparation maison (spec 016) : une sauce, un bouillon, une compote. Les
+  /// quantités prises sortent de leurs lots ; la préparation devient un lot
+  /// avec sa date de restes, les allergènes et les origines de ce qu'elle
+  /// contient, et la valeur de ce qui y est entré. Rend son identifiant.
+  Future<String> makePreparation({
+    required String name,
+    required double quantity,
+    required String unit,
+    required Zone zone,
+    required Map<String, double> uses,
+  }) async {
+    final today = now;
+    final used = <(Lot, double)>[
+      for (final l in _state.lots)
+        if (uses[l.id] case final q? when q > 0) (l, q.clamp(0, l.quantity)),
+    ];
+    final values = [for (final (l, q) in used) l.valueOf(q)];
+    final value = values.every((v) => v != null) && values.isNotEmpty
+        ? values.fold<int>(0, (a, v) => a + v!)
+        : null;
+    final id = newId();
+    final prep = Lot(
+      id: id,
+      name: name,
+      quantity: quantity,
+      unit: unit,
+      zone: zone,
+      added: today,
+      lastSeen: today,
+      dateKind: DateKind.dlc,
+      expiry: leftoverExpiry(zone, today),
+      care: switch (guide?.byId('reste')) {
+        final c? => guide!.care(c),
+        null => null,
+      },
+      events: [
+        LotEvent(
+          type: LotEventType.achat,
+          date: today,
+          note: 'Préparation maison',
+        ),
+      ],
+      allergens: {for (final (l, _) in used) ...l.allergens}.toList(),
+      traces: {for (final (l, _) in used) ...l.traces}.toList(),
+      priceCents: value,
+      boughtQuantity: value == null ? null : quantity,
+      madeFrom: _lineage(used),
+    );
+    await _commit(
+      _state.copyWith(
+        lots: [
+          for (final l in _state.lots)
+            if (uses[l.id] case final q? when q > 0)
+              if (l.quantity - q > 0.0001)
+                l.copyWith(
+                  quantity: l.quantity - q,
+                  opened: true,
+                  lastSeen: today,
+                )
+              else
+                ...[]
+            else
+              l,
+          prep,
+        ],
+      ),
+    );
+    return id;
   }
 
   Future<void> markTechniqueSeen(String id) =>

@@ -45,3 +45,23 @@ RecallFit? matchRecall(Recall r, Lot l) {
   }
   return RecallFit.otherLot;
 }
+
+/// Comme [matchRecall], en regardant aussi les lots d'origine d'une
+/// préparation maison (spec 016). Garde la correspondance la plus sûre.
+RecallFit? matchRecallWithOrigins(Recall r, Lot l) {
+  final fits = [
+    matchRecall(r, l),
+    for (final o in l.madeFrom)
+      matchRecall(
+        r,
+        l.copyWith(
+          gtin: o.gtin,
+          lotNumber: o.lotNumber,
+          expiry: o.expiry,
+          clearExpiry: o.expiry == null,
+        ),
+      ),
+  ].nonNulls.toList();
+  if (fits.isEmpty) return null;
+  return fits.reduce((a, b) => a.index <= b.index ? a : b);
+}

@@ -14,6 +14,7 @@ import 'package:alimo/ui/magic_budget.dart';
 import 'package:alimo/ui/meals.dart';
 import 'package:alimo/ui/my_recipes.dart';
 import 'package:alimo/ui/planning.dart';
+import 'package:alimo/ui/preparation.dart';
 import 'package:alimo/ui/prices.dart';
 import 'package:alimo/ui/search.dart';
 import 'package:alimo/ui/shopping.dart';
@@ -541,5 +542,38 @@ Préparation
       'thieboudienne',
       RecipeView(recipe: content.recipe('thieboudienne')!),
     );
+    // Spec 016 · préparation maison et sa filiation.
+    await a.addLots([
+      LotDraft(
+        name: 'Tomates concassées',
+        quantity: 2,
+        unit: 'boîtes',
+        zone: Zone.placard,
+        lotNumber: 'L123',
+        expiry: DateTime(2027, 6),
+        priceCents: 180,
+      ),
+      const LotDraft(
+        name: 'Beurre',
+        quantity: 250,
+        unit: 'g',
+        allergens: ['lait'],
+        priceCents: 250,
+      ),
+      const LotDraft(name: 'Oignon', quantity: 3),
+    ]);
+    final tom = a.state.lots.firstWhere((l) => l.name == 'Tomates concassées');
+    await shot('preparation', PreparationView(start: tom.id));
+    final prep = await a.makePreparation(
+      name: 'Sauce tomate maison',
+      quantity: 4,
+      unit: 'portions',
+      zone: Zone.frigo,
+      uses: {
+        tom.id: 2,
+        a.state.lots.firstWhere((l) => l.name == 'Beurre').id: 30,
+      },
+    );
+    await shot('preparation-lot', LotDetailView(lotId: prep));
   });
 }

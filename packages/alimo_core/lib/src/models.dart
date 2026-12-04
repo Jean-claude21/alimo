@@ -187,6 +187,7 @@ class Lot {
     this.traces = const [],
     this.priceCents,
     this.boughtQuantity,
+    this.madeFrom = const [],
   });
 
   factory fromJson(Map<String, Object?> j) => Lot(
@@ -220,6 +221,10 @@ class Lot {
     ],
     priceCents: j['priceCents'] as int?,
     boughtQuantity: (j['boughtQuantity'] as num?)?.toDouble(),
+    madeFrom: [
+      for (final o in (j['madeFrom'] as List<Object?>? ?? const []))
+        LotOrigin.fromJson((o! as Map).cast<String, Object?>()),
+    ],
   );
 
   final String id;
@@ -258,6 +263,20 @@ class Lot {
 
   /// Quantité au moment de l'achat, pour valoriser ce qui reste ou se perd.
   final double? boughtQuantity;
+
+  /// Préparation maison ou restes (spec 016) : les lots d'origine, pour
+  /// les allergènes et les rappels de produits. Vide pour un achat.
+  final List<LotOrigin> madeFrom;
+
+  /// Fait à la maison (restes ou préparation, spec 016) : sa date est celle
+  /// des restes, pas une date d'emballage.
+  bool get homemade =>
+      madeFrom.isNotEmpty ||
+      events.any(
+        (e) =>
+            e.type == LotEventType.achat &&
+            (e.note == 'Restes' || e.note == 'Préparation maison'),
+      );
 
   /// Valeur d'une quantité de ce lot, si son prix est connu.
   int? valueOf(double qty) {
@@ -308,6 +327,7 @@ class Lot {
     traces: traces,
     priceCents: clearPrice ? null : (priceCents ?? this.priceCents),
     boughtQuantity: clearPrice ? null : (boughtQuantity ?? this.boughtQuantity),
+    madeFrom: madeFrom,
   );
 
   Map<String, Object?> toJson() => {
@@ -331,6 +351,60 @@ class Lot {
     if (traces.isNotEmpty) 'traces': traces,
     if (priceCents != null) 'priceCents': priceCents,
     if (boughtQuantity != null) 'boughtQuantity': boughtQuantity,
+    if (madeFrom.isNotEmpty) 'madeFrom': [for (final o in madeFrom) o.toJson()],
+  };
+}
+
+/// Un lot d'origine d'une préparation maison (spec 016) : ce qu'il faut pour
+/// retrouver un rappel de produit même quand le lot n'existe plus.
+class LotOrigin {
+  const new({
+    required this.lotId,
+    required this.name,
+    required this.quantity,
+    required this.unit,
+    this.gtin = '',
+    this.lotNumber = '',
+    this.expiry,
+  });
+
+  factory fromJson(Map<String, Object?> j) => LotOrigin(
+    lotId: j['lotId'] as String? ?? '',
+    name: j['name'] as String? ?? '',
+    quantity: (j['quantity'] as num?)?.toDouble() ?? 0,
+    unit: j['unit'] as String? ?? 'pièces',
+    gtin: j['gtin'] as String? ?? '',
+    lotNumber: j['lotNumber'] as String? ?? '',
+    expiry: _date(j['expiry']),
+  );
+
+  /// L'origine d'une quantité prise à [lot].
+  factory of(Lot lot, double used) => LotOrigin(
+    lotId: lot.id,
+    name: lot.name,
+    quantity: used,
+    unit: lot.unit,
+    gtin: lot.gtin,
+    lotNumber: lot.lotNumber,
+    expiry: lot.expiry,
+  );
+
+  final String lotId;
+  final String name;
+  final double quantity;
+  final String unit;
+  final String gtin;
+  final String lotNumber;
+  final DateTime? expiry;
+
+  Map<String, Object?> toJson() => {
+    'lotId': lotId,
+    'name': name,
+    'quantity': quantity,
+    'unit': unit,
+    if (gtin.isNotEmpty) 'gtin': gtin,
+    if (lotNumber.isNotEmpty) 'lotNumber': lotNumber,
+    if (expiry != null) 'expiry': _iso(expiry),
   };
 }
 
