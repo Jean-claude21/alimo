@@ -34,7 +34,7 @@ et porte l'avertissement (spec 017).
 - **US5** · Depuis Repas › Mes recettes, je colle, dicte ou écris une recette ; Alimo la range
   en nom, temps, portions, ingrédients (quantité, unité, aliment) et étapes, et je relis tout
   avant d'enregistrer. Je peux aussi remplir champ par champ.
-- **US6** · J'ajoute une photo du plat (prise ou choisie, réduite à 720 px), des repères et un
+- **US6** · J'ajoute une photo du plat (prise ou choisie, réduite à 480 px pour voyager avec la mémoire du foyer), des repères et un
   mot (« la version de mamie »).
 - **US7** · Ma recette passe partout où passent celles d'Alimo : les trois modes, la loupe, la
   semaine, Magic Budget, le compagnon, la cuisine guidée. Je la modifie ou la supprime depuis sa

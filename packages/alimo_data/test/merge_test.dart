@@ -65,4 +65,73 @@ void main() {
     final m = mergeHousehold(const {}, local, remote);
     expect(m['lots'], [lot('y', 1), lot('x', 1)]);
   });
+
+  test('ce que sont devenus les aliments se cumule des deux côtés', () {
+    Map<String, Object?> out(String n, String kind) => {
+      'lotId': n,
+      'name': n,
+      'kind': kind,
+      'date': '2026-12-04',
+      'quantity': 1,
+      'unit': 'pièces',
+    };
+    final b = {
+      'outcomes': [out('pain', 'eaten'), out('lait', 'lost')],
+    };
+    // Ici : une salade jetée, et « Annuler » sur le lait perdu.
+    final local = {
+      'outcomes': [out('pain', 'eaten'), out('salade', 'lost')],
+    };
+    // Là-bas : des yaourts mangés.
+    final remote = {
+      'outcomes': [
+        out('pain', 'eaten'),
+        out('lait', 'lost'),
+        out('yaourt', 'eaten'),
+      ],
+    };
+    final m = mergeHousehold(b, local, remote);
+    expect((m['outcomes']! as List).map((e) => (e as Map)['name']), [
+      'pain',
+      'yaourt',
+      'salade',
+    ]);
+  });
+
+  test('le même lot modifié des deux côtés : champ par champ', () {
+    Map<String, Object?> lait(
+      num q, {
+      String photo = '',
+      List<String> events = const [],
+    }) => {
+      'id': 'lait',
+      'name': 'Lait',
+      'quantity': q,
+      'photo': photo,
+      'events': [
+        for (final e in events) {'type': e},
+      ],
+    };
+    final b = {
+      'lots': [lait(1)],
+    };
+    final local = {
+      'lots': [
+        lait(0.5, events: ['ouverture']),
+      ],
+    };
+    final remote = {
+      'lots': [
+        lait(1, photo: 'p.jpg', events: ['deplacement']),
+      ],
+    };
+    final m = mergeHousehold(b, local, remote);
+    final l = (m['lots']! as List).single as Map;
+    expect(l['quantity'], 0.5);
+    expect(l['photo'], 'p.jpg');
+    expect((l['events'] as List).map((e) => (e as Map)['type']), [
+      'deplacement',
+      'ouverture',
+    ]);
+  });
 }

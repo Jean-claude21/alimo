@@ -27,7 +27,7 @@ partie existe) · **à faire**.
 | # | Spec | Contenu | Univers · Magic | Vision | Planches | Jalon | État |
 |---|---|---|---|---|---|---|---|
 | 001 | `001-socle` | Workspace, design des planches, navigation, API Hono, MCP de base, Neon, Neon Auth, Coolify, CI | — | 34 | 01 | J1 | fait en staging (production à créer) |
-| 002 | `002-memoire-foyer` | Lots, journal, Food Action côté serveur, outbox et sync, idempotence, concurrence | U02 | 03, 09, 12 | — | J1 | local |
+| 002 | `002-memoire-foyer` | Lots, journal, Food Action côté serveur, outbox et sync, idempotence, concurrence | U02 | 03, 09, 12 | — | J1 | fait : état versionné, fusion à trois par entité puis champ par champ, journaux cumulés, envoi des changements hors ligne (décision 0010) ; commandes serveur en J3+ |
 | 003 | `003-ma-cuisine-lots` | Zones et emplacements personnalisés, détail du lot, opérations, corrections auditables | U02, U03 | 10, 12, 14 | 05, 06 | J1 | local : emplacements précis et filtre faits (spec 006, partie 1) ; corrections auditables à faire |
 | 004 | `004-saisies` | Saisie, code-barres, dictée, ticket texte, revue et confirmation unique | U01 | 06, 07, 08, 09 | 03 | J1 | fait : scan caméra, dictée réelle, ticket lu par ML Kit (Android, iOS), IA de l'API en option ; OCR web à faire |
 | 005 | `005-fiche-produit` | Miroir OFF, Ciqual, produit inconnu, fiche sourcée | U01, U05 | 06, 21 | 04 | J1 | fait : OFF en direct (Nutri-Score, NOVA, 8 valeurs), repères Ciqual pour les aliments bruts ; miroir local à faire |

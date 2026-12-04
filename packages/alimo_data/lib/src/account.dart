@@ -48,7 +48,16 @@ class AccountUser {
   Map<String, Object?> toJson() => {'id': id, 'email': email, 'name': name};
 }
 
-enum SyncStatus { off, syncing, synced, offline, error }
+enum SyncStatus {
+  off,
+  syncing,
+  synced,
+  offline,
+  error,
+
+  /// Le serveur refuse l'état : trop lourd (photos de recettes, spec 007).
+  tooLarge,
+}
 
 /// Un membre du foyer en ligne (spec 013).
 class HouseholdMember {
@@ -256,9 +265,10 @@ class AccountService extends ChangeNotifier {
       if (v != version) {
         await _adopt((j['state']! as Map).cast<String, Object?>(), v);
         await _saveSync();
-        await push();
       }
-      _set(SyncStatus.synced);
+      // Envoie aussi ce qui a été fait hors ligne : rien ne reste en attente
+      // sans le dire (push ne fait rien si tout est déjà au serveur).
+      await push();
     } on ApiError catch (e) {
       _set(e.code == 'offline' ? SyncStatus.offline : SyncStatus.error);
     }
@@ -308,8 +318,14 @@ class AccountService extends ChangeNotifier {
           );
         }
       }
+      // Quatre conflits de suite : on le dit, la prochaine relève réessaie.
+      _set(SyncStatus.error);
     } on ApiError catch (e) {
-      _set(e.code == 'offline' ? SyncStatus.offline : SyncStatus.error);
+      _set(switch (e) {
+        ApiError(code: 'offline') => SyncStatus.offline,
+        ApiError(status: 413) => SyncStatus.tooLarge,
+        _ => SyncStatus.error,
+      });
     } finally {
       _pushing = false;
       if (_again) {

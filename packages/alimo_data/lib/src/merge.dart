@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 // Fusion à trois de l'état du foyer (décision 0010). Base = dernier état
 // synchronisé, local = ce téléphone, distant = le serveur. Par entité (`id`) :
 // ce que le téléphone a changé depuis la base l'emporte (ajout, modification,
@@ -13,6 +15,15 @@ const _listKeys = {
 };
 const _setKeys = {'techniquesSeen'};
 
+/// Journaux sans identifiant (spec 019, ce que sont devenus les aliments) :
+/// les entrées de chaque côté se cumulent ; une entrée retirée ici (« Annuler »)
+/// reste retirée.
+const _logKeys = {'outcomes'};
+
+/// Listes internes à une entité qui se cumulent aussi quand deux téléphones
+/// modifient la même entité (le journal d'un lot, les lignes d'un achat).
+const _nestedLogKeys = {'events'};
+
 Map<String, Object?> mergeHousehold(
   Map<String, Object?> base,
   Map<String, Object?> local,
@@ -23,6 +34,8 @@ Map<String, Object?> mergeHousehold(
   for (final k in keys) {
     if (_listKeys.contains(k)) {
       out[k] = _mergeList(_list(base[k]), _list(local[k]), _list(remote[k]));
+    } else if (_logKeys.contains(k)) {
+      out[k] = _mergeLog(_raw(base[k]), _raw(local[k]), _raw(remote[k]));
     } else if (_setKeys.contains(k)) {
       final b = _strings(base[k]);
       final l = _strings(local[k]);
@@ -55,7 +68,12 @@ List<Map<String, Object?>> _mergeList(
     final inLocal = l.containsKey(id);
     if (inBase && !inLocal) continue; // supprimé sur ce téléphone
     if (inLocal && !_same(l[id], b[id])) {
-      out.add(l[id]!); // modifié ici : le téléphone l'emporte
+      // Modifié ici. Si le serveur l'a aussi modifié, on fusionne champ par
+      // champ : ce que ce téléphone a changé l'emporte, le reste vient du
+      // serveur, et les journaux internes se cumulent.
+      out.add(
+        inBase && !_same(r, b[id]) ? _mergeEntity(b[id]!, l[id]!, r) : l[id]!,
+      );
     } else {
       out.add(r);
     }
@@ -68,6 +86,47 @@ List<Map<String, Object?>> _mergeList(
   }
   return out;
 }
+
+Map<String, Object?> _mergeEntity(
+  Map<String, Object?> base,
+  Map<String, Object?> local,
+  Map<String, Object?> remote,
+) =>
+    {
+      ...remote,
+      for (final k in {...base.keys, ...local.keys})
+        if (_nestedLogKeys.contains(k))
+          k: _mergeLog(_raw(base[k]), _raw(local[k]), _raw(remote[k]))
+        else if (!_same(local[k], base[k]))
+          k: local[k],
+    }..removeWhere(
+      (k, v) => v == null && !local.containsKey(k) && base.containsKey(k),
+    );
+
+List<Object?> _mergeLog(
+  List<Object?> base,
+  List<Object?> local,
+  List<Object?> remote,
+) {
+  String key(Object? e) => jsonEncode(e);
+  final b = {for (final e in base) key(e)};
+  final l = {for (final e in local) key(e)};
+  final out = <Object?>[];
+  final seen = <String>{};
+  for (final e in remote) {
+    final k = key(e);
+    if (b.contains(k) && !l.contains(k)) continue; // retiré sur ce téléphone
+    if (seen.add(k)) out.add(e);
+  }
+  for (final e in local) {
+    final k = key(e);
+    if (b.contains(k) && !seen.contains(k)) continue; // retiré au serveur
+    if (seen.add(k)) out.add(e);
+  }
+  return out;
+}
+
+List<Object?> _raw(Object? v) => [...?(v as List?)];
 
 List<Map<String, Object?>> _list(Object? v) => [
   for (final e in (v as List?) ?? const []) (e as Map).cast<String, Object?>(),
