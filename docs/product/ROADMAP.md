@@ -43,14 +43,14 @@ partie existe) · **à faire**.
 | 015 | `015-magic-reset` | Zone choisie, relevé (vidéo, photo ou saisie), écarts, confirmation, zone non vue intacte | U02 · Magic Reset | 32 | 05 | J1–J2 | fait en saisie (relevé, écarts, confirmation, doublons) ; photo et vidéo à faire |
 | 016 | `016-transformations` | Préparations maison, portions et filiation, batch cooking, congélation de portions, substitutions, équipements | U04, U02 | 11, 18, 19, 20 | 08 | J2 | fait (J2) : portions, batch, substitutions, « Que faire avec ? », préparations maison avec filiation (allergènes, rappels, valeur) |
 | 017 | `017-profils-contraintes` | Allergies, régimes, préférences, objectifs individuels, données sensibles | U05, U11 | 22 | 09, 12 | J1 | partie 1 faite : profils par membre, fiches, lots, recettes, MCP ; objectifs avec 016 |
-| 018 | `018-prix-market` | Prix observés (Open Prices, tickets), promotions sourcées, comparaison de paniers, alternatives | U06 | 24 | 10, 11 | J3 | fait : suivi des prix payés, magasins, paniers comparés, prix Open Prices ; promotions et alternatives à venir |
+| 018 | `018-prix-market` | Prix observés (Open Prices, tickets), promotions sourcées, comparaison de paniers, alternatives | U06 | 24 | 10, 11 | J3 | fait : suivi des prix payés, prix des tickets, prix par zone partagés (3 foyers au moins, classement pour l'équipe), magasins, paniers comparés, prix Open Prices ; promotions et alternatives à venir |
 | 019 | `019-cout-pertes-autonomie` | Coût par recette et par portion, pertes valorisées, autonomie alimentaire | U07 | 01, 25, 26 | 11 | J2–J3 | fait : coût par recette, pertes valorisées, autonomie (repas possibles sans courses) |
 | 020 | `020-magic-budget` | Budget, horizon, personnes → plan et achats, hypothèses, plafond irréalisable expliqué | U07, U08 · Magic Budget | 25, 27 | 10, 11 | J3 | fait : plan et achats sous budget, coût par paquets, variantes si trop serré |
 | 021 | `021-academy` | Capsules techniques, hygiène, conservation, versions des règles, parcours | U10 | 19, 29 | 09 | J2 | 8 capsules, conseil du moment, « Bon à savoir » |
 | 022 | `022-discover-communaute` | Cuisines du monde, recettes communautaires, attribution, modération | U12 | 31 | 09 | J4 | amorcé (découvrir sur le corpus) |
 | 023 | `023-rgpd-comptes` | Consentements, export, suppression vérifiée, rétention, registre des traitements | transversal | 34 | — | J1–J2 | fait : export, suppression, consentements (santé, IA), registre, durées de conservation |
 | 024 | `024-abonnement` | Offre gratuite et payante, quotas, paiement | transversal | 35 | — | J3 | à faire |
-| 025 | `025-ecosysteme-mcp` | Registre MCP complet, OAuth, propositions confirmées, webhooks, contrats partenaires | U09 | 33 | — | J4 | amorcé (3 outils publics) |
+| 025 | `025-ecosysteme-mcp` | Registre MCP complet, OAuth, propositions confirmées, webhooks, contrats partenaires | U09 | 33 | — | J4 | fait pour le foyer : jetons personnels, 12 outils du foyer (lecture, écriture, équipement, profils) en plus des 3 publics ; OAuth, webhooks, partenaires à venir |
 | 026 | `026-site-commercial` | Site TanStack Start : promesse, offres, inscription | — | 02, 35 | — | J3 | à faire |
 | 027 | `027-exploitation` | Observabilité, sauvegardes et restauration, désactivation par fonctionnalité | transversal | — | — | J2 | fait |
 

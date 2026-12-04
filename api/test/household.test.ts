@@ -219,6 +219,87 @@ describe.skipIf(!url)("foyer synchronisé (base réelle)", () => {
     await call("carol", "POST", "/v1/zone-prices/contributions", ticket(220));
   });
 
+  it("MCP avec un jeton personnel : lit et modifie le foyer, lecture seule respectée, révocable", async () => {
+    const mcp = async (token: string | null, name: string, args: Record<string, unknown> = {}) => {
+      const res = await app.request("/mcp", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+          ...(token ? { authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: name === "list" ? "tools/list" : "tools/call", params: name === "list" ? {} : { name, arguments: args } }),
+      });
+      const raw = await res.text();
+      if (res.status !== 200) return { status: res.status, raw };
+      const line = raw.split("\n").find((l) => l.startsWith("data: "));
+      const msg = JSON.parse(line ? line.slice(6) : raw);
+      const content = msg.result?.content?.[0]?.text;
+      return { status: 200, raw, msg, data: content && content.startsWith("{") ? JSON.parse(content) : content, isError: msg.result?.isError };
+    };
+    const { body: me } = await call("alice", "GET", "/v1/households/me");
+    const reader = await call("alice", "POST", "/v1/me/tokens", { name: "Claude lecture" });
+    const writer = await call("alice", "POST", "/v1/me/tokens", { name: "Claude", write: true });
+    expect(writer.body.token).toMatch(/^alimo_/);
+    const listed = await call("alice", "GET", "/v1/me/tokens");
+    expect(listed.body.tokens).toHaveLength(2);
+    expect(JSON.stringify(listed.body)).not.toContain(writer.body.token);
+    const stored = await pool.query("select token_hash from household.access_tokens where id = $1", [writer.body.id]);
+    expect(stored.rows[0].token_hash).not.toContain("alimo_");
+
+    expect((await mcp("alimo_faux", "list")).status).toBe(401);
+    const tools = await mcp(writer.body.token, "list");
+    for (const t of ["household_summary", "list_stock", "calendar", "suggest_meals", "add_to_stock", "record_purchase", "set_equipment"]) {
+      expect(tools.raw).toContain(t);
+    }
+    const anonymous = await mcp(null, "list");
+    expect(anonymous.raw).not.toContain("household_summary");
+
+    const before = (await call("alice", "GET", `/v1/households/${me.householdId}/state`)).body.version;
+    const denied = await mcp(reader.body.token, "add_to_stock", { items: [{ name: "Yaourts", quantity: 4, zone: "frigo" }] });
+    expect(denied.isError).toBe(true);
+    expect(denied.data).toContain("lecture seule");
+
+    const added = await mcp(writer.body.token, "add_to_stock", {
+      items: [{ name: "Yaourts", quantity: 4, zone: "frigo", expiry: "2026-12-06", dateKind: "dlc" }],
+    });
+    expect(added.data.result.added).toBe(1);
+    const after = await call("alice", "GET", `/v1/households/${me.householdId}/state`);
+    expect(after.body.version).toBe(before + 1);
+    expect(after.body.state.lots.map((l: any) => l.name)).toContain("Yaourts");
+    const log = await pool.query("select summary from household.state_log where household_id = $1 order by version desc limit 1", [me.householdId]);
+    expect(log.rows[0].summary).toMatchObject({ via: "mcp", tool: "add_to_stock" });
+
+    await mcp(writer.body.token, "set_equipment", { equipment: ["plaques", "micro-ondes"] });
+    const summary = await mcp(writer.body.token, "household_summary");
+    expect(summary.data.equipment).toEqual(["Plaques de cuisson", "Micro-ondes"]);
+    // Sans four, pas de gratin proposé.
+    const meals = await mcp(writer.body.token, "suggest_meals", { limit: 15 });
+    expect(meals.data.recipes.every((r: any) => !r.equipment.includes("four"))).toBe(true);
+    const cal = await mcp(writer.body.token, "calendar", { days: 60 });
+    expect(cal.data.items.some((i: any) => i.food === "Yaourts" && i.kind === "deadline")).toBe(true);
+
+    const used = await mcp(writer.body.token, "use_food", { lot: "yaourts", quantity: 1 });
+    expect(used.data.result).toMatchObject({ used: 1, left: 3 });
+    const bought = await mcp(writer.body.token, "record_purchase", {
+      store: "Marché",
+      lines: [{ name: "Riz", quantity: 1, unit: "kg", priceCents: 189 }],
+    });
+    expect(bought.data.result.totalCents).toBe(189);
+
+    // Fay entre en lecture seule : son jeton « écriture » n'écrit pas pour autant.
+    const inv = await call("alice", "POST", `/v1/households/${me.householdId}/invitations`, { role: "lecture" });
+    await call("fay", "POST", `/v1/invitations/${inv.body.code}/accept`);
+    const fayToken = await call("fay", "POST", "/v1/me/tokens", { name: "IA", write: true });
+    const fayWrite = await mcp(fayToken.body.token, "add_to_shopping_list", { items: [{ name: "Pain" }] });
+    expect(fayWrite.data).toContain("lecture seule");
+    await call("fay", "DELETE", `/v1/households/${me.householdId}/members/me`);
+
+    expect((await call("alice", "DELETE", `/v1/me/tokens/${writer.body.id}`)).status).toBe(200);
+    expect((await mcp(writer.body.token, "list")).status).toBe(401);
+    expect((await call("fay", "DELETE", `/v1/me/tokens/${reader.body.id}`)).status).toBe(404);
+  });
+
   it("exporte les données de la personne", async () => {
     const res = await app.request("/v1/me/export", { headers: { authorization: `Bearer ${await sign("bob")}` } });
     expect(res.status).toBe(200);
@@ -227,6 +308,7 @@ describe.skipIf(!url)("foyer synchronisé (base réelle)", () => {
     expect(body.households[0]).toMatchObject({ role: "membre", members: 2 });
     expect(body.households[0].state.lots[0].name).toBe("Œufs");
     expect(body.sharedPrices).toHaveLength(2);
+    expect(body.aiTokens).toEqual([]);
   });
 
   it("ne supprime rien si Neon Auth refuse la suppression", async () => {
@@ -263,6 +345,8 @@ describe.skipIf(!url)("foyer synchronisé (base réelle)", () => {
     // Ses prix restent dans les médianes, détachés de son compte.
     const prices = await pool.query("select count(*)::int as n, count(*) filter (where contributor = 'alice')::int as mine from market.price_observations where contributor not in ('bob', 'carol')");
     expect(prices.rows[0]).toEqual({ n: 2, mine: 0 });
+    const tokens = await pool.query("select count(*)::int as n from household.access_tokens where user_id = 'alice'");
+    expect(tokens.rows[0].n).toBe(0);
     const dave = await call("dave", "DELETE", "/v1/me", { confirm: "SUPPRIMER" });
     expect(dave.body).toMatchObject({ householdsRemoved: 1, householdsLeft: 0 });
     const left = await pool.query("select count(*)::int as n from household.members where user_id = 'dave'");

@@ -45,6 +45,7 @@ export const RETENTION: Array<[string, string]> = [
   ["events", "delete from ops.events where day < current_date - 400"],
   ["state_log", "delete from household.state_log where at < now() - interval '12 months'"],
   ["invitations", "delete from household.invitations where expires_at < now() - interval '30 days'"],
+  ["access_tokens", "delete from household.access_tokens where coalesce(revoked_at, expires_at) < now() - interval '30 days'"],
   ["price_observations", "delete from market.price_observations where observed_on < current_date - interval '24 months'"],
 ];
 

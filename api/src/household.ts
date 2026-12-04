@@ -350,3 +350,63 @@ export function householdRoutes(pool: pg.Pool | undefined) {
 
   return app;
 }
+
+// --- Accès par jeton personnel (MCP, spec 025) -----------------------------------------------
+
+export type State = Record<string, unknown> & { lots?: unknown[] };
+
+/** Le foyer de la personne et son rôle, sans le créer. */
+export async function householdOf(pool: pg.Pool, userId: string) {
+  const r = await pool.query<{ household_id: string; role: string }>(
+    "select household_id, role from household.members where user_id = $1 order by joined_at desc limit 1",
+    [userId],
+  );
+  const m = r.rows[0];
+  return m ? { householdId: m.household_id, role: m.role } : null;
+}
+
+export async function readState(pool: pg.Pool, householdId: string) {
+  const s = await snapshot(pool, householdId);
+  return { version: s.version, state: (s.state ?? {}) as State };
+}
+
+/**
+ * Modifie la mémoire du foyer côté serveur : verrou, nouvelle version, journal, projection des lots.
+ * Les téléphones la reprennent à leur prochaine relève et la fusionnent avec leurs changements.
+ * [change] renvoie null pour ne rien écrire.
+ */
+export async function changeState<T>(
+  pool: pg.Pool,
+  householdId: string,
+  userId: string,
+  change: (state: State) => { result: T; summary: Record<string, unknown> } | null,
+): Promise<{ status: "ok"; version: number; result: T } | { status: "read_only" | "not_found" | "unchanged" }> {
+  return tx(pool, async (db) => {
+    const role = await roleIn(db, householdId, { id: userId } as User);
+    if (!role) return { status: "not_found" as const };
+    if (role === "lecture") return { status: "read_only" as const };
+    const cur = await db.query<{ version: number; state: unknown }>(
+      "select version, state from household.states where household_id = $1 for update",
+      [householdId],
+    );
+    const now = cur.rows[0] ?? { version: 0, state: {} };
+    const state = structuredClone((now.state ?? {}) as State);
+    const out = change(state);
+    if (!out) return { status: "unchanged" as const };
+    const raw = JSON.stringify(state);
+    if (raw.length > MAX_STATE_BYTES) throw new Error("state too large");
+    const version = now.version + 1;
+    await db.query(
+      `insert into household.states (household_id, version, state, updated_at, updated_by)
+       values ($1, $2, $3, now(), $4)
+       on conflict (household_id) do update set version = $2, state = $3, updated_at = now(), updated_by = $4`,
+      [householdId, version, raw, userId],
+    );
+    await db.query(
+      "insert into household.state_log (household_id, version, author, summary) values ($1, $2, $3, $4)",
+      [householdId, version, userId, JSON.stringify({ via: "mcp", ...out.summary })],
+    );
+    await projectLots(db, householdId, state);
+    return { status: "ok" as const, version, result: out.result };
+  });
+}

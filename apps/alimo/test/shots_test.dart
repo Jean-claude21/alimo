@@ -10,6 +10,7 @@ import 'package:alimo/app/scope.dart';
 import 'package:alimo/ui/balance.dart';
 import 'package:alimo/ui/calendar.dart';
 import 'package:alimo/ui/companion.dart';
+import 'package:alimo/ui/connect_ai.dart';
 import 'package:alimo/ui/equipment.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/kitchen.dart';
@@ -34,7 +35,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _fonts(String dir) async {
   final flutterRoot = Platform.environment['FLUTTER_ROOT'];
@@ -401,6 +405,7 @@ void main() {
       ('calendrier', const CalendarView()),
       ('equipement', const EquipmentView()),
       ('prix-zone', const ZonePricesView()),
+      ('connecter-ia', const ConnectAiView()),
       ('magic-budget', const MagicBudgetView()),
       ('prix-detail', const PriceDetailView(name: 'Lait')),
       ('achat', PurchaseView(purchase: a.state.purchases.first)),
@@ -439,6 +444,73 @@ void main() {
         matchesGoldenFile('shots/$name.png'),
       );
     }
+    // Connecter mon IA, compte connecté (serveur simulé).
+    SharedPreferences.setMockInitialValues({
+      'alimo.account.session': 's',
+      'alimo.account.user': jsonEncode({'id': 'u', 'name': 'Awa'}),
+    });
+    final signed = AccountService(
+      a,
+      apiUrl: 'https://alimo-staging.kete.digital',
+      client: MockClient((req) async {
+        final body = switch (req.url.path) {
+          '/v1/auth/token' => {'token': 'x.e30.y'},
+          '/v1/me/tokens' => {
+            'tokens': [
+              {
+                'id': 't1',
+                'name': 'Claude Code',
+                'prefix': 'alimo_k3Fq',
+                'write': true,
+                'createdAt': '2026-12-01T10:00:00Z',
+                'lastUsedAt': '2026-12-03T19:12:00Z',
+              },
+              {
+                'id': 't2',
+                'name': 'Cursor',
+                'prefix': 'alimo_Zp8w',
+                'write': false,
+                'createdAt': '2026-12-02T10:00:00Z',
+              },
+            ],
+          },
+          _ => null,
+        };
+        return http.Response(
+          jsonEncode(body ?? {'error': 'not_found'}),
+          body == null ? 404 : 200,
+        );
+      }),
+    );
+    await tester.runAsync(signed.init);
+    await tester.pumpWidget(
+      AppScope(
+        action: a,
+        account: signed,
+        content: content,
+        catalog: ProductCatalog(),
+        recalls: RecallService(),
+        child: MaterialApp(
+          theme: alimoTheme(),
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('fr', 'FR'),
+          supportedLocales: const [Locale('fr', 'FR')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: const ConnectAiView(),
+        ),
+      ),
+    );
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 60)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await expectLater(
+      find.byType(ConnectAiView),
+      matchesGoldenFile('shots/connecter-ia-compte.png'),
+    );
+
     // Le compagnon : une question, sa réponse.
     await tester.pumpWidget(
       AppScope(
