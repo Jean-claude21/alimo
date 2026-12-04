@@ -33,7 +33,7 @@ export function scrub(s: string) {
     .slice(0, 500);
 }
 
-function sameSecret(a: string, b: string) {
+export function sameSecret(a: string, b: string) {
   const x = Buffer.from(a);
   const y = Buffer.from(b);
   return x.length === y.length && timingSafeEqual(x, y);
@@ -45,6 +45,7 @@ export const RETENTION: Array<[string, string]> = [
   ["events", "delete from ops.events where day < current_date - 400"],
   ["state_log", "delete from household.state_log where at < now() - interval '12 months'"],
   ["invitations", "delete from household.invitations where expires_at < now() - interval '30 days'"],
+  ["price_observations", "delete from market.price_observations where observed_on < current_date - interval '24 months'"],
 ];
 
 /** Efface ce qui dépasse sa durée de conservation ; renvoie les lignes effacées par table. */

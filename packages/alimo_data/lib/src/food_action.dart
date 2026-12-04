@@ -793,6 +793,38 @@ class FoodAction extends ChangeNotifier {
       .map((s) => s.priceCents)
       .lastOrNull;
 
+  /// Un ticket lu (photo ou texte) devient un achat chiffré : il compte
+  /// dans le budget et le suivi des prix. Rien si aucune ligne n'a de prix.
+  Future<Purchase?> recordTicket(
+    List<LotDraft> drafts, {
+    String store = '',
+  }) async {
+    final priced = [
+      for (final d in drafts)
+        if (d.selected && d.name.trim().isNotEmpty && d.priceCents != null) d,
+    ];
+    if (priced.isEmpty) return null;
+    final purchase = Purchase(
+      id: newId(),
+      date: now,
+      totalCents: priced.fold(0, (s, d) => s + d.priceCents!),
+      items: [for (final d in priced) d.name.trim()],
+      store: store.trim(),
+      lines: [
+        for (final d in priced)
+          PurchaseLine(
+            name: d.name.trim(),
+            quantity: d.quantity,
+            unit: d.unit,
+            priceCents: d.priceCents,
+          ),
+      ],
+    );
+    await _commit(_state.copyWith(purchases: [..._state.purchases, purchase]));
+    Ops.instance.count('purchase.ticket');
+    return purchase;
+  }
+
   /// Enregistre les achats cochés au total réellement payé. Renvoie les
   /// lignes à ranger (préremplies) ; le rangement reste une confirmation.
   /// Achats réels (spec 009) : le total payé et, si connus, les prix de

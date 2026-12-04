@@ -254,7 +254,16 @@ class _CaptureViewState extends State<CaptureView> {
     // règles locales.
     final ai = await account.aiShoppingLines(raw);
     if (!mounted) return;
-    final lines = (ai == null || ai.isEmpty) ? parseLines(raw) : ai;
+    final local = parseLines(raw);
+    // Les prix du ticket restent ceux lus sur le ticket, ligne à ligne.
+    final lines = (ai == null || ai.isEmpty)
+        ? local
+        : ai.length == local.length
+        ? [
+            for (final (i, d) in ai.indexed)
+              d.copyWith(priceCents: local[i].priceCents),
+          ]
+        : ai;
     setState(() {
       busy = false;
       drafts.addAll(_ranged(lines));
@@ -270,6 +279,13 @@ class _CaptureViewState extends State<CaptureView> {
   Future<void> _commit() async {
     final scope = AppScope.of(context);
     final n = await scope.action.addLots(drafts);
+    // Un ticket chiffré devient un achat : budget, suivi des prix, et prix
+    // de la zone si la personne les partage (spec 018).
+    if (mode == CaptureMode.ticket) {
+      if (await scope.action.recordTicket(drafts) case final p?) {
+        unawaited(scope.account.contributePurchase(p));
+      }
+    }
     if (!mounted) return;
     toast(
       context,

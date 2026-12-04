@@ -6,6 +6,7 @@ import { Hono } from "hono";
 import type pg from "pg";
 import { z } from "zod";
 import type { AuthVariables } from "./auth.js";
+import { detachPrices } from "./prices.js";
 
 export interface NeonAdmin {
   /** Clé API Neon limitée au projet de l'environnement. */
@@ -48,6 +49,11 @@ export function privacyRoutes(pool: pg.Pool | undefined, admin: NeonAdmin) {
       "select household_id, created_at, expires_at, accepted_at from household.invitations where created_by = $1 or accepted_by = $1",
       [user.id],
     );
+    const prices = await pool!.query(
+      `select zone, observed_on, store, product, quantity, unit, price_cents, created_at
+       from market.price_observations where contributor = $1 order by observed_on, id`,
+      [user.id],
+    );
     c.header("content-disposition", 'attachment; filename="alimo-mes-donnees.json"');
     return c.json({
       exportedAt: new Date().toISOString(),
@@ -63,6 +69,7 @@ export function privacyRoutes(pool: pg.Pool | undefined, admin: NeonAdmin) {
       })),
       changes: log.rows,
       invitations: invitations.rows,
+      sharedPrices: prices.rows,
     });
   });
 
@@ -106,6 +113,7 @@ export function privacyRoutes(pool: pg.Pool | undefined, admin: NeonAdmin) {
       await db.query("update household.lot_events set author = null where author = $1", [user.id]);
       await db.query("update household.invitations set created_by = $2 where created_by = $1", [user.id, ERASED]);
       await db.query("update household.invitations set accepted_by = $2 where accepted_by = $1", [user.id, ERASED]);
+      await detachPrices(db, user.id);
       // Le compte Neon Auth est supprimé avant de valider : s'il ne l'est pas, rien n'est effacé.
       if (!(await deleteAuthUser(admin, user.id).catch(() => false))) {
         await db.query("rollback");

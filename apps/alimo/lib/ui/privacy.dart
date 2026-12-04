@@ -1,6 +1,7 @@
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/account.dart';
+import 'package:alimo/ui/zone_prices.dart';
 import 'package:alimo_design/alimo_design.dart';
 import 'package:flutter/material.dart';
 
@@ -116,6 +117,11 @@ class PrivacyView extends StatelessWidget {
       'Seulement avec ton accord : le texte ou la photo est lu puis oublié.',
     ),
     (
+      Icons.place_outlined,
+      'Prix de ma zone',
+      'Seulement si tu l’acceptes : les prix de tes tickets, la date, le magasin et ton département, sans nom. Gardés 24 mois, retirables à tout moment.',
+    ),
+    (
       Icons.public,
       'Sources publiques',
       'Open Food Facts, Open Prices et RappelConso sont consultés avec un code-barres, jamais avec ce qui te concerne.',
@@ -142,6 +148,12 @@ class PrivacyView extends StatelessWidget {
       const SizedBox(height: 10),
       RowList(
         children: [
+          AlimoRow(
+            leading: const RowMark(Icons.place_outlined),
+            title: 'Prix de ma zone',
+            subtitle: 'Partager mes prix, ou les retirer',
+            onTap: () => push<void>(context, const ZonePricesView()),
+          ),
           AlimoRow(
             leading: const RowMark(Icons.download_outlined),
             title: 'Récupérer ou supprimer mes données',

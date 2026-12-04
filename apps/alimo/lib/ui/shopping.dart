@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/capture.dart';
@@ -274,6 +276,8 @@ class ShoppingView extends StatelessWidget {
       },
       store: store.text,
     );
+    // Prix partagés pour la zone, si la personne l'a accepté (spec 018).
+    unawaited(scope.account.contributePurchase(scope.state.purchases.last));
     if (!context.mounted) return;
     await push<void>(
       context,
