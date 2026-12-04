@@ -575,6 +575,17 @@ class FoodAction extends ChangeNotifier {
     return _commit(_state.copyWith(plan: plan));
   }
 
+  /// Adopte un plan composé (spec 020) : chaque repas remplace celui déjà
+  /// prévu au même jour et au même créneau.
+  Future<void> adoptPlan(List<PlannedMeal> meals) {
+    final taken = {for (final m in meals) '${dayOf(m.day)}|${m.slot}'};
+    final kept = [
+      for (final p in _state.plan)
+        if (!taken.contains('${dayOf(p.day)}|${p.slot}')) p,
+    ];
+    return _commit(_state.copyWith(plan: kept)).then((_) => planMeals(meals));
+  }
+
   /// Met les besoins du planning dans la liste (spec 008) : un article déjà
   /// présent prend la quantité et l'urgence du planning s'il n'est pas coché.
   /// Renvoie le nombre d'articles ajoutés ou mis à jour.

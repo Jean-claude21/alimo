@@ -41,4 +41,14 @@ void main() {
     expect(a.state.shopping, hasLength(2));
     expect(await a.addPlanNeeds(needs), 0);
   });
+
+  test('adopter un plan remplace le repas du même créneau', () async {
+    final a = await fresh();
+    await a.planMeal('vieux', 'gratin', day, 2);
+    await a.planMeal('midi', 'omelette', day, 2, slot: 'midi');
+    await a.adoptPlan([
+      PlannedMeal(id: 'n', recipeId: 'mafe', day: day, servings: 3),
+    ]);
+    expect(a.state.plan.map((p) => p.id), ['midi', 'n']);
+  });
 }

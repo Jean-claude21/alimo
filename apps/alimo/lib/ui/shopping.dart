@@ -2,6 +2,7 @@ import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/capture.dart';
 import 'package:alimo/ui/forms.dart';
+import 'package:alimo/ui/magic_budget.dart';
 import 'package:alimo/ui/meals.dart';
 import 'package:alimo/ui/prices.dart';
 import 'package:alimo/ui/search.dart';
@@ -154,6 +155,12 @@ class ShoppingView extends StatelessWidget {
               title: 'Mon budget',
               subtitle: 'Plafond et achats enregistrés',
               onTap: () => push<void>(context, const BudgetView()),
+            ),
+            AlimoRow(
+              leading: const RowMark(Icons.auto_awesome_outlined),
+              title: 'Magic Budget',
+              subtitle: 'Des repas et une liste pour ton budget',
+              onTap: () => push<void>(context, const MagicBudgetView()),
             ),
             AlimoRow(
               leading: const RowMark(Icons.sell_outlined),
@@ -333,6 +340,12 @@ class BudgetView extends StatelessWidget {
         GroupTitle('Ce mois-ci · ${fmtMonth(today)}'),
         RowList(
           children: [
+            AlimoRow(
+              leading: const RowMark(Icons.auto_awesome_outlined),
+              title: 'Magic Budget',
+              subtitle: 'Composer des repas qui tiennent dans un budget',
+              onTap: () => push<void>(context, const MagicBudgetView()),
+            ),
             AlimoRow(
               leading: const RowMark(Icons.sell_outlined),
               title: 'Mes prix',
