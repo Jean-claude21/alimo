@@ -2,6 +2,7 @@ import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/account.dart';
 import 'package:alimo/ui/alerts.dart';
+import 'package:alimo/ui/balance.dart';
 import 'package:alimo/ui/capture.dart';
 import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/companion.dart';
@@ -10,7 +11,9 @@ import 'package:alimo/ui/household.dart';
 import 'package:alimo/ui/kitchen.dart';
 import 'package:alimo/ui/magic_budget.dart';
 import 'package:alimo/ui/meals.dart';
+import 'package:alimo/ui/my_recipes.dart';
 import 'package:alimo/ui/planning.dart';
+import 'package:alimo/ui/preparation.dart';
 import 'package:alimo/ui/prices.dart';
 import 'package:alimo/ui/shopping.dart';
 import 'package:alimo/ui/use.dart';
@@ -156,10 +159,24 @@ final List<Destination> destinations = [
   ),
   Destination(
     'Mon équilibre',
-    'Repas déclarés',
-    'équilibre nutrition santé repas déclarés',
+    'Ce qui revient dans tes repas',
+    'équilibre nutrition santé repas déclarés légumes poisson légumineuses calories kcal protéines ciqual varier',
     _push(BalanceView.new),
     icon: Icons.eco_outlined,
+  ),
+  Destination(
+    'Mes recettes',
+    'Les plats du foyer : coller, dicter, écrire',
+    'mes recettes recette perso famille maison ajouter écrire dicter coller mamie',
+    _push(MyRecipesView.new),
+    icon: Icons.menu_book_outlined,
+  ),
+  Destination(
+    'Préparation maison',
+    'Une sauce, un bouillon : ce qu’elle contient',
+    'préparation maison sauce bouillon compote fait maison préparé restes filiation',
+    _push(PreparationView.new),
+    icon: Icons.soup_kitchen_outlined,
   ),
   Destination(
     'Conseils et gestes',

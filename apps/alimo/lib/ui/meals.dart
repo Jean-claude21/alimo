@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
+import 'package:alimo/ui/balance.dart';
 import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/forms.dart';
@@ -80,7 +81,7 @@ class MealsMenuView extends StatelessWidget {
             AlimoRow(
               leading: const RowMark(Icons.ramen_dining_outlined),
               title: 'Mon équilibre',
-              subtitle: 'Voir les repas déclarés',
+              subtitle: 'Ce qui revient dans tes repas',
               onTap: () => push<void>(context, const BalanceView()),
             ),
             AlimoRow(
@@ -167,6 +168,7 @@ class _RecipeViewState extends State<RecipeView> {
               style: AlimoText.small,
             ),
           ),
+        RecipeNutritionLine(recipe),
         const GroupTitle('Ingrédients'),
         _IngredientList(
           recipe: recipe,
@@ -498,57 +500,6 @@ class _CookViewState extends State<CookView> {
           ),
         const GroupTitle('Ingrédients'),
         _IngredientList(recipe: r),
-      ],
-    );
-  }
-}
-
-/// Planche 09.1 · Mon équilibre (en phrases, jamais en grille de chiffres).
-class BalanceView extends StatelessWidget {
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final scope = AppScope.of(context);
-    final meals = scope.state.meals.reversed.toList();
-    final kcal = meals.fold<int>(0, (sum, m) {
-      final r = scope.content.recipe(m.recipeId);
-      return sum + (r == null ? 0 : r.kcalPerServing * m.portionsEaten);
-    });
-    final week = meals
-        .where((m) => scope.now.difference(m.date).inDays < 7)
-        .length;
-    return AlimoScreen(
-      header: 'Repas',
-      title: 'Mon équilibre',
-      subtitle: 'Énergie indicative des repas que tu as déclarés.',
-      actions: [
-        OutlineAction(
-          'Voir les recettes',
-          onPressed: () => push<void>(context, const RecipesView()),
-        ),
-      ],
-      children: [
-        MeasureCard(
-          label: 'Repas déclarés',
-          value: '${meals.length}',
-          caption: meals.isEmpty
-              ? 'Déclare un repas à la fin de la cuisine guidée.'
-              : 'Dont $week cette semaine. Énergie estimée : $kcal kcal sur ces repas.',
-        ),
-        RowList(
-          children: [
-            for (final m in meals)
-              if (scope.content.recipe(m.recipeId) case final r?)
-                AlimoRow(
-                  leading: PhotoThumb(r.image),
-                  title: r.title,
-                  subtitle:
-                      '${m.portionsEaten} portion${m.portionsEaten > 1 ? 's' : ''} · ${fmtDate(m.date)}',
-                  onTap: () => push<void>(context, RecipeView(recipe: r)),
-                ),
-          ],
-        ),
       ],
     );
   }
