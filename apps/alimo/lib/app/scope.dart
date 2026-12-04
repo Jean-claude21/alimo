@@ -129,10 +129,24 @@ class AppScope extends InheritedNotifier<FoodAction> {
 
   /// Toutes les recettes, les plus faisables d'abord ; celles qui contiennent
   /// un allergène d'un membre passent en dernier.
-  List<RecipeFit> get ranked {
-    final all = rankRecipes(content.recipes, state.lots, now);
+  List<RecipeFit> get ranked =>
+      _order(rankRecipes(content.recipes, state.lots, now));
+
+  /// Appareils qui manquent au foyer pour une recette (spec 016).
+  Set<String> missingFor(Recipe r) => missingEquipment(r, state.equipment);
+
+  /// Faisables d'abord ; puis celles qui demandent un appareil absent ;
+  /// celles à allergène d'un membre tout à la fin.
+  List<RecipeFit> _order(List<RecipeFit> all) {
     final risky = all.where(_risky).toSet();
-    return [...all.where((f) => !risky.contains(f)), ...risky];
+    final noTool = all
+        .where((f) => !risky.contains(f) && missingFor(f.recipe).isNotEmpty)
+        .toSet();
+    return [
+      ...all.where((f) => !risky.contains(f) && !noTool.contains(f)),
+      ...noTool,
+      ...risky,
+    ];
   }
 
   /// Les recettes d'un mode (spec 007), allergènes d'un membre en dernier.
@@ -144,8 +158,7 @@ class AppScope extends InheritedNotifier<FoodAction> {
       now,
       meals: state.meals,
     );
-    final risky = all.where(_risky).toSet();
-    return [...all.where((f) => !risky.contains(f)), ...risky];
+    return _order(all);
   }
 
   /// Le carnet des prix payés par le foyer (specs 009, 018).
@@ -160,7 +173,9 @@ class AppScope extends InheritedNotifier<FoodAction> {
   }
 
   /// Ce qu'Alimo propose de lui-même : jamais une recette à allergène.
-  List<RecipeFit> get suggested => ranked.where((f) => !_risky(f)).toList();
+  /// Jamais une recette à allergène, ni une qui demande un appareil absent.
+  List<RecipeFit> get suggested =>
+      ranked.where((f) => !_risky(f) && missingFor(f.recipe).isEmpty).toList();
   List<Lot> get soon =>
       useSoon(state.lots, now, daysBefore: state.alerts.daysBefore);
 }

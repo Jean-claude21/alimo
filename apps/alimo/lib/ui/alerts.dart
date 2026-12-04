@@ -1,6 +1,7 @@
 import 'package:alimo/app/phone_alerts.dart';
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
+import 'package:alimo/ui/calendar.dart';
 import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/kitchen.dart';
@@ -80,6 +81,10 @@ class AlertsView extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 4),
+        QuietLink(
+          'Voir les dates dans le calendrier',
+          onTap: () => push<void>(context, const CalendarView()),
+        ),
         QuietLink(
           'Comprendre DLC et DDM',
           onTap: () => showAlimoSheet<void>(

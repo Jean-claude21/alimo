@@ -8,7 +8,9 @@ import 'dart:io';
 
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/ui/balance.dart';
+import 'package:alimo/ui/calendar.dart';
 import 'package:alimo/ui/companion.dart';
+import 'package:alimo/ui/equipment.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/kitchen.dart';
 import 'package:alimo/ui/magic_budget.dart';
@@ -386,6 +388,7 @@ void main() {
     await a.planMeal(null, 'pates-tomates', day, 2, slot: 'midi');
     await a.planMeal(null, 'gratin-pates', day.add(const Duration(days: 1)), 2);
     await a.planMeal(null, 'mafe', day.add(const Duration(days: 4)), 4);
+    await a.setEquipment({'plaques', 'micro-ondes'});
     tester.view.physicalSize = const Size(390 * 2, 2400 * 2);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -394,6 +397,8 @@ void main() {
       ('budget', const BudgetView()),
       ('prix', const PricesView()),
       ('semaine', const PlanningView()),
+      ('calendrier', const CalendarView()),
+      ('equipement', const EquipmentView()),
       ('magic-budget', const MagicBudgetView()),
       ('prix-detail', const PriceDetailView(name: 'Lait')),
       ('achat', PurchaseView(purchase: a.state.purchases.first)),

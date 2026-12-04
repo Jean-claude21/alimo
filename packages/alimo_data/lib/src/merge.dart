@@ -13,7 +13,7 @@ const _listKeys = {
   'members',
   'recipes',
 };
-const _setKeys = {'techniquesSeen'};
+const _setKeys = {'techniquesSeen', 'equipment'};
 
 /// Journaux sans identifiant (spec 019, ce que sont devenus les aliments) :
 /// les entrées de chaque côté se cumulent ; une entrée retirée ici (« Annuler »)

@@ -1,6 +1,7 @@
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/alerts.dart';
+import 'package:alimo/ui/calendar.dart';
 import 'package:alimo/ui/capture.dart';
 import 'package:alimo/ui/care.dart';
 import 'package:alimo/ui/food_profile.dart';
@@ -164,6 +165,10 @@ class KitchenView extends StatelessWidget {
             QuietLink(
               'Dates et alertes',
               onTap: () => push<void>(context, const AlertsView()),
+            ),
+            QuietLink(
+              'Calendrier des dates',
+              onTap: () => push<void>(context, const CalendarView()),
             ),
           ],
         );

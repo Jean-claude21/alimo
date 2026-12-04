@@ -4,8 +4,10 @@ import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
 import 'package:alimo/ui/account.dart';
 import 'package:alimo/ui/alerts.dart';
+import 'package:alimo/ui/calendar.dart';
 import 'package:alimo/ui/capture.dart';
 import 'package:alimo/ui/companion.dart';
+import 'package:alimo/ui/equipment.dart';
 import 'package:alimo/ui/food_profile.dart';
 import 'package:alimo/ui/household.dart';
 import 'package:alimo/ui/kitchen.dart';
@@ -73,6 +75,11 @@ class TodayView extends StatelessWidget {
           ? 'Une idée ${hour < 15 ? 'de repas' : 'de dîner'} avec ce que tu as déjà.'
           : null,
       showBack: false,
+      leading: RoundIconButton(
+        icon: Icons.calendar_month_outlined,
+        label: 'Calendrier',
+        onTap: () => push<void>(context, const CalendarView()),
+      ),
       trailing: RoundIconButton(
         icon: Icons.person_outline,
         label: 'Profil',
@@ -411,6 +418,16 @@ class ProfileView extends StatelessWidget {
               title: 'Mon foyer',
               subtitle: 'Membres et espaces partagés',
               onTap: () => push<void>(context, const HouseholdView()),
+            ),
+            AlimoRow(
+              leading: const RowMark(Icons.blender_outlined),
+              title: 'Mon équipement',
+              subtitle: switch (s.equipment.length) {
+                0 => 'Four, mixeur, autocuiseur… pour des idées faisables',
+                final n =>
+                  '$n appareil${n > 1 ? 's' : ''} déclaré${n > 1 ? 's' : ''}',
+              },
+              onTap: () => push<void>(context, const EquipmentView()),
             ),
             AlimoRow(
               leading: const RowMark(Icons.notifications_none),

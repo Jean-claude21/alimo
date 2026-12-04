@@ -1,5 +1,6 @@
 import 'package:alimo/app/scope.dart';
 import 'package:alimo/app/shell.dart';
+import 'package:alimo/ui/calendar.dart';
 import 'package:alimo/ui/forms.dart';
 import 'package:alimo/ui/meals.dart';
 import 'package:alimo/ui/visuals.dart';
@@ -142,6 +143,11 @@ class PlanningView extends StatelessWidget {
       header: 'Repas',
       title: 'Ma semaine',
       subtitle: 'Midi et soir, sur sept jours. Rien n’est figé.',
+      trailing: RoundIconButton(
+        icon: Icons.calendar_month_outlined,
+        label: 'Calendrier',
+        onTap: () => push<void>(context, const CalendarView()),
+      ),
       actions: [
         if (emptyEvenings.isNotEmpty)
           PrimaryButton(

@@ -109,3 +109,12 @@ notification immédiate. Numéro de lot inconnu : « vérifie le numéro de lot 
 
 Part des lots avec une échéance (imprimée ou estimée), part des estimations corrigées, gestes
 annulés, lots jetés après échéance.
+
+## Calendrier du foyer
+
+Aujourd'hui (icône calendrier), Ma cuisine, Ma semaine, Dates et alertes et la loupe ouvrent un
+calendrier du mois : un point par type d'élément et par jour (échéance de sécurité, autre date,
+repas, achat), la liste du jour choisi, un filtre Tout · Dates · Repas · Achats. Chaque ligne
+ouvre l'aliment, la recette ou l'achat. Les échéances sont celles du calendrier de conservation
+(`deadline`) : DLC, DDM, ouverture, décongélation, congélation, estimation, fait maison ; puis
+les rappels personnels, les repas prévus et mangés, les achats (`calendarItems`, `alimo_engine`).

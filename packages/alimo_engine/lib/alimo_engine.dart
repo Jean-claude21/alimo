@@ -2,9 +2,11 @@
 library;
 
 export 'src/advice.dart';
+export 'src/calendar.dart';
 export 'src/constraints.dart';
 export 'src/costs.dart';
 export 'src/engine.dart';
+export 'src/equipment.dart';
 export 'src/magic_budget.dart';
 export 'src/planning.dart';
 export 'src/prices.dart';

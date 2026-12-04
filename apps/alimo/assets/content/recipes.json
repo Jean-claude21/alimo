@@ -12,6 +12,9 @@
    "placard",
    "petit budget"
   ],
+  "equipment": [
+   "plaques"
+  ],
   "ingredients": [
    {
     "name": "Pâtes",
@@ -65,6 +68,9 @@
    "végétarien",
    "œufs",
    "épices"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "ingredients": [
    {
@@ -126,6 +132,9 @@
    "végétarien",
    "solo"
   ],
+  "equipment": [
+   "plaques"
+  ],
   "ingredients": [
    {
     "name": "Œufs",
@@ -172,6 +181,9 @@
    "rapide",
    "restes",
    "anti-gaspi"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "ingredients": [
    {
@@ -233,6 +245,10 @@
    "végétarien",
    "batch"
   ],
+  "equipment": [
+   "plaques",
+   "mixeur"
+  ],
   "ingredients": [
    {
     "name": "Carotte",
@@ -285,6 +301,9 @@
    "végétarien",
    "placard",
    "petit budget"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "ingredients": [
    {
@@ -341,6 +360,9 @@
    "rapide",
    "four"
   ],
+  "equipment": [
+   "plaques"
+  ],
   "image": "assets/images/recipes/croque-monsieur.jpg",
   "ingredients": [
    {
@@ -387,6 +409,10 @@
    "four",
    "famille",
    "restes"
+  ],
+  "equipment": [
+   "plaques",
+   "four"
   ],
   "image": "assets/images/recipes/gratin-pates.jpg",
   "ingredients": [
@@ -439,6 +465,9 @@
   "tags": [
    "plat",
    "épices"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "image": "assets/images/recipes/poulet-riz-curry.jpg",
   "ingredients": [
@@ -501,6 +530,9 @@
    "monde",
    "plat"
   ],
+  "equipment": [
+   "plaques"
+  ],
   "image": "assets/images/recipes/yassa-poulet.jpg",
   "ingredients": [
    {
@@ -561,6 +593,9 @@
    "monde",
    "plat",
    "mijoté"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "image": "assets/images/recipes/mafe.jpg",
   "ingredients": [
@@ -627,6 +662,9 @@
    "monde",
    "végétarien"
   ],
+  "equipment": [
+   "plaques"
+  ],
   "image": "assets/images/recipes/couscous-legumes.jpg",
   "ingredients": [
    {
@@ -690,6 +728,9 @@
   "tags": [
    "végétarien",
    "batch"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "image": "assets/images/recipes/chili-sin-carne.jpg",
   "ingredients": [
@@ -755,6 +796,9 @@
    "épices",
    "petit budget"
   ],
+  "equipment": [
+   "plaques"
+  ],
   "image": "assets/images/recipes/dahl-lentilles.jpg",
   "ingredients": [
    {
@@ -811,6 +855,10 @@
    "four",
    "famille"
   ],
+  "equipment": [
+   "four",
+   "plaques"
+  ],
   "image": "assets/images/recipes/quiche-lorraine.jpg",
   "ingredients": [
    {
@@ -866,6 +914,9 @@
    "four",
    "végétarien",
    "anti-gaspi"
+  ],
+  "equipment": [
+   "four"
   ],
   "image": "assets/images/recipes/tarte-legumes.jpg",
   "ingredients": [
@@ -928,6 +979,10 @@
    "four",
    "léger"
   ],
+  "equipment": [
+   "four",
+   "plaques"
+  ],
   "image": "assets/images/recipes/saumon-papillote.jpg",
   "ingredients": [
    {
@@ -975,6 +1030,9 @@
    "rapide",
    "petit budget",
    "placard"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "image": "assets/images/recipes/pates-thon.jpg",
   "ingredients": [
@@ -1026,6 +1084,9 @@
   "tags": [
    "rapide"
   ],
+  "equipment": [
+   "plaques"
+  ],
   "image": "assets/images/recipes/carbonara.jpg",
   "ingredients": [
    {
@@ -1076,6 +1137,9 @@
    "rapide",
    "végétarien"
   ],
+  "equipment": [
+   "plaques"
+  ],
   "image": "assets/images/recipes/pates-pesto.jpg",
   "ingredients": [
    {
@@ -1122,6 +1186,9 @@
   "tags": [
    "œufs",
    "petit budget"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "image": "assets/images/recipes/omelette-pommes-terre.jpg",
   "ingredients": [
@@ -1172,6 +1239,9 @@
    "solo",
    "anti-gaspi"
   ],
+  "equipment": [
+   "plaques"
+  ],
   "image": "assets/images/recipes/poelee-legumes-oeuf.jpg",
   "ingredients": [
    {
@@ -1209,6 +1279,9 @@
   "tags": [
    "restes",
    "rapide"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "image": "assets/images/recipes/riz-cantonais.jpg",
   "ingredients": [
@@ -1262,6 +1335,10 @@
    "végétarien",
    "léger"
   ],
+  "equipment": [
+   "plaques",
+   "mixeur"
+  ],
   "image": "assets/images/recipes/soupe-potiron.jpg",
   "ingredients": [
    {
@@ -1305,6 +1382,9 @@
   "tags": [
    "froid",
    "rapide"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "image": "assets/images/recipes/salade-composee.jpg",
   "ingredients": [
@@ -1363,6 +1443,9 @@
   "tags": [
    "froid",
    "végétarien"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "image": "assets/images/recipes/taboule.jpg",
   "ingredients": [
@@ -1471,6 +1554,10 @@
    "famille",
    "batch"
   ],
+  "equipment": [
+   "plaques",
+   "four"
+  ],
   "image": "assets/images/recipes/hachis-parmentier.jpg",
   "ingredients": [
    {
@@ -1528,6 +1615,9 @@
    "famille",
    "batch"
   ],
+  "equipment": [
+   "plaques"
+  ],
   "image": "assets/images/recipes/boulettes-sauce-tomate.jpg",
   "ingredients": [
    {
@@ -1584,6 +1674,9 @@
    "dessert",
    "petit budget"
   ],
+  "equipment": [
+   "plaques"
+  ],
   "image": "assets/images/recipes/crepes.jpg",
   "ingredients": [
    {
@@ -1629,6 +1722,9 @@
   "tags": [
    "dessert",
    "anti-gaspi"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "image": "assets/images/recipes/pain-perdu.jpg",
   "ingredients": [
@@ -1681,6 +1777,9 @@
    "dessert",
    "anti-gaspi"
   ],
+  "equipment": [
+   "plaques"
+  ],
   "image": "assets/images/recipes/compote-pommes.jpg",
   "ingredients": [
    {
@@ -1720,6 +1819,9 @@
   "tags": [
    "dessert",
    "anti-gaspi",
+   "four"
+  ],
+  "equipment": [
    "four"
   ],
   "image": "assets/images/recipes/banana-bread.jpg",
@@ -1778,6 +1880,9 @@
    "anti-gaspi",
    "rapide"
   ],
+  "equipment": [
+   "mixeur"
+  ],
   "image": "assets/images/recipes/smoothie-fruits.jpg",
   "ingredients": [
    {
@@ -1816,6 +1921,9 @@
   "tags": [
    "monde",
    "rapide"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "image": "assets/images/recipes/alloco-oeufs.jpg",
   "ingredients": [
@@ -1867,6 +1975,9 @@
   "tags": [
    "végétarien",
    "placard"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "image": "assets/images/recipes/shakshuka-pois-chiches.jpg",
   "ingredients": [
@@ -1920,6 +2031,9 @@
    "plat",
    "famille",
    "poisson"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "image": "assets/images/recipes/thieboudienne.jpg",
   "ingredients": [
@@ -2017,6 +2131,9 @@
    "poisson",
    "famille"
   ],
+  "equipment": [
+   "plaques"
+  ],
   "image": "assets/images/recipes/attieke-poisson.jpg",
   "ingredients": [
    {
@@ -2088,6 +2205,10 @@
    "plat",
    "famille",
    "épices"
+  ],
+  "equipment": [
+   "plaques",
+   "mixeur"
   ],
   "image": "assets/images/recipes/riz-jollof.jpg",
   "ingredients": [
@@ -2164,6 +2285,9 @@
    "monde",
    "plat",
    "famille"
+  ],
+  "equipment": [
+   "plaques"
   ],
   "image": "assets/images/recipes/poulet-dg.jpg",
   "ingredients": [
@@ -2246,6 +2370,9 @@
    "plat",
    "mijoté"
   ],
+  "equipment": [
+   "plaques"
+  ],
   "image": "assets/images/recipes/sauce-gombo.jpg",
   "ingredients": [
    {
@@ -2321,6 +2448,10 @@
    "monde",
    "végétarien",
    "petit budget"
+  ],
+  "equipment": [
+   "plaques",
+   "mixeur"
   ],
   "image": "assets/images/recipes/accras-niebe.jpg",
   "ingredients": [
