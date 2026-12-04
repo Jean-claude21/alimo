@@ -22,6 +22,13 @@ commande.
 
 ## Conséquences
 - Deux membres qui changent des choses différentes ne se marchent pas dessus.
-- Deux membres qui changent le **même** lot en même temps : le dernier arrivé l'emporte. Le débit
-  concurrent d'un même lot (ARCH-02) sera traité par des commandes serveur dans une spec ultérieure.
-- Taille de l'état bornée (1 Mo) ; les médias n'y entrent jamais.
+- Deux membres qui changent le **même** lot en même temps : fusion **champ par champ** (ce que
+  chaque téléphone a changé l'emporte pour ce champ ; le journal du lot, `events`, se cumule). Si
+  les deux changent le même champ (la quantité), le téléphone qui synchronise en dernier
+  l'emporte. Le débit concurrent d'un même lot (ARCH-02) passera par des commandes serveur.
+- Les journaux sans identifiant (`outcomes`) se cumulent entrée par entrée ; une entrée retirée
+  d'un côté (« Annuler ») reste retirée.
+- Une relève (toutes les 60 s) renvoie aussi les changements faits hors ligne.
+- Taille de l'état bornée (4 Mo, `413 too_large`, affiché « Mémoire du foyer trop lourde »).
+  Seules des vignettes y entrent : photos de lots (320 px) et de recettes du foyer (480 px) ;
+  les médias plus lourds n'y entrent jamais.

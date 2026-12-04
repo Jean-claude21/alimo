@@ -308,7 +308,9 @@ class _RecipeEditorViewState extends State<RecipeEditorView> {
       context,
       title: 'Photo du plat',
       reason: 'Une photo de ton plat, pour le reconnaître dans les idées.',
-      size: 720,
+      // Voyage avec la mémoire du foyer : 480 px suffisent à l'écran.
+      size: 480,
+      quality: 65,
     );
     if (p != null && mounted) setState(() => image = p);
   }

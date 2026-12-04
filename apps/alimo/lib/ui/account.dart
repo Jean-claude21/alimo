@@ -140,6 +140,8 @@ class _AccountViewState extends State<AccountView> {
       SyncStatus.offline =>
         'Hors ligne : les changements partiront au retour du réseau',
       SyncStatus.error => 'Synchronisation interrompue, nouvel essai bientôt',
+      SyncStatus.tooLarge =>
+        'Mémoire du foyer trop lourde : retire quelques photos de recettes',
       SyncStatus.off => 'Pas encore synchronisé',
     };
     return AlimoScreen(
